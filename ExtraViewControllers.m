@@ -1,0 +1,1120 @@
+#import <MediaPlayer/MediaPlayer.h>
+#import "ExtraViewControllers.h"
+#import "WAIcons.h"
+#import <QuartzCore/QuartzCore.h>
+#import "WAUI.h"
+#import <CommonCrypto/CommonDigest.h>
+#import "MediaViewControllers.h"
+#import "ListViewControllers.h"
+#import "WAPairing.h"
+#import "AppDelegate.h"
+
+#pragma mark - Contact info
+
+@interface ContactInfoViewController () <UIActionSheetDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIAlertViewDelegate> {
+  UIPopoverController *_pop;
+}
+@end
+
+@implementation ContactInfoViewController {
+  WAChat *_chat;
+}
+
+- (id)initWithChat:(WAChat *)chat {
+  self = [super initWithStyle:UITableViewStyleGrouped];
+  if (self) { _chat = chat; self.title = chat.isGroup ? WAT(@"Info gruppo") : WAT(@"Info contatto"); self.hidesBottomBarWhenPushed = YES; }
+  return self;
+}
+
+- (NSString *)phoneDigits {
+  NSMutableString *d = [NSMutableString string]; NSString *p = _chat.phone;
+  if (![p length]) p = [WAPairing recipientUserForChatName:_chat.name];
+  for (NSUInteger i = 0; i < [p length]; i++) { unichar ch = [p characterAtIndex:i]; if (ch >= '0' && ch <= '9') [d appendFormat:@"%C", ch]; }
+  return d;
+}
+- (void)notifySwitch:(UISwitch *)sw { [WAPairing setNotifyOnline:sw.on forPhone:[self phoneDigits]]; }
+- (void)aboutChanged { [self.tableView reloadData]; }
+- (NSString *)phone {
+  if ([_chat.phone length]) return [@"+" stringByAppendingString:_chat.phone];
+  for (NSDictionary *d in [WAContacts cached]) if ([[d objectForKey:@"name"] isEqualToString:_chat.name]) return [d objectForKey:@"phone"];
+  return @"";
+}
+
+- (UIButton *)actionButton:(NSString *)title icon:(int)icon frame:(CGRect)f action:(SEL)sel {
+  UIButton *b = [WAUI glossyButton:title top:WA_RGB(252, 252, 253) bottom:WA_RGB(214, 218, 224) border:WA_RGB(150, 156, 166) frame:f];
+  [b setTitleColor:WA_RGB(56, 84, 135) forState:UIControlStateNormal];
+  [b setTitleShadowColor:[UIColor whiteColor] forState:UIControlStateNormal]; b.titleLabel.shadowOffset = CGSizeMake(0, 1);
+  b.titleLabel.font = [UIFont boldSystemFontOfSize:14];
+  b.contentEdgeInsets = UIEdgeInsetsMake(0, 22, 0, 0);
+  UIImageView *iv = [[UIImageView alloc] initWithImage:[WAIcons actionGlyph:icon]];
+  iv.frame = CGRectMake(12, (f.size.height - 18) / 2, 18, 18); [b addSubview:iv];
+  [b addTarget:self action:sel forControlEvents:UIControlEventTouchUpInside];
+  return b;
+}
+
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  CGFloat W = self.view.bounds.size.width, PH = 250;
+  UIView *h = [[UIView alloc] initWithFrame:CGRectMake(0, 0, W, PH + 66)];
+  h.tag = 9000; h.backgroundColor = [UIColor clearColor];
+  // full-width photo
+  UIImage *pic = _chat.groupPhoto ? _chat.groupPhoto : [WAUI avatarForName:_chat.name size:320];
+  UIImageView *iv = [[UIImageView alloc] initWithImage:pic];
+  iv.frame = CGRectMake(0, 0, W, PH); iv.contentMode = UIViewContentModeScaleAspectFill; iv.clipsToBounds = YES;
+  iv.tag = 9001; [h addSubview:iv];
+  // dark gradient for the caption
+  UIView *shade = [[UIView alloc] initWithFrame:CGRectMake(0, PH - 90, W, 90)]; shade.tag = 9002;
+  CAGradientLayer *gl = [CAGradientLayer layer]; gl.frame = CGRectMake(0, 0, 2000, 90);
+  gl.colors = [NSArray arrayWithObjects:(id)[[UIColor colorWithWhite:0 alpha:0] CGColor], (id)[[UIColor colorWithWhite:0 alpha:0.75] CGColor], nil];
+  [shade.layer addSublayer:gl]; [h addSubview:shade];
+  UILabel *n = [[UILabel alloc] initWithFrame:CGRectMake(14, PH - 52, W - 28, 28)];
+  n.tag = 9003; n.font = [UIFont boldSystemFontOfSize:22]; n.text = _chat.name;
+  n.backgroundColor = [UIColor clearColor]; n.textColor = [UIColor whiteColor]; n.shadowColor = [UIColor blackColor]; n.shadowOffset = CGSizeMake(0, 1);
+  [h addSubview:n];
+  UILabel *sub = [[UILabel alloc] initWithFrame:CGRectMake(14, PH - 26, W - 28, 18)];
+  sub.tag = 9004; sub.font = [UIFont systemFontOfSize:14]; sub.backgroundColor = [UIColor clearColor];
+  sub.textColor = [UIColor colorWithWhite:0.9 alpha:1];
+  sub.text = _chat.isGroup ? [NSString stringWithFormat:WAT(@"%lu partecipanti"), (unsigned long)[_chat.members count]] : ([[self phone] length] ? [self phone] : @"");
+  [h addSubview:sub];
+  // quick actions
+  CGFloat bw = (W - 16 * 2 - 8 * 2) / 3, by = PH + 12;
+  [h addSubview:[self actionButton:WAT(@"Call") icon:0 frame:CGRectMake(16, by, bw, 42) action:@selector(callTapped)]];
+  [h addSubview:[self actionButton:WAT(@"Video") icon:1 frame:CGRectMake(16 + bw + 8, by, bw, 42) action:@selector(videoTapped)]];
+  [h addSubview:[self actionButton:_chat.muted ? WAT(@"Unmute") : WAT(@"Mute") icon:2 frame:CGRectMake(16 + 2 * (bw + 8), by, bw, 42) action:@selector(muteTapped:)]];
+  { int bt = 9011; for (UIView *v in [h subviews]) if ([v isKindOfClass:[UIButton class]]) v.tag = bt++; }
+  self.tableView.tableHeaderView = h;
+  if (!_chat.isGroup) {
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(aboutChanged) name:WAPresenceChanged object:nil];
+    [[WAPairing live] fetchAboutOf:[self phoneDigits]];
+  }
+}
+// The header is built before the table has its final width (the iPad detail pane is narrower), and autoresizing used to squash the three buttons to a negative width:
+// every frame is therefore recomputed from the real width.
+- (void)viewDidLayoutSubviews {
+  [super viewDidLayoutSubviews];
+  UIView *h = self.tableView.tableHeaderView; if (!h || h.tag != 9000) return;
+  CGFloat W = self.tableView.bounds.size.width, PH = 250;
+  if (W < 50) return;
+  if (fabs(h.frame.size.width - W) > 0.5) h.frame = CGRectMake(0, 0, W, h.frame.size.height);
+  [h viewWithTag:9001].frame = CGRectMake(0, 0, W, PH);
+  [h viewWithTag:9002].frame = CGRectMake(0, PH - 90, W, 90);
+  [h viewWithTag:9003].frame = CGRectMake(14, PH - 52, W - 28, 28);
+  [h viewWithTag:9004].frame = CGRectMake(14, PH - 26, W - 28, 18);
+  CGFloat bw = (W - 16 * 2 - 8 * 2) / 3, by = PH + 12;
+  for (int i = 0; i < 3; i++) { UIView *b = [h viewWithTag:9011 + i]; b.frame = CGRectMake(16 + i * (bw + 8), by, bw, 42); b.autoresizingMask = UIViewAutoresizingNone; }
+}
+
+- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
+
+- (void)callTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
+- (void)videoTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
+- (void)muteTapped:(UIButton *)b {
+  _chat.muted = !_chat.muted;
+  [b setTitle:_chat.muted ? WAT(@"Unmute") : WAT(@"Mute") forState:UIControlStateNormal];
+  [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+}
+
+// Sections: 0 participants / info, 1 All Media + Archive, 2 Block
+- (BOOL)realGroup { return _chat.isGroup && [_chat.groupJid length]; }
+- (NSInteger)baseSections { return _chat.isGroup ? ([self realGroup] ? 3 : 2) : 3; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return [self baseSections] + 1; }       // last section: bubble colours for this chat
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s {
+  if (s == [self baseSections]) return 2;
+  if (s == 0) return _chat.isGroup ? MAX(1, [_chat.members count]) + ([self realGroup] ? 1 : 0) : 3;
+  if (s == 1) return [WASettings chatWallpaperForId:_chat.chatId] ? 4 : 3;   // All Media, Archive, wallpaper (+ reset)
+  return 1;
+}
+- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return (s == 0 && _chat.isGroup) ? WAT(@"Partecipanti") : nil; }
+
+- (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
+  UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
+  c.textLabel.font = [UIFont boldSystemFontOfSize:16];
+  NSInteger s = ip.section, r = ip.row;
+  if (s == [self baseSections]) {
+    BOOL o = r == 0; int ci = [WAUI chatBubbleIndex:_chat.chatId outgoing:o];
+    c.textLabel.text = o ? WAT(@"Colore mie bolle") : WAT(@"Colore bolle ricevute");
+    c.detailTextLabel.text = ci >= 0 ? [[WAUI bubbleColorNames] objectAtIndex:ci] : WAT(@"Predefinito");
+    c.accessoryType = UITableViewCellAccessoryDisclosureIndicator; return c;
+  }
+  if (s == 0) {
+    if (_chat.isGroup && [self realGroup] && r >= (NSInteger)[_chat.members count]) { c.textLabel.text = WAT(@"Aggiungi partecipante"); c.textLabel.textColor = WA_RGB(56, 84, 135); c.selectionStyle = UITableViewCellSelectionStyleBlue; return c; }
+    if (_chat.isGroup) {
+      c.textLabel.text = [_chat.members count] ? [_chat.members objectAtIndex:r] : WAT(@"Nessun partecipante");
+      if ([_chat.members count]) {
+        NSString *ph = (NSInteger)[_chat.memberPhones count] > r ? [_chat.memberPhones objectAtIndex:r] : @"";
+        if (r == 0) ph = [WASettings string:@"wa_myphone" def:@""];
+        UIImage *pic = [ph length] ? [WAStore personPhotoForPhone:ph] : nil;
+        if (r == 0 && !pic) pic = [WASettings profilePhoto];
+        if (!pic) pic = [WAUI avatarForName:[_chat.members objectAtIndex:r] size:80];
+        c.imageView.image = [WAUI scaled:pic max:40];
+        c.imageView.layer.cornerRadius = 6; c.imageView.clipsToBounds = YES;
+        if (r > 0 && [ph length]) { c.detailTextLabel.text = WAT(@"Scrivi"); c.detailTextLabel.textColor = WA_RGB(56, 84, 135); c.selectionStyle = UITableViewCellSelectionStyleBlue; return c; }
+      }
+    }
+    else if (r == 0) {
+      NSString *ab = [WAPairing aboutForPhone:[self phoneDigits]];
+      c.textLabel.text = WAT(@"Info");
+      c.detailTextLabel.text = ab ? ([ab length] ? ab : @"—") : WAT(@"Carico\u2026");
+      c.detailTextLabel.lineBreakMode = NSLineBreakByTruncatingTail; c.detailTextLabel.font = [UIFont systemFontOfSize:14];
+      if ([ab length]) c.selectionStyle = UITableViewCellSelectionStyleBlue; else c.selectionStyle = UITableViewCellSelectionStyleNone;
+      return c;
+    }
+    else if (r == 1) { c.textLabel.text = WAT(@"Telefono"); c.detailTextLabel.text = [[self phone] length] ? [self phone] : @"—"; }
+    else {
+      c.textLabel.text = WAT(@"Avvisami quando è online"); c.textLabel.font = [UIFont boldSystemFontOfSize:15];
+      UISwitch *sw = [[UISwitch alloc] init]; sw.on = [WAPairing notifyOnlineForPhone:[self phoneDigits]];
+      [sw addTarget:self action:@selector(notifySwitch:) forControlEvents:UIControlEventValueChanged]; c.accessoryView = sw;
+    }
+    c.selectionStyle = UITableViewCellSelectionStyleNone;
+  } else if (s == 1 && r == 0) {
+    NSInteger n = 0;
+    for (WAMessage *m in _chat.messages) if (m.kind == WAKindImage) n++;
+    c.textLabel.text = WAT(@"All Media");
+    c.detailTextLabel.text = [NSString stringWithFormat:@"%ld", (long)n];
+    c.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+  } else if (s == 1 && r == 2) {
+    c.textLabel.text = WAT(@"Sfondo chat");
+    c.detailTextLabel.text = [WASettings chatWallpaperForId:_chat.chatId] ? WAT(@"Personalizzato") : WAT(@"Predefinito");
+    c.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+  } else if (s == 1 && r == 3) {
+    c.textLabel.text = WAT(@"Ripristina sfondo predefinito");
+    c.textLabel.textColor = WA_RGB(200, 40, 30);
+  } else if (s == 1) {
+    c.textLabel.text = _chat.archived ? WAT(@"Unarchive") : WAT(@"Archive");
+    c.textLabel.textColor = WA_RGB(56, 84, 135);
+  } else if (s == 2 && _chat.isGroup) {
+    c.textLabel.text = WAT(@"Esci dal gruppo"); c.textLabel.textColor = WA_RGB(200, 40, 30);
+  } else {
+    c.textLabel.text = WAT(@"Blocca contatto");
+    UISwitch *sw = [[UISwitch alloc] init];
+    sw.on = [WASettings isChatBlocked:_chat];
+    [sw addTarget:self action:@selector(block:) forControlEvents:UIControlEventValueChanged];
+    c.accessoryView = sw; c.selectionStyle = UITableViewCellSelectionStyleNone;
+  }
+  return c;
+}
+
+- (void)alertView:(UIAlertView *)av clickedButtonAtIndex:(NSInteger)i {
+  if (i == av.cancelButtonIndex) return;
+  [[WAPairing live] groupLeave:_chat.groupJid];
+  [self.navigationController popToRootViewControllerAnimated:YES];
+}
+
+- (void)block:(UISwitch *)sw { [WASettings setBlocked:sw.on name:_chat.name phone:_chat.phone]; }
+
+- (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)ip {
+  return (ip.section == 0 && _chat.isGroup && ip.row < (NSInteger)[_chat.members count]) ? 54 : 44;
+}
+
+- (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
+  [t deselectRowAtIndexPath:ip animated:YES];
+  if (ip.section == [self baseSections]) {
+    UIActionSheet *as = [[UIActionSheet alloc] initWithTitle:ip.row == 0 ? WAT(@"Colore mie bolle") : WAT(@"Colore bolle ricevute") delegate:self cancelButtonTitle:nil destructiveButtonTitle:nil otherButtonTitles:nil];
+    [as addButtonWithTitle:WAT(@"Predefinito")]; for (NSString *n in [WAUI bubbleColorNames]) [as addButtonWithTitle:n];
+    as.cancelButtonIndex = [as addButtonWithTitle:WAT(@"Annulla")]; as.tag = 5500 + (int)ip.row;
+    [as showInView:self.view]; return;
+  }
+  if (ip.section == 1 && ip.row == 2) { [self.navigationController pushViewController:[[WAWallpaperViewController alloc] initWithChatId:_chat.chatId] animated:YES]; return; }
+  if (ip.section == 0 && !_chat.isGroup && ip.row == 0) {                      // read the whole Info text
+    NSString *ab = [WAPairing aboutForPhone:[self phoneDigits]];
+    if ([ab length]) { UIAlertView *av = [[UIAlertView alloc] initWithTitle:_chat.name message:ab delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil]; [av show]; }
+    return;
+  }
+  if (ip.section == 0 && _chat.isGroup && ip.row > 0 && ip.row < (NSInteger)[_chat.memberPhones count]) {       // private chat with a participant
+    NSString *ph = [_chat.memberPhones objectAtIndex:ip.row];
+    if ([ph length]) {
+      WAChat *dest = [[WAStore shared] chatForPhone:ph create:YES];
+      if (dest) { dest.archived = NO; [(AppDelegate *)[UIApplication sharedApplication].delegate pushChat:dest]; }
+      return;
+    }
+  }
+  if (ip.section == 0 && [self realGroup] && ip.row >= (NSInteger)[_chat.members count]) {
+    ContactsViewController *cv = [[ContactsViewController alloc] init];
+    NSString *gj = _chat.groupJid;
+    cv.pickHandler = ^(NSDictionary *d) {
+      NSString *ph = [WAPairing recipientUserForChatName:[d objectForKey:@"name"]];
+      if (![ph length]) { [WAUI alert:WAT(@"Numero non valido.")]; return; }
+      [[WAPairing live] groupAdd:[NSArray arrayWithObject:ph] to:gj];
+      [WAUI alert:WAT(@"Richiesta inviata. L\u2019elenco si aggiorna a breve.")];
+    };
+    [self presentViewController:[[UINavigationController alloc] initWithRootViewController:cv] animated:YES completion:nil];
+    return;
+  }
+  if (ip.section == 2 && _chat.isGroup) {
+    UIAlertView *av = [[UIAlertView alloc] initWithTitle:WAT(@"Esci dal gruppo") message:WAT(@"Vuoi davvero uscire da questo gruppo?") delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Esci"), nil];
+    [av show];
+    return;
+  }
+  if (ip.section == 1 && ip.row == 0) {
+    [self.navigationController pushViewController:[[ChatMediaViewController alloc] initWithChat:_chat] animated:YES];
+  } else if (ip.section == 1 && ip.row == 1) {
+    _chat.archived = !_chat.archived;
+    [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+    [t reloadData];
+  } else if (ip.section == 1 && ip.row == 2) {
+    if (![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) { [WAUI alert:WAT(@"Libreria foto non disponibile.")]; return; }
+    UIImagePickerController *p = [[UIImagePickerController alloc] init];
+    p.sourceType = UIImagePickerControllerSourceTypePhotoLibrary; p.delegate = self;
+    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+      _pop = [[UIPopoverController alloc] initWithContentViewController:p];
+      [_pop presentPopoverFromRect:[t rectForRowAtIndexPath:ip] inView:t permittedArrowDirections:UIPopoverArrowDirectionAny animated:YES];
+    } else [self presentViewController:p animated:YES completion:nil];
+  } else if (ip.section == 1 && ip.row == 3) {
+    [WASettings setChatWallpaper:nil forId:_chat.chatId];
+    [t reloadData];
+  }
+}
+
+- (void)imagePickerController:(UIImagePickerController *)p didFinishPickingMediaWithInfo:(NSDictionary *)info {
+  UIImage *img = [info objectForKey:UIImagePickerControllerOriginalImage];
+  if (img) [WASettings setChatWallpaper:[WAUI scaled:img max:960] forId:_chat.chatId];
+  if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; } else [self dismissViewControllerAnimated:YES completion:nil];
+  [self.tableView reloadData];
+}
+- (void)imagePickerControllerDidCancel:(UIImagePickerController *)p {
+  if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; } else [self dismissViewControllerAnimated:YES completion:nil];
+}
+- (void)actionSheet:(UIActionSheet *)s clickedButtonAtIndex:(NSInteger)i {
+  if (s.tag != 5500 && s.tag != 5501) return;
+  if (i == s.cancelButtonIndex) return;
+  [WAUI setChatBubbleIndex:(int)i - 1 outgoing:s.tag == 5500 forChat:_chat.chatId];
+  [self.tableView reloadData];
+}
+@end
+
+#pragma mark - Wallpapers
+
+static NSArray *WPNames(void) { return [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Menta"), WAT(@"Cielo"), WAT(@"Notte"), WAT(@"Lavanda"), WAT(@"Tramonto"), WAT(@"Foresta"), WAT(@"Grafite"), nil]; }
+
+// built-in wallpapers, drawn in code (two-colour gradient + soft doodle dots)
+static UIImage *WPDraw(int i, CGSize sz) {
+  static const int cols[8][6] = {{236, 228, 214, 224, 214, 196}, {214, 240, 226, 176, 220, 196}, {200, 226, 246, 150, 190, 232}, {24, 32, 56, 8, 12, 28},
+                                 {228, 218, 244, 190, 172, 224}, {255, 190, 120, 214, 90, 120}, {44, 96, 70, 16, 44, 30}, {120, 124, 130, 70, 72, 78}};
+  UIGraphicsBeginImageContextWithOptions(sz, YES, 1);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+  CGFloat comp[8] = {cols[i][0] / 255.0, cols[i][1] / 255.0, cols[i][2] / 255.0, 1, cols[i][3] / 255.0, cols[i][4] / 255.0, cols[i][5] / 255.0, 1};
+  CGGradientRef g = CGGradientCreateWithColorComponents(cs, comp, NULL, 2);
+  CGContextDrawLinearGradient(c, g, CGPointMake(0, 0), CGPointMake(sz.width * 0.4, sz.height), 0);
+  CGGradientRelease(g); CGColorSpaceRelease(cs);
+  BOOL dark = (i == 3 || i == 6 || i == 7);
+  [[UIColor colorWithWhite:dark ? 1 : 0 alpha:dark ? 0.07 : 0.05] setFill];
+  CGFloat step = 44; int row = 0;
+  for (CGFloat y = 14; y < sz.height; y += step, row++)
+    for (CGFloat x = (row % 2) ? 36 : 14; x < sz.width; x += step) {
+      switch ((row + (int)(x / step)) % 3) {
+        case 0: CGContextFillEllipseInRect(c, CGRectMake(x, y, 9, 9)); break;
+        case 1: CGContextFillRect(c, CGRectMake(x, y + 3, 11, 3)); CGContextFillRect(c, CGRectMake(x + 4, y - 1, 3, 11)); break;
+        default: { UIBezierPath *p = [UIBezierPath bezierPath]; [p moveToPoint:CGPointMake(x, y + 9)]; [p addLineToPoint:CGPointMake(x + 5, y)]; [p addLineToPoint:CGPointMake(x + 10, y + 9)]; [p closePath]; [p fill]; }
+      }
+    }
+  UIImage *im = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  return im;
+}
+
+@interface WAWallpaperViewController () <UIImagePickerControllerDelegate, UINavigationControllerDelegate>
+@end
+@implementation WAWallpaperViewController {
+  NSString *_cid; UIPopoverController *_pop;
+}
+- (id)initWithChatId:(NSString *)chatId { self = [super initWithStyle:UITableViewStyleGrouped]; if (self) { _cid = chatId; self.title = WAT(@"Sfondo chat"); } return self; }
+- (NSString *)key { return [_cid length] ? _cid : @"globaldefault"; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 2; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s == 0 ? 2 : 8; }
+- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return s == 1 ? WAT(@"Sfondi predefiniti") : nil; }
+- (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)ip { return ip.section == 1 ? 76 : 44; }
+- (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
+  UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+  c.textLabel.font = [UIFont boldSystemFontOfSize:16];
+  if (ip.section == 0) {
+    c.textLabel.text = ip.row == 0 ? WAT(@"Scegli dalla libreria foto\u2026") : WAT(@"Nessuno (sfondo classico)");
+    c.textLabel.textColor = ip.row == 0 ? WA_RGB(56, 84, 135) : WA_RGB(200, 40, 30);
+  } else {
+    c.textLabel.text = [WPNames() objectAtIndex:ip.row];
+    c.imageView.image = WPDraw((int)ip.row, CGSizeMake(54, 72)); c.imageView.layer.borderWidth = 1; c.imageView.layer.borderColor = [[UIColor colorWithWhite:0.5 alpha:0.6] CGColor];
+  }
+  return c;
+}
+- (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
+  [t deselectRowAtIndexPath:ip animated:YES];
+  if (ip.section == 1) {
+    [WASettings setChatWallpaper:WPDraw((int)ip.row, CGSizeMake(320, 480)) forId:[self key]];
+    [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+    [self.navigationController popViewControllerAnimated:YES];
+  } else if (ip.row == 1) {
+    [WASettings setChatWallpaper:nil forId:[self key]];
+    [self.navigationController popViewControllerAnimated:YES];
+  } else {
+    if (![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) { [WAUI alert:WAT(@"Libreria foto non disponibile.")]; return; }
+    UIImagePickerController *p = [[UIImagePickerController alloc] init];
+    p.sourceType = UIImagePickerControllerSourceTypePhotoLibrary; p.delegate = self;
+    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+      _pop = [[UIPopoverController alloc] initWithContentViewController:p];
+      [_pop presentPopoverFromRect:[t rectForRowAtIndexPath:ip] inView:t permittedArrowDirections:UIPopoverArrowDirectionAny animated:YES];
+    } else [self presentViewController:p animated:YES completion:nil];
+  }
+}
+- (void)imagePickerController:(UIImagePickerController *)p didFinishPickingMediaWithInfo:(NSDictionary *)info {
+  UIImage *img = [info objectForKey:UIImagePickerControllerOriginalImage];
+  if (img) [WASettings setChatWallpaper:[WAUI scaled:img max:960] forId:[self key]];
+  if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; } else [self dismissViewControllerAnimated:YES completion:nil];
+  [self.navigationController popViewControllerAnimated:YES];
+}
+- (void)imagePickerControllerDidCancel:(UIImagePickerController *)p {
+  if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; } else [self dismissViewControllerAnimated:YES completion:nil];
+}
+@end
+
+#pragma mark - Chat media
+
+@implementation ChatMediaViewController {
+  WAChat *_chat;
+  NSMutableArray *_imgs;
+}
+
+- (id)initWithChat:(WAChat *)chat {
+  UICollectionViewFlowLayout *l = [[UICollectionViewFlowLayout alloc] init];
+  l.itemSize = CGSizeMake(76, 76); l.minimumInteritemSpacing = 2; l.minimumLineSpacing = 2;
+  l.sectionInset = UIEdgeInsetsMake(2, 2, 2, 2);
+  self = [super initWithCollectionViewLayout:l];
+  if (self) { _chat = chat; self.title = WAT(@"Media condivisi"); }
+  return self;
+}
+
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  self.collectionView.backgroundColor = [WAUI linen];
+  [self.collectionView registerClass:[UICollectionViewCell class] forCellWithReuseIdentifier:@"i"];
+  _imgs = [NSMutableArray array];
+  for (WAMessage *m in _chat.messages) if (m.kind == WAKindImage) { [m ensureImage]; if (m.image) [_imgs addObject:m.image]; }
+}
+
+- (NSInteger)collectionView:(UICollectionView *)cv numberOfItemsInSection:(NSInteger)s { return [_imgs count]; }
+- (UICollectionViewCell *)collectionView:(UICollectionView *)cv cellForItemAtIndexPath:(NSIndexPath *)ip {
+  UICollectionViewCell *c = [cv dequeueReusableCellWithReuseIdentifier:@"i" forIndexPath:ip];
+  UIImageView *iv = (UIImageView *)[c.contentView viewWithTag:7];
+  if (!iv) {
+    iv = [[UIImageView alloc] initWithFrame:c.contentView.bounds];
+    iv.tag = 7; iv.contentMode = UIViewContentModeScaleAspectFill; iv.clipsToBounds = YES;
+    [c.contentView addSubview:iv];
+  }
+  iv.image = [_imgs objectAtIndex:ip.item];
+  return c;
+}
+- (void)collectionView:(UICollectionView *)cv didSelectItemAtIndexPath:(NSIndexPath *)ip {
+  PhotoViewerViewController *v = [[PhotoViewerViewController alloc] initWithImage:[_imgs objectAtIndex:ip.item]];
+  [self presentViewController:[[UINavigationController alloc] initWithRootViewController:v] animated:YES completion:nil];
+}
+@end
+
+#pragma mark - Status / stories
+
+@interface StatusStoriesViewController () <UIActionSheetDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate>
+@end
+
+
+// Status pictures are always 3:4 (720x960): the photo is fitted in the middle on black, so it looks the same on every phone.
+static UIImage *StatusFrame34(UIImage *im) {
+  CGSize T = CGSizeMake(720, 960);
+  UIGraphicsBeginImageContextWithOptions(T, YES, 1);
+  [[UIColor blackColor] setFill]; UIRectFill(CGRectMake(0, 0, T.width, T.height));
+  CGFloat sc = MIN(T.width / im.size.width, T.height / im.size.height);
+  CGSize d = CGSizeMake(floorf(im.size.width * sc), floorf(im.size.height * sc));
+  [im drawInRect:CGRectMake(floorf((T.width - d.width) / 2), floorf((T.height - d.height) / 2), d.width, d.height)];
+  UIImage *r = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  return r ? r : im;
+}
+
+@implementation StatusStoriesViewController {
+  NSArray *_mine, *_others;
+  UIPopoverController *_pop;
+}
+
+- (id)init {
+  self = [super initWithStyle:UITableViewStyleGrouped];
+  if (self) self.title = WAT(@"Status (24 ore)");
+  return self;
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+  [super viewWillAppear:animated];
+  [[WAStatusStore shared] purgeExpired];
+  NSMutableArray *a = [NSMutableArray array], *b = [NSMutableArray array];
+  NSMutableDictionary *by = [NSMutableDictionary dictionary];
+  for (WAStatus *s in [WAStatusStore shared].items) {          // items are newest first
+    if (s.mine) { [a insertObject:s atIndex:0]; continue; }     // mine: oldest first for playback
+    NSString *k = s.name ? s.name : @"?";
+    NSMutableArray *g = [by objectForKey:k];
+    if (!g) { g = [NSMutableArray array]; [by setObject:g forKey:k]; [b addObject:g]; }   // groups ordered by newest status
+    [g insertObject:s atIndex:0];
+  }
+  _mine = a; _others = b;
+  [self.tableView reloadData];
+}
+
+static NSString *Ago(NSDate *d) {
+  int m = (int)([[NSDate date] timeIntervalSinceDate:d] / 60);
+  if (m < 1) return WAT(@"Adesso");
+  if (m < 60) return [NSString stringWithFormat:WAT(@"%d min fa"), m];
+  return [NSString stringWithFormat:WAT(@"%d h fa"), m / 60];
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 2; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s == 0 ? [_mine count] + 1 : [_others count]; }
+- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return s == 0 ? WAT(@"Il mio status") : WAT(@"Aggiornamenti recenti"); }
+- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s {
+  return (s == 1 && ![_others count]) ? WAT(@"Gli status dei tuoi contatti compariranno qui quando li pubblicano (24 ore).") : nil;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
+  UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+  if (ip.section == 0 && ip.row == [_mine count]) {
+    c.textLabel.text = WAT(@"Aggiungi al mio status");
+    c.detailTextLabel.text = WAT(@"Scatta o scegli una foto (visibile 24 ore)");
+    c.imageView.image = [WAUI avatarForName:@"+" size:44];
+    c.textLabel.textColor = WA_RGB(56, 84, 135);
+    return c;
+  }
+  NSArray *grp = ip.section == 1 ? [_others objectAtIndex:ip.row] : nil;
+  WAStatus *s = ip.section == 0 ? [_mine objectAtIndex:ip.row] : [grp lastObject];   // newest of the person
+  c.imageView.image = [WAUI scaled:s.image max:88];
+  c.imageView.layer.cornerRadius = 6; c.imageView.clipsToBounds = YES;
+  c.textLabel.text = s.mine ? WAT(@"Il tuo status") : s.name;
+  c.textLabel.font = [UIFont boldSystemFontOfSize:16];
+  BOOL allSeen = YES; for (WAStatus *x in grp) if (!x.viewed) allSeen = NO;
+  c.textLabel.textColor = (!s.mine && allSeen) ? [UIColor grayColor] : [UIColor blackColor];
+  NSTimeInterval left = 86400 - [[NSDate date] timeIntervalSinceDate:s.date];
+  c.detailTextLabel.text = s.mine ? [NSString stringWithFormat:WAT(@"%@ \u2022 scade tra %d h"), Ago(s.date), (int)(left / 3600)]
+    : ([grp count] > 1 ? [NSString stringWithFormat:WAT(@"%lu status \u2022 %@"), (unsigned long)[grp count], Ago(s.date)] : Ago(s.date));
+  c.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+  return c;
+}
+
+- (BOOL)tableView:(UITableView *)t canEditRowAtIndexPath:(NSIndexPath *)ip { return ip.section == 0 && ip.row < (NSInteger)[_mine count]; }
+- (NSString *)tableView:(UITableView *)t titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)ip { return WAT(@"Elimina"); }
+- (void)tableView:(UITableView *)t commitEditingStyle:(UITableViewCellEditingStyle)es forRowAtIndexPath:(NSIndexPath *)ip {
+  if (es != UITableViewCellEditingStyleDelete || ip.section != 0 || ip.row >= (NSInteger)[_mine count]) return;
+  [[WAStatusStore shared] deleteStatus:[_mine objectAtIndex:ip.row]];
+  [self viewWillAppear:NO];
+}
+
+- (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
+  [t deselectRowAtIndexPath:ip animated:YES];
+  if (ip.section == 0 && ip.row == [_mine count]) {
+    UIActionSheet *s = [[UIActionSheet alloc] initWithTitle:nil delegate:self cancelButtonTitle:WAT(@"Annulla") destructiveButtonTitle:nil
+      otherButtonTitles:WAT(@"Scatta foto"), WAT(@"Scegli dalla libreria"), nil];
+    [s showInView:self.view];
+    return;
+  }
+  NSArray *group = ip.section == 0 ? _mine : [_others objectAtIndex:ip.row];
+  NSUInteger st = ip.section == 0 ? (NSUInteger)ip.row : 0;
+  if (ip.section == 1) { for (NSUInteger q = 0; q < [group count]; q++) if (![[group objectAtIndex:q] viewed]) { st = q; break; } }
+  StatusPlayerViewController *pv = [[StatusPlayerViewController alloc] initWithStatuses:group startIndex:st];
+  [self presentViewController:pv animated:YES completion:nil];
+}
+
+- (void)actionSheet:(UIActionSheet *)s clickedButtonAtIndex:(NSInteger)i {
+  if (i == s.cancelButtonIndex) return;
+  UIImagePickerControllerSourceType st = (i == 0) ? UIImagePickerControllerSourceTypeCamera : UIImagePickerControllerSourceTypePhotoLibrary;
+  if (![UIImagePickerController isSourceTypeAvailable:st]) { [WAUI alert:WAT(@"Non disponibile su questo dispositivo.")]; return; }
+  UIImagePickerController *p = [[UIImagePickerController alloc] init];
+  p.sourceType = st; p.delegate = self;
+  if (st == UIImagePickerControllerSourceTypePhotoLibrary && UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+    _pop = [[UIPopoverController alloc] initWithContentViewController:p];
+    [_pop presentPopoverFromRect:CGRectMake(self.view.bounds.size.width / 2, 100, 1, 1) inView:self.view permittedArrowDirections:UIPopoverArrowDirectionAny animated:YES];
+  } else [self presentViewController:p animated:YES completion:nil];
+}
+
+- (void)imagePickerController:(UIImagePickerController *)p didFinishPickingMediaWithInfo:(NSDictionary *)info {
+  UIImage *img = [info objectForKey:UIImagePickerControllerOriginalImage];
+  p.delegate = nil;
+  if (img) img = [WAUI scaled:img max:1280];
+  void (^edit)(void) = ^{
+    if (!img) return;
+    StatusEditorViewController *ed = [[StatusEditorViewController alloc] initWithImage:img];
+    ed.completion = ^(UIImage *fin) {
+      if (fin) {
+        fin = StatusFrame34(fin);
+        NSString *stId = [WAPairing newMessageId];
+        [[WAStatusStore shared] addMine:fin sid:stId];
+        NSMutableArray *ph = [NSMutableArray array];
+        for (WAChat *c in [WAStore shared].chats) if (!c.isGroup && [c.phone length] && [ph count] < 40) [ph addObject:c.phone];   // most recent 100 chats: encrypting for every contact takes too long on iOS 6
+        NSData *jpg = UIImageJPEGRepresentation(fin, 0.8);
+        BOOL sent = [[WAPairing live] publishStatusImage:jpg width:(int)fin.size.width height:(int)fin.size.height caption:nil msgId:stId recipients:ph];
+        [WAUI alert:sent ? WAT(@"Stato pubblicato: lo vedranno i tuoi contatti per 24 ore.") : WAT(@"Non sei connesso: lo stato \u00e8 salvato solo su questo telefono.")];
+      }
+      [self viewWillAppear:NO]; [self.tableView reloadData];
+    };
+    [self presentViewController:[[UINavigationController alloc] initWithRootViewController:ed] animated:YES completion:nil];
+  };
+  if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; dispatch_async(dispatch_get_main_queue(), edit); }
+  else [self dismissViewControllerAnimated:YES completion:edit];
+}
+- (void)imagePickerControllerDidCancel:(UIImagePickerController *)p {
+  if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; } else [self dismissViewControllerAnimated:YES completion:nil];
+}
+@end
+
+
+#pragma mark - Status editor (draw + text over the photo)
+
+@interface WAEditCanvas : UIView
+@property (nonatomic, strong) UIImage *image;
+@property (nonatomic, strong) UIColor *color;
+@property (nonatomic, assign) BOOL drawing;
+- (void)undo;
+- (BOOL)hasStrokes;
+- (UIImage *)render;
+@end
+
+@implementation WAEditCanvas {
+  NSMutableArray *_strokes;       // each: @{ @"color": UIColor, @"pts": NSMutableArray of NSValue(CGPoint) } in image-fit coordinates (0..1 of fit rect)
+  NSMutableDictionary *_cur;
+}
+- (id)initWithFrame:(CGRect)f {
+  self = [super initWithFrame:f];
+  if (self) { _strokes = [NSMutableArray array]; self.backgroundColor = [UIColor blackColor]; self.multipleTouchEnabled = NO; _color = [UIColor redColor]; self.contentMode = UIViewContentModeRedraw; }
+  return self;
+}
+- (CGRect)fitRect {
+  if (!_image) return self.bounds;
+  CGSize is = _image.size, bs = self.bounds.size;
+  if (is.width < 1 || is.height < 1) return self.bounds;
+  CGFloat k = MIN(bs.width / is.width, bs.height / is.height);
+  CGSize d = CGSizeMake(is.width * k, is.height * k);
+  return CGRectMake((bs.width - d.width) / 2, (bs.height - d.height) / 2, d.width, d.height);
+}
+- (BOOL)hasStrokes { return [_strokes count] > 0; }
+- (void)undo { if ([_strokes count]) { [_strokes removeLastObject]; [self setNeedsDisplay]; } }
+
+- (void)paintStrokesInRect:(CGRect)r scale:(CGFloat)k {
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  CGContextSetLineCap(c, kCGLineCapRound); CGContextSetLineJoin(c, kCGLineJoinRound);
+  for (NSDictionary *st in _strokes) {
+    NSArray *pts = [st objectForKey:@"pts"];
+    [(UIColor *)[st objectForKey:@"color"] setStroke];
+    CGContextSetLineWidth(c, 6 * k);
+    for (NSUInteger i = 0; i < [pts count]; i++) {
+      CGPoint p = [[pts objectAtIndex:i] CGPointValue];
+      CGPoint q = CGPointMake(r.origin.x + p.x * r.size.width, r.origin.y + p.y * r.size.height);
+      if (i == 0) { CGContextMoveToPoint(c, q.x, q.y); CGContextAddLineToPoint(c, q.x + 0.1, q.y); }
+      else CGContextAddLineToPoint(c, q.x, q.y);
+    }
+    CGContextStrokePath(c);
+  }
+}
+- (void)drawRect:(CGRect)rect {
+  CGRect fr = [self fitRect];
+  [_image drawInRect:fr];
+  [self paintStrokesInRect:fr scale:1];
+}
+- (CGPoint)norm:(UITouch *)t {
+  CGRect fr = [self fitRect];
+  CGPoint p = [t locationInView:self];
+  CGFloat x = (p.x - fr.origin.x) / MAX(1, fr.size.width), y = (p.y - fr.origin.y) / MAX(1, fr.size.height);
+  return CGPointMake(MIN(1, MAX(0, x)), MIN(1, MAX(0, y)));
+}
+- (void)touchesBegan:(NSSet *)ts withEvent:(UIEvent *)e {
+  if (!_drawing) { [super touchesBegan:ts withEvent:e]; return; }
+  _cur = [NSMutableDictionary dictionaryWithObjectsAndKeys:_color, @"color", [NSMutableArray arrayWithObject:[NSValue valueWithCGPoint:[self norm:[ts anyObject]]]], @"pts", nil];
+  [_strokes addObject:_cur];
+  [self setNeedsDisplay];
+}
+- (void)touchesMoved:(NSSet *)ts withEvent:(UIEvent *)e {
+  if (!_drawing || !_cur) { [super touchesMoved:ts withEvent:e]; return; }
+  [[_cur objectForKey:@"pts"] addObject:[NSValue valueWithCGPoint:[self norm:[ts anyObject]]]];
+  [self setNeedsDisplay];
+}
+- (void)touchesEnded:(NSSet *)ts withEvent:(UIEvent *)e { _cur = nil; [super touchesEnded:ts withEvent:e]; }
+- (void)touchesCancelled:(NSSet *)ts withEvent:(UIEvent *)e { _cur = nil; [super touchesCancelled:ts withEvent:e]; }
+
+// Composite = photo + strokes + every text label (subviews tagged 500), at the photo's own resolution.
+- (UIImage *)render {
+  CGRect fr = [self fitRect];
+  CGSize out = _image.size;
+  if (out.width < 1) return nil;
+  CGFloat k = out.width / MAX(1, fr.size.width);
+  UIGraphicsBeginImageContextWithOptions(out, YES, 1);
+  [_image drawInRect:CGRectMake(0, 0, out.width, out.height)];
+  [self paintStrokesInRect:CGRectMake(0, 0, out.width, out.height) scale:k];
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  for (UIView *v in self.subviews) {
+    if (v.tag != 500 || ![v isKindOfClass:[UILabel class]]) continue;
+    UILabel *l = (UILabel *)v;
+    CGPoint ctr = CGPointMake((l.center.x - fr.origin.x) * k, (l.center.y - fr.origin.y) * k);
+    CGContextSaveGState(c);
+    CGContextTranslateCTM(c, ctr.x, ctr.y);
+    CGContextScaleCTM(c, k, k);
+    CGContextTranslateCTM(c, -l.bounds.size.width / 2, -l.bounds.size.height / 2);
+    [l.layer renderInContext:c];
+    CGContextRestoreGState(c);
+  }
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return img;
+}
+@end
+
+@interface StatusEditorViewController () <UIAlertViewDelegate>
+@end
+
+@implementation StatusEditorViewController {
+  UIImage *_image;
+  WAEditCanvas *_canvas;
+  UIView *_tools;
+  UIButton *_penBtn;
+  NSArray *_colors;
+  NSUInteger _ci;
+  UIView *_dragging;
+}
+
+- (id)initWithImage:(UIImage *)image {
+  self = [super init];
+  if (self) { _image = image; self.title = WAT(@"Nuovo status"); }
+  return self;
+}
+
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  self.view.backgroundColor = [UIColor blackColor];
+  _colors = [NSArray arrayWithObjects:[UIColor redColor], [UIColor whiteColor], [UIColor yellowColor], [UIColor greenColor],
+    [UIColor cyanColor], [UIColor magentaColor], [UIColor blackColor], nil];
+  _canvas = [[WAEditCanvas alloc] initWithFrame:CGRectZero];
+  _canvas.image = _image;
+  [self.view addSubview:_canvas];
+  _tools = [[UIView alloc] initWithFrame:CGRectZero];
+  _tools.backgroundColor = [UIColor colorWithWhite:0 alpha:0.75];
+  [self.view addSubview:_tools];
+
+  NSArray *titles = [NSArray arrayWithObjects:WAT(@"Penna"), WAT(@"Testo"), WAT(@"Colore"), WAT(@"Annulla"), nil];
+  SEL sels[4] = { @selector(togglePen), @selector(addText), @selector(nextColor), @selector(undo) };
+  for (int i = 0; i < 4; i++) {
+    UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom];
+    b.tag = 10 + i;
+    b.titleLabel.font = [UIFont boldSystemFontOfSize:14];
+    b.titleLabel.adjustsFontSizeToFitWidth = YES;
+    [b setTitle:[titles objectAtIndex:i] forState:UIControlStateNormal];
+    [b setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    b.layer.cornerRadius = 6; b.layer.borderWidth = 1; b.layer.borderColor = [[UIColor colorWithWhite:1 alpha:0.6] CGColor];
+    [b addTarget:self action:sels[i] forControlEvents:UIControlEventTouchUpInside];
+    [_tools addSubview:b];
+    if (i == 0) _penBtn = b;
+  }
+  self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Annulla") style:UIBarButtonItemStyleBordered target:self action:@selector(cancel)];
+  self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Pubblica") style:UIBarButtonItemStyleDone target:self action:@selector(post)];
+  [self refreshColor];
+}
+
+- (BOOL)shouldAutorotate { return NO; }
+- (NSUInteger)supportedInterfaceOrientations { return UIInterfaceOrientationMaskPortrait; }
+
+- (void)viewDidLayoutSubviews {
+  [super viewDidLayoutSubviews];
+  CGFloat w = self.view.bounds.size.width, h = self.view.bounds.size.height, th = 52;
+  _canvas.frame = CGRectMake(0, 0, w, h - th);
+  _tools.frame = CGRectMake(0, h - th, w, th);
+  CGFloat bw = (w - 10 * 5) / 4;
+  for (int i = 0; i < 4; i++) [_tools viewWithTag:10 + i].frame = CGRectMake(10 + i * (bw + 10), 10, bw, 32);
+  [_canvas setNeedsDisplay];
+}
+
+- (void)refreshColor {
+  UIColor *c = [_colors objectAtIndex:_ci];
+  _canvas.color = c;
+  UIButton *cb = (UIButton *)[_tools viewWithTag:12];
+  cb.backgroundColor = c;
+  [cb setTitleColor:(_ci == 1 || _ci == 2 || _ci == 3 || _ci == 4) ? [UIColor blackColor] : [UIColor whiteColor] forState:UIControlStateNormal];
+  _penBtn.backgroundColor = _canvas.drawing ? [UIColor colorWithRed:0.2 green:0.6 blue:0.3 alpha:1] : [UIColor clearColor];
+}
+- (void)togglePen { _canvas.drawing = !_canvas.drawing; [self refreshColor]; }
+- (void)nextColor { _ci = (_ci + 1) % [_colors count]; [self refreshColor]; }
+- (void)undo {
+  // last added text label goes first if it is newer than the last stroke; keep it simple: strokes first, then labels
+  if ([_canvas hasStrokes]) { [_canvas undo]; return; }
+  for (NSInteger i = [_canvas.subviews count] - 1; i >= 0; i--) {
+    UIView *v = [_canvas.subviews objectAtIndex:i];
+    if (v.tag == 500) { [v removeFromSuperview]; return; }
+  }
+}
+
+- (void)addText {
+  _canvas.drawing = NO; [self refreshColor];
+  UIAlertView *a = [[UIAlertView alloc] initWithTitle:WAT(@"Scrivi testo") message:nil delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Aggiungi"), nil];
+  a.alertViewStyle = UIAlertViewStylePlainTextInput;
+  a.tag = 77;
+  [a show];
+}
+- (void)alertView:(UIAlertView *)a clickedButtonAtIndex:(NSInteger)i {
+  if (a.tag != 77 || i == a.cancelButtonIndex) return;
+  NSString *t = [[a textFieldAtIndex:0].text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  if (![t length]) return;
+  UILabel *l = [[UILabel alloc] init];
+  l.tag = 500;
+  l.text = t; l.numberOfLines = 0;
+  l.font = [UIFont boldSystemFontOfSize:28];
+  l.textColor = [_colors objectAtIndex:_ci];
+  l.backgroundColor = [UIColor clearColor];
+  l.textAlignment = NSTextAlignmentCenter;
+  l.shadowColor = (_ci == 6) ? [UIColor whiteColor] : [UIColor blackColor]; l.shadowOffset = CGSizeMake(0, 1);
+  CGFloat maxW = _canvas.bounds.size.width - 40;
+  CGSize sz = [t sizeWithFont:l.font constrainedToSize:CGSizeMake(maxW, 400) lineBreakMode:NSLineBreakByWordWrapping];
+  l.frame = CGRectMake(0, 0, ceil(sz.width) + 8, ceil(sz.height) + 6);
+  l.center = CGPointMake(_canvas.bounds.size.width / 2, _canvas.bounds.size.height / 2);
+  l.userInteractionEnabled = YES;
+  UIPanGestureRecognizer *pg = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(panText:)];
+  [l addGestureRecognizer:pg];
+  [_canvas addSubview:l];
+}
+- (void)panText:(UIPanGestureRecognizer *)g {
+  UIView *v = g.view;
+  CGPoint d = [g translationInView:_canvas];
+  v.center = CGPointMake(v.center.x + d.x, v.center.y + d.y);
+  [g setTranslation:CGPointZero inView:_canvas];
+}
+
+- (void)cancel { [self dismissViewControllerAnimated:YES completion:nil]; }
+- (void)post {
+  UIImage *img = [_canvas render];
+  void (^cb)(UIImage *) = self.completion;
+  [self dismissViewControllerAnimated:YES completion:^{ if (cb) cb(img); }];
+}
+@end
+
+#pragma mark - Status story player
+
+static const NSTimeInterval kStoryDuration = 5.0;
+
+@interface StatusPlayerViewController () <UIAlertViewDelegate, UITextFieldDelegate>
+@end
+
+@implementation StatusPlayerViewController {
+  NSArray *_items;
+  NSInteger _idx;
+  UIView *_stage;
+  UIImageView *_cur;
+  UIView *_bars;
+  NSMutableArray *_fills;
+  UILabel *_name, *_caption;
+  UIButton *_close, *_trash;
+  UIView *_rbar; UITextField *_rfield; CGFloat _kb;
+  NSTimer *_timer;
+  NSDate *_started;
+  NSTimeInterval _elapsed;
+  BOOL _paused, _animating, _closing, _isVideo;
+  UIButton *_playBtn;
+}
+
+- (id)initWithStatuses:(NSArray *)statuses startIndex:(NSUInteger)start {
+  self = [super init];
+  if (self) { _items = statuses; _idx = (NSInteger)start; self.modalTransitionStyle = UIModalTransitionStyleCrossDissolve; }
+  return self;
+}
+
+- (BOOL)prefersStatusBarHidden { return YES; }
+
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  UIViewAutoresizing full = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  self.view.backgroundColor = [UIColor blackColor];
+  _stage = [[UIView alloc] initWithFrame:self.view.bounds]; _stage.autoresizingMask = full; _stage.clipsToBounds = YES;
+  [self.view addSubview:_stage];
+  _bars = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 40)];
+  _bars.autoresizingMask = UIViewAutoresizingFlexibleWidth; _bars.userInteractionEnabled = NO;
+  [self.view addSubview:_bars];
+  _name = [[UILabel alloc] initWithFrame:CGRectMake(14, 18, self.view.bounds.size.width - 70, 24)];
+  _name.autoresizingMask = UIViewAutoresizingFlexibleWidth; _name.backgroundColor = [UIColor clearColor];
+  _name.textColor = [UIColor whiteColor]; _name.font = [UIFont boldSystemFontOfSize:15];
+  _name.shadowColor = [UIColor blackColor]; _name.shadowOffset = CGSizeMake(0, 1);
+  [self.view addSubview:_name];
+  _caption = [[UILabel alloc] initWithFrame:CGRectZero]; _caption.numberOfLines = 0;
+  _caption.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+  _caption.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55]; _caption.textColor = [UIColor whiteColor];
+  _caption.textAlignment = NSTextAlignmentCenter; _caption.font = [UIFont systemFontOfSize:16];
+  [self.view addSubview:_caption];
+  _close = [UIButton buttonWithType:UIButtonTypeCustom];
+  _close.frame = CGRectMake(self.view.bounds.size.width - 50, 10, 44, 44); _close.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
+  [_close setTitle:@"\u2715" forState:UIControlStateNormal]; _close.titleLabel.font = [UIFont boldSystemFontOfSize:20];
+  [_close addTarget:self action:@selector(finish) forControlEvents:UIControlEventTouchUpInside];
+  [self.view addSubview:_close];
+  _trash = [UIButton buttonWithType:UIButtonTypeCustom];
+  _trash.frame = CGRectMake(self.view.bounds.size.width - 100, 10, 44, 44); _trash.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
+  [_trash setImage:[WAUI trashIcon:24 color:[UIColor whiteColor]] forState:UIControlStateNormal];
+  [_trash addTarget:self action:@selector(askDelete) forControlEvents:UIControlEventTouchUpInside];
+  _trash.hidden = YES;
+  [self.view addSubview:_trash];
+  UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapped:)];
+  [_stage addGestureRecognizer:tap];
+  UILongPressGestureRecognizer *lp = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(held:)];
+  lp.minimumPressDuration = 0.25; [_stage addGestureRecognizer:lp];
+  _rbar = [[UIView alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height - 48, self.view.bounds.size.width, 48)];
+  _rbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin; _rbar.backgroundColor = [UIColor colorWithWhite:0 alpha:0.6];
+  _rfield = [[UITextField alloc] initWithFrame:CGRectMake(10, 8, self.view.bounds.size.width - 90, 32)];
+  _rfield.autoresizingMask = UIViewAutoresizingFlexibleWidth; _rfield.borderStyle = UITextBorderStyleRoundedRect; _rfield.placeholder = WAT(@"Rispondi allo stato\u2026");
+  _rfield.font = [UIFont systemFontOfSize:15]; _rfield.returnKeyType = UIReturnKeySend; _rfield.delegate = self;
+  [_rbar addSubview:_rfield];
+  UIButton *sb = [UIButton buttonWithType:UIButtonTypeRoundedRect]; sb.frame = CGRectMake(self.view.bounds.size.width - 74, 8, 66, 32); sb.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
+  [sb setTitle:WAT(@"Invia") forState:UIControlStateNormal]; [sb addTarget:self action:@selector(sendReply) forControlEvents:UIControlEventTouchUpInside];
+  [_rbar addSubview:sb]; _rbar.hidden = YES;
+  [self.view addSubview:_rbar];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(kbChanged:) name:UIKeyboardWillChangeFrameNotification object:nil];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(kbChanged:) name:UIKeyboardWillHideNotification object:nil];
+  [self buildBars];
+}
+
+- (void)kbChanged:(NSNotification *)n {
+  CGRect kf = [[[n userInfo] objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue];
+  kf = [self.view convertRect:[self.view.window convertRect:kf fromWindow:nil] fromView:nil];
+  _kb = [[n name] isEqualToString:UIKeyboardWillHideNotification] ? 0 : MAX(0, self.view.bounds.size.height - kf.origin.y);
+  [UIView animateWithDuration:0.25 animations:^{ [self layoutReply]; }];
+}
+- (void)layoutReply {
+  CGFloat W = self.view.bounds.size.width, H = self.view.bounds.size.height;
+  _rbar.frame = CGRectMake(0, H - 48 - _kb, W, 48);
+  [self layoutCaption];
+}
+- (void)pauseTimer { if (!_paused) { _elapsed += [[NSDate date] timeIntervalSinceDate:_started ? _started : [NSDate date]]; _paused = YES; } }
+- (void)resumeTimer { if (_paused) { _paused = NO; _started = [NSDate date]; } }
+- (void)textFieldDidBeginEditing:(UITextField *)f { [self pauseTimer]; }
+- (void)textFieldDidEndEditing:(UITextField *)f { if (![_rfield.text length]) [self resumeTimer]; }
+- (BOOL)textFieldShouldReturn:(UITextField *)f { [self sendReply]; return NO; }
+- (void)sendReply {
+  NSString *t = [_rfield.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  if (![t length] || _idx < 0 || _idx >= (NSInteger)[_items count]) return;
+  WAStatus *s = [_items objectAtIndex:_idx];
+  if (s.mine || ![s.phone length] || ![s.sid length]) { [WAUI alert:WAT(@"Questo stato non pu\u00f2 ricevere risposte (mancano i dati del mittente: ricevi uno stato nuovo).")]; return; }
+  WAChat *c = [[WAStore shared] chatForPhone:s.phone create:YES];
+  WAMessage *m = [WAMessage text:t outgoing:YES];
+  m.replyName = WAT(@"Stato"); m.replyText = [s.caption length] ? s.caption : WAT(@"Foto"); m.replyId = s.sid; m.replyParticipant = s.phone; m.replyStatus = YES; m.replyFromMe = NO;
+  [[WAConnection shared] sendMessage:m inChat:c];
+  _rfield.text = @""; [_rfield resignFirstResponder]; [self resumeTimer];
+  _rfield.placeholder = WAT(@"Risposta inviata \u2713");
+}
+
+- (void)buildBars {
+
+  [[_bars subviews] makeObjectsPerformSelector:@selector(removeFromSuperview)];
+  _fills = [NSMutableArray array];
+  NSUInteger n = [_items count]; CGFloat W = _bars.bounds.size.width, gap = 4, m = 8;
+  CGFloat bw = (W - 2 * m - gap * (n - 1)) / (n ? n : 1), y = 8;
+  for (NSUInteger i = 0; i < n; i++) {
+    UIView *track = [[UIView alloc] initWithFrame:CGRectMake(m + i * (bw + gap), y, bw, 3)];
+    track.backgroundColor = [UIColor colorWithWhite:1 alpha:0.35]; track.layer.cornerRadius = 1.5; track.clipsToBounds = YES;
+    track.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    UIView *fill = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 0, 3)]; fill.backgroundColor = [UIColor whiteColor];
+    [track addSubview:fill]; [_bars addSubview:track]; [_fills addObject:fill];
+  }
+}
+
+- (void)viewDidLayoutSubviews {
+  [super viewDidLayoutSubviews];
+  CGFloat W = _bars.bounds.size.width, gap = 4, m = 8; NSUInteger n = [_items count];
+  CGFloat bw = (W - 2 * m - gap * (n - 1)) / (n ? n : 1);
+  for (NSUInteger i = 0; i < n; i++) {
+    UIView *fill = [_fills objectAtIndex:i]; UIView *track = [fill superview];
+    track.frame = CGRectMake(m + i * (bw + gap), 8, bw, 3);
+    CGFloat p = (NSInteger)i < _idx ? 1 : ((NSInteger)i == _idx ? [self progress] : 0);
+    fill.frame = CGRectMake(0, 0, bw * p, 3);
+  }
+  [self layoutCaption];
+  _cur.frame = _stage.bounds;
+}
+
+- (void)layoutCaption {
+  CGFloat W = self.view.bounds.size.width, H = self.view.bounds.size.height;
+  if (![_caption.text length]) { _caption.frame = CGRectMake(0, H, W, 0); return; }
+  CGSize sz = [_caption.text sizeWithFont:_caption.font constrainedToSize:CGSizeMake(W - 32, 200)];
+  CGFloat h = sz.height + 24, rb = _rbar.hidden ? 0 : 48 + _kb; _caption.frame = CGRectMake(0, H - h - rb, W, h);
+}
+
+- (CGFloat)progress {
+  NSTimeInterval t = _elapsed + (_paused || !_started ? 0 : [[NSDate date] timeIntervalSinceDate:_started]);
+  CGFloat p = (CGFloat)(t / kStoryDuration); return p < 0 ? 0 : (p > 1 ? 1 : p);
+}
+
+- (UIImageView *)imageViewFor:(WAStatus *)s {
+  UIImageView *v = [[UIImageView alloc] initWithFrame:_stage.bounds];
+  v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  v.contentMode = UIViewContentModeScaleAspectFit; v.image = s.image; return v;
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+  [super viewDidAppear:animated];
+  if (!_cur) [self showIndex:_idx direction:0];
+}
+
+// direction: 0 = first appearance, 1 = from the right (next), -1 = from the left (previous)
+- (void)showIndex:(NSInteger)i direction:(int)dir {
+  if (i < 0) i = 0;
+  if (i >= (NSInteger)[_items count]) { [self finish]; return; }
+  _idx = i;
+  WAStatus *s = [_items objectAtIndex:i]; s.viewed = YES;
+  _name.text = [NSString stringWithFormat:@"%@  \u2022  %@", s.mine ? WAT(@"Il tuo status") : s.name, [self ago:s.date]];
+  _caption.text = s.caption; [self layoutCaption];
+  _trash.hidden = !s.mine; _rbar.hidden = s.mine; _rfield.placeholder = WAT(@"Rispondi allo stato\u2026"); [self layoutCaption];
+  _elapsed = 0; _started = nil; [_timer invalidate]; _timer = nil;
+  _isVideo = [s.videoPath length] > 0;
+  if (!_playBtn) {
+    _playBtn = [UIButton buttonWithType:UIButtonTypeCustom]; _playBtn.frame = CGRectMake(0, 0, 84, 84);
+    _playBtn.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55]; _playBtn.layer.cornerRadius = 42; _playBtn.layer.borderWidth = 2.5; _playBtn.layer.borderColor = [UIColor whiteColor].CGColor;
+    CAShapeLayer *tri = [CAShapeLayer layer]; UIBezierPath *bp = [UIBezierPath bezierPath];
+    [bp moveToPoint:CGPointMake(33, 24)]; [bp addLineToPoint:CGPointMake(33, 60)]; [bp addLineToPoint:CGPointMake(64, 42)]; [bp closePath];
+    tri.path = bp.CGPath; tri.fillColor = [UIColor whiteColor].CGColor; [_playBtn.layer addSublayer:tri];
+    _playBtn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
+    [_playBtn addTarget:self action:@selector(playVideo) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:_playBtn];
+  }
+  _playBtn.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2); _playBtn.hidden = !_isVideo; [self.view bringSubviewToFront:_playBtn];
+  NSUInteger k;
+  for (k = 0; k < [_fills count]; k++) { UIView *f = [_fills objectAtIndex:k]; CGRect fr = f.frame; fr.size.width = (NSInteger)k < i ? [f superview].bounds.size.width : 0; f.frame = fr; }
+  UIImageView *next = [self imageViewFor:s]; UIImageView *old = _cur; CGFloat W = _stage.bounds.size.width;
+  [_stage insertSubview:next atIndex:0]; _cur = next;
+  if (dir == 0 || !old) { [self startTimer]; return; }
+  _animating = YES;
+  CGRect nf = next.frame; nf.origin.x = dir * W; next.frame = nf;
+  [UIView animateWithDuration:0.32 delay:0 options:UIViewAnimationOptionCurveEaseInOut animations:^{
+    next.frame = self->_stage.bounds;
+    CGRect of = old.frame; of.origin.x = -dir * W * 0.4; old.frame = of; old.alpha = 0.3;
+  } completion:^(BOOL f) { [old removeFromSuperview]; self->_animating = NO; [self startTimer]; }];
+}
+
+- (NSString *)ago:(NSDate *)d {
+  int m = (int)([[NSDate date] timeIntervalSinceDate:d] / 60);
+  if (m < 1) return WAT(@"Adesso"); if (m < 60) return [NSString stringWithFormat:WAT(@"%d min fa"), m];
+  return [NSString stringWithFormat:WAT(@"%d h fa"), m / 60];
+}
+
+- (void)startTimer {
+  [_timer invalidate]; _started = [NSDate date];
+  _timer = [NSTimer scheduledTimerWithTimeInterval:1.0 / 30 target:self selector:@selector(tick) userInfo:nil repeats:YES];
+}
+
+- (void)playVideo {
+  WAStatus *s = (_idx >= 0 && _idx < (NSInteger)[_items count]) ? [_items objectAtIndex:_idx] : nil;
+  if (![s.videoPath length]) return;
+  MPMoviePlayerViewController *mv = [[MPMoviePlayerViewController alloc] initWithContentURL:[NSURL fileURLWithPath:s.videoPath]];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(videoDone:) name:MPMoviePlayerPlaybackDidFinishNotification object:mv.moviePlayer];
+  [self presentMoviePlayerViewControllerAnimated:mv];
+}
+- (void)videoDone:(NSNotification *)n {
+  [[NSNotificationCenter defaultCenter] removeObserver:self name:MPMoviePlayerPlaybackDidFinishNotification object:n.object];
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ if (!_closing) [self showIndex:_idx + 1 direction:1]; });
+}
+
+- (void)tick {
+  if (_isVideo) return;
+  if (_paused || _animating || _idx >= (NSInteger)[_fills count]) return;
+  CGFloat p = [self progress]; UIView *f = [_fills objectAtIndex:_idx];
+  CGRect fr = f.frame; fr.size.width = [f superview].bounds.size.width * p; f.frame = fr;
+  if (p >= 1) { [_timer invalidate]; _timer = nil; [self showIndex:_idx + 1 direction:1]; }
+}
+
+- (void)tapped:(UITapGestureRecognizer *)g {
+  if (_animating) return;
+  CGPoint pt = [g locationInView:self.view];
+  if (pt.x > self.view.bounds.size.width * 0.33) [self showIndex:_idx + 1 direction:1];
+  else if (_idx > 0) [self showIndex:_idx - 1 direction:-1];
+  else [self showIndex:0 direction:0];
+}
+
+- (void)held:(UILongPressGestureRecognizer *)g {
+  if (g.state == UIGestureRecognizerStateBegan) { _elapsed += [[NSDate date] timeIntervalSinceDate:_started ? _started : [NSDate date]]; _paused = YES; }
+  else if (g.state == UIGestureRecognizerStateEnded || g.state == UIGestureRecognizerStateCancelled) { _paused = NO; _started = [NSDate date]; }
+}
+
+- (void)askDelete {
+  if (_idx < 0 || _idx >= (NSInteger)[_items count]) return;
+  _paused = YES; _elapsed += [[NSDate date] timeIntervalSinceDate:_started ? _started : [NSDate date]];
+  UIAlertView *a = [[UIAlertView alloc] initWithTitle:WAT(@"Eliminare questo status?") message:nil delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Elimina"), nil];
+  [a show];
+}
+- (void)alertView:(UIAlertView *)a clickedButtonAtIndex:(NSInteger)i {
+  if (i == a.cancelButtonIndex) { _paused = NO; _started = [NSDate date]; return; }
+  [[WAStatusStore shared] deleteStatus:[_items objectAtIndex:_idx]];
+  [self finish];
+}
+
+- (void)finish {
+  if (_closing) return; _closing = YES;
+  [_timer invalidate]; _timer = nil;
+  [self dismissViewControllerAnimated:YES completion:nil];
+}
+- (void)dealloc { [_timer invalidate]; [[NSNotificationCenter defaultCenter] removeObserver:self]; }
+@end
+
+#pragma mark - sticker tray
+
+@implementation WAStickerPickerViewController {
+  UIScrollView *_sv; NSMutableArray *_items; UILabel *_empty;
+}
+@synthesize completion;
+
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  self.title = WAT(@"Sticker");
+  self.view.backgroundColor = [UIColor colorWithWhite:0.93f alpha:1];
+  self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Annulla") style:UIBarButtonItemStyleBordered target:self action:@selector(close)];
+  _sv = [[UIScrollView alloc] initWithFrame:self.view.bounds]; _sv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; _sv.alwaysBounceVertical = YES;
+  [self.view addSubview:_sv];
+  _empty = [[UILabel alloc] initWithFrame:CGRectMake(24, 60, 272, 120)]; _empty.numberOfLines = 0; _empty.textAlignment = NSTextAlignmentCenter; _empty.backgroundColor = [UIColor clearColor];
+  _empty.textColor = [UIColor grayColor]; _empty.font = [UIFont systemFontOfSize:15]; _empty.hidden = YES;
+  _empty.text = WAT(@"Nessuno sticker salvato. Gli sticker che ricevi da ora compaiono qui e puoi inviarli.");
+  [_sv addSubview:_empty];
+  [self load];
+}
+- (void)close { [self dismissViewControllerAnimated:YES completion:nil]; }
+
+- (void)load {
+  NSString *dir = [WASettings documentsPath]; NSFileManager *fm = [NSFileManager defaultManager];
+  NSMutableDictionary *best = [NSMutableDictionary dictionary];                       // stem -> raw path (.stk preferred over .webp)
+  for (NSString *f in [fm contentsOfDirectoryAtPath:dir error:nil]) {
+    NSString *ext = [f pathExtension];
+    if (!([ext isEqualToString:@"stk"] || [ext isEqualToString:@"webp"])) continue;
+    NSString *stem = [f stringByDeletingPathExtension];
+    if ([best objectForKey:stem] && ![ext isEqualToString:@"stk"]) continue;
+    [best setObject:[dir stringByAppendingPathComponent:f] forKey:stem];
+  }
+  NSMutableArray *rows = [NSMutableArray array];
+  for (NSString *stem in best) {
+    NSString *png = [dir stringByAppendingPathComponent:[stem stringByAppendingPathExtension:@"png"]];
+    if (![fm fileExistsAtPath:png]) continue;
+    NSDate *d = [[fm attributesOfItemAtPath:png error:nil] fileModificationDate]; if (!d) d = [NSDate distantPast];
+    [rows addObject:[NSArray arrayWithObjects:d, [best objectForKey:stem], png, nil]];
+  }
+  [rows sortUsingComparator:^NSComparisonResult(id a, id b) { return [[b objectAtIndex:0] compare:[a objectAtIndex:0]]; }];
+  { NSMutableSet *seen = [NSMutableSet set]; NSMutableArray *uniq = [NSMutableArray array];            // same sticker received or sent many times: show it once
+    for (NSArray *r in rows) {
+      NSData *raw = [NSData dataWithContentsOfFile:[r objectAtIndex:1]]; if (!raw) continue;
+      unsigned char h[CC_MD5_DIGEST_LENGTH]; CC_MD5([raw bytes], (CC_LONG)[raw length], h);
+      NSString *key = [[NSData dataWithBytes:h length:CC_MD5_DIGEST_LENGTH] description];
+      if ([seen containsObject:key]) continue; [seen addObject:key]; [uniq addObject:r];
+      if ([uniq count] >= 150) break;
+    }
+    rows = uniq; }
+  if ([rows count] > 150) [rows removeObjectsInRange:NSMakeRange(150, [rows count] - 150)];
+  _items = rows; _empty.hidden = [rows count] > 0;
+}
+
+- (void)viewDidLayoutSubviews {
+  [super viewDidLayoutSubviews];
+  CGFloat W = self.view.bounds.size.width; int cols = MAX(3, (int)(W / 90)); CGFloat gap = 8, cell = floorf((W - gap * (cols + 1)) / cols);
+  for (UIView *v in [_sv.subviews copy]) if ([v isKindOfClass:[UIButton class]]) [v removeFromSuperview];
+  NSUInteger i;
+  for (i = 0; i < [_items count]; i++) {
+    UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.tag = (NSInteger)i;
+    b.frame = CGRectMake(gap + (i % cols) * (cell + gap), gap + (i / cols) * (cell + gap), cell, cell);
+    b.backgroundColor = [UIColor whiteColor]; b.layer.cornerRadius = 8; b.clipsToBounds = YES;
+    UIImage *im = [UIImage imageWithContentsOfFile:[[_items objectAtIndex:i] objectAtIndex:2]];
+    [b setImage:im forState:UIControlStateNormal]; b.imageView.contentMode = UIViewContentModeScaleAspectFit; b.imageEdgeInsets = UIEdgeInsetsMake(4, 4, 4, 4);
+    [b addTarget:self action:@selector(chose:) forControlEvents:UIControlEventTouchUpInside];
+    [_sv addSubview:b];
+  }
+  _sv.contentSize = CGSizeMake(W, gap + ((_items.count + cols - 1) / cols) * (cell + gap));
+}
+
+- (void)chose:(UIButton *)b {
+  if (b.tag < 0 || b.tag >= (NSInteger)[_items count]) return;
+  NSArray *it = [_items objectAtIndex:b.tag]; NSString *raw = [it objectAtIndex:1], *png = [it objectAtIndex:2];
+  void (^cb)(NSString *, NSString *) = self.completion;
+  [self dismissViewControllerAnimated:YES completion:^{ if (cb) cb(raw, png); }];
+}
+@end

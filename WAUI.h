@@ -1,0 +1,59 @@
+#import <UIKit/UIKit.h>
+#import "WAModels.h"
+
+#define WA_RGB(r,g,b) [UIColor colorWithRed:(r)/255.0 green:(g)/255.0 blue:(b)/255.0 alpha:1.0]
+
+// Runtime translation: looks the (English or Italian) source text up in lang_xx.plist for the iPhone language.
+FOUNDATION_EXPORT NSString *WAT(NSString *s);
+
+@interface WAUI : NSObject
++ (UIColor *)navTint;
++ (void)darkOverscrollFor:(UITableView *)tv;      // dark area above the content, so pulling the list down does not reveal a pale gap
++ (void)applyThemeEverywhere;          // recolours every navigation bar (also the iPad split view panes) and tells open screens to redraw: "WAThemeChanged"
++ (NSArray *)navColorNames;
++ (UIColor *)linen;
++ (UIColor *)darkLinen;
++ (UIImage *)bubbleOutgoing;
++ (NSArray *)bubbleColorNames;
++ (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out;
++ (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out round:(BOOL)round;     // bubble image for a given colour preset (used by the picker preview)
++ (UIImage *)trashIcon:(CGFloat)size color:(UIColor *)color;    // drawn trash can (the emoji is not in the iOS 6 font)
++ (int)bubbleColorIndexOutgoing:(BOOL)out;
++ (void)setCurrentChat:(NSString *)cid;                  // the chat on screen: its own bubble colours (if any) override the global ones
++ (int)chatBubbleIndex:(NSString *)cid outgoing:(BOOL)out;   // -1 = default
++ (void)setChatBubbleIndex:(int)i outgoing:(BOOL)out forChat:(NSString *)cid;
++ (void)setBubbleColorIndex:(int)i outgoing:(BOOL)out;
++ (UIImage *)bubbleIncoming;
++ (CGFloat)tailWidth;                         // extra width a bubble image reserves for its tail
++ (UIImage *)sendButtonImage;                 // glossy blue pill with paper airplane
++ (UIImage *)micImageActive:(BOOL)active;     // microphone glyph (red while recording)
++ (UIView *)titleViewWithText:(NSString *)text; // navigation-bar header with the app icon
++ (UIImage *)avatarForName:(NSString *)name size:(CGFloat)size;
++ (UIImage *)tabIcon:(int)which;
++ (UIImage *)scaled:(UIImage *)img max:(CGFloat)m;
++ (NSString *)clock:(NSDate *)d;
++ (void)alert:(NSString *)msg;
++ (CGFloat)fs:(CGFloat)size;                  // font size, enlarged a little on iPad
++ (UIColor *)chatWallpaper;                   // tiled doodle pattern behind the chat bubbles
++ (UIImage *)ticksForState:(WAMsgState)state; // clock / 1 grey tick / 2 grey ticks / 2 blue ticks
++ (UIImage *)pillImage;                       // stretchable pill background for the input field
++ (UIImage *)attachButtonImage;
++ (UIImage *)stickerButtonImage;                                  // custom sticker button next to the send arrow               // round button with up arrow (left of the input pill)
++ (UIImage *)navIcon:(int)which;              // 0 voice call, 1 video call, 2 info (white, for the navigation bar)
++ (NSString *)listDate:(NSDate *)d;           // chat list: time / Yesterday / weekday / dd/MM/yyyy
++ (NSString *)lastSeen:(NSDate *)d;
++ (UIImage *)unsupportedIcon;
++ (UIImage *)playBadge;                       // round play triangle drawn over video thumbnails
++ (UIImage *)glossyButtonTop:(UIColor *)top bottom:(UIColor *)bottom border:(UIColor *)border;
++ (UIButton *)glossyButton:(NSString *)title top:(UIColor *)top bottom:(UIColor *)bottom border:(UIColor *)border frame:(CGRect)f;
++ (UIImage *)panelImage;
++ (UIImage *)mapPlaceholderSize:(CGSize)sz;           // "last seen today at 12:34"
+// Draws a vertical gradient into the current graphics context (colours must be RGB).
++ (void)fillRect:(CGRect)r top:(UIColor *)t bottom:(UIColor *)b;
+@end
+void WACheckForUpdate(BOOL force);              // asks the project site if a newer WALegacy build (or a new WhatsApp web version) exists; alerts the user
+void WASetRevision(int rev);                    // WhatsApp web revision announced by the site (fixes 405 without a new build)
+extern BOOL gWARecording;                                   // a voice note is being recorded: no incoming-message sounds
+@interface WAUI (Emoji)
++ (NSString *)emojiFix:(NSString *)s;     // emoji newer than iOS 6 -> the nearest one iOS 6 can draw (no more empty squares)
+@end

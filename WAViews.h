@@ -1,0 +1,24 @@
+#import <UIKit/UIKit.h>
+#import "WAModels.h"
+
+// Audio bubble content: thumbnail with mic badge, play / download button, progress bar with knob, "0:00 / 0:01".
+@interface WAAudioView : UIView
++ (CGFloat)heightForMessage:(WAMessage *)m;
++ (void)extractMetadata:(NSURL *)url intoMessage:(WAMessage *)m;   // reads ID3 tags via AVFoundation
+- (id)initWithMessage:(WAMessage *)m;
+@property (nonatomic, copy) NSString *thumbName;      // name used for the round-rect avatar on the left
+- (void)stop;
++ (void)stopCurrent;                                     // stops whatever voice note is playing (before recording a new one)
+@end
+
+@interface WAMessageCell : UITableViewCell
++ (CGFloat)heightForMessage:(WAMessage *)m width:(CGFloat)w;
+- (void)configure:(WAMessage *)m width:(CGFloat)w;
+- (BOOL)reactionHitAtPoint:(CGPoint)p inView:(UIView *)v;
+- (int)tileIndexAtPoint:(CGPoint)p inView:(UIView *)table;     // album tile under a point (table coordinates), or -1
+@end
+
+// Animated "sta scrivendo..." bubble (incoming = left, outgoing = right).
+@interface WATypingView : UIView
+- (id)initWithWidth:(CGFloat)w outgoing:(BOOL)out;
+@end

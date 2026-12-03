@@ -1,0 +1,5 @@
+"NSContactsUsageDescription" = "Sohbet başlatmak için kişilerinizi gösterir.";
+"NSCameraUsageDescription" = "Göndermek için fotoğraf çekin ve aramalarda kamerayı kullanın.";
+"NSPhotoLibraryUsageDescription" = "Fotoğraf seçin ve medyalara göz atın.";
+"NSMicrophoneUsageDescription" = "Sesli mesaj kaydedin ve aramalarda mikrofonu kullanın.";
+"NSLocationWhenInUseUsageDescription" = "Konumunuzu bir sohbette gönderin.";

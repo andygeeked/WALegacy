@@ -1,0 +1,1608 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ has been blocked.</key>
+	<string>%@ заблокирован.</string>
+	<key>%@ è online</key>
+	<string>%@ в сети</string>
+	<key>%@ • scade tra %d h</key>
+	<string>%@ • истекает через %d ч</string>
+	<key>%d h fa</key>
+	<string>%d ч назад</string>
+	<key>%d min fa</key>
+	<string>%d мин назад</string>
+	<key>%d voti</key>
+	<string>Голосов: %d</string>
+	<key>%lu di %lu</key>
+	<string>%lu из %lu</string>
+	<key>%lu nuovi messaggi da %lu chat</key>
+	<string>Новых сообщений: %lu из чатов: %lu</string>
+	<key>%lu partecipanti</key>
+	<string>Участников: %lu</string>
+	<key>%lu status • %@</key>
+	<string>Статусов: %lu • %@</string>
+	<key>(nessun evento)</key>
+	<string>(нет событий)</string>
+	<key>1   Open WhatsApp on your phone
+2   Settings › Linked devices
+3   Link a device and scan the code</key>
+	<string>1   Откройте WhatsApp на телефоне
+2   Настройки › Связанные устройства
+3   Привязка устройства и сканирование кода</string>
+	<key>1 voto</key>
+	<string>1 голос</string>
+	<key>8 lingue: italiano, inglese, spagnolo, francese, tedesco, portoghese, russo, turco</key>
+	<string>8 языков: итальянский, английский, испанский, французский, немецкий, португальский, русский, турецкий</string>
+	<key>A scuola</key>
+	<string>В школе</string>
+	<key>About</key>
+	<string>О приложении</string>
+	<key>About WA for Legacy iOS</key>
+	<string>О WA for Legacy iOS</string>
+	<key>About and licenses</key>
+	<string>О приложении и лицензии</string>
+	<key>Accesso in corso…</key>
+	<string>Вход…</string>
+	<key>Accetto</key>
+	<string>Принимаю</string>
+	<key>Acquisisci foto o video</key>
+	<string>Снять фото или видео</string>
+	<key>Adesso</key>
+	<string>Сейчас</string>
+	<key>Aggiorna</key>
+	<string>Обновить</string>
+	<key>Aggiorna foto</key>
+	<string>Обновить фото</string>
+	<key>Aggiornamenti recenti</key>
+	<string>Недавние обновления</string>
+	<key>Aggiornamento disponibile</key>
+	<string>Доступно обновление</string>
+	<key>Aggiornamento stati...</key>
+	<string>Обновление статусов...</string>
+	<key>Aggiorno messaggi, ricevute e stati di lettura.</key>
+	<string>Обновление сообщений, уведомлений и статусов прочтения.</string>
+	<key>Aggiungi</key>
+	<string>Добавить</string>
+	<key>Aggiungi al mio status</key>
+	<string>Добавить в мой статус</string>
+	<key>Aggiungi opzione</key>
+	<string>Добавить вариант</string>
+	<key>Aggiungi partecipante</key>
+	<string>Добавить участника</string>
+	<key>Agree and Continue</key>
+	<string>Принять и продолжить</string>
+	<key>Al cinema</key>
+	<string>В кино</string>
+	<key>Al lavoro</key>
+	<string>На работе</string>
+	<key>Al primo accesso devi accettare i termini di licenza e uso prima di collegare l’account.</key>
+	<string>При первом запуске нужно принять лицензионное соглашение перед привязкой аккаунта.</string>
+	<key>Al termine vedrai le tue chat.</key>
+	<string>Когда всё будет готово, вы увидите свои чаты.</string>
+	<key>Alcune correzioni sono ancora in prova sul dispositivo: se qualcosa non funziona, mandami il Registro connessione.</key>
+	<string>Некоторые исправления ещё тестируются на устройстве: если что-то не работает, пришлите мне Журнал подключений.</string>
+	<key>All</key>
+	<string>Все</string>
+	<key>All Media</key>
+	<string>Все медиа</string>
+	<key>All’apertura la lista chat mostra un’anteprima “scheletro” con effetto shimmer mentre carica.</key>
+	<string>При открытии список чатов показывает «скелет» с эффектом мерцания пока идёт загрузка.</string>
+	<key>All’apertura l’app non decodifica più tutte le foto in un colpo: appaiono in background, le più recenti per prime.</key>
+	<string>При запуске приложение больше не декодирует все фото сразу: они появляются в фоне, сначала новые.</string>
+	<key>Annulla</key>
+	<string>Отмена</string>
+	<key>Answer</key>
+	<string>Ответить</string>
+	<key>Anteprima dei link: sotto il messaggio compaiono titolo, descrizione e immagine della pagina.</key>
+	<string>Предпросмотр ссылок: под сообщением появляются заголовок, описание и картинка страницы.</string>
+	<key>App non ufficiale, non affiliata a WhatsApp o Meta. Usala a tuo rischio.</key>
+	<string>Неофициальное приложение, не связанное с WhatsApp или Meta. Используйте на свой риск.</string>
+	<key>Applica</key>
+	<string>Применить</string>
+	<key>Apri</key>
+	<string>Открыть</string>
+	<key>Apri con</key>
+	<string>Открыть в</string>
+	<key>Apri link</key>
+	<string>Открыть ссылку</string>
+	<key>Arancio</key>
+	<string>Оранжевый</string>
+	<key>Archive</key>
+	<string>Архивировать</string>
+	<key>Archived</key>
+	<string>В архиве</string>
+	<key>Archived Chats (%ld)</key>
+	<string>Архивные чаты (%ld)</string>
+	<key>Are you sure you want to disconnect?</key>
+	<string>Вы уверены, что хотите отключиться?</string>
+	<key>Aspetto</key>
+	<string>Оформление</string>
+	<key>Aspetto e uso</key>
+	<string>Внешний вид и работа</string>
+	<key>Audio</key>
+	<string>Аудио</string>
+	<key>Audio call</key>
+	<string>Аудиозвонок</string>
+	<key>Avanti</key>
+	<string>Далее</string>
+	<key>Avanti (%lu)</key>
+	<string>Далее (%lu)</string>
+	<key>Avvisami quando è online</key>
+	<string>Уведомить, когда будет в сети</string>
+	<key>Azzurro</key>
+	<string>Голубой</string>
+	<key>Back</key>
+	<string>Назад</string>
+	<key>Back to Chats</key>
+	<string>Назад к чатам</string>
+	<key>Barra</key>
+	<string>Панель</string>
+	<key>Batteria quasi scarica</key>
+	<string>Батарея садится</string>
+	<key>Benvenuto in WALegacy</key>
+	<string>Добро пожаловать в WALegacy</string>
+	<key>Benvenuto in WALegacy 1.0</key>
+	<string>Добро пожаловать в WALegacy 1.0</string>
+	<key>Bianco</key>
+	<string>Белый</string>
+	<key>Blocca contatto</key>
+	<string>Заблокировать контакт</string>
+	<key>Block</key>
+	<string>Заблокировать</string>
+	<key>Blu classico</key>
+	<string>Классический синий</string>
+	<key>Bolle ricevute</key>
+	<string>Полученные пузыри</string>
+	<key>Brano non disponibile (protetto da DRM o solo in iCloud).</key>
+	<string>Трек недоступен (защита DRM или только в iCloud).</string>
+	<key>Build 25–28 – account, foto, aspetto</key>
+	<string>Build 25–28 – аккаунт, фото, оформление</string>
+	<key>Build 29–30 – stati, sondaggi, reazioni</key>
+	<string>Build 29–30 – статусы, опросы, реакции</string>
+	<key>Build 31 – chiamate, notifiche, iPad</key>
+	<string>Build 31 – звонки, уведомления, iPad</string>
+	<key>Build 32 – iPad e fluidità</key>
+	<string>Build 32 – iPad и плавность</string>
+	<key>Build 33 – chat dell’iPad al sicuro</key>
+	<string>Build 33 – чаты на iPad под защитой</string>
+	<key>Build 34 – novità e correzioni</key>
+	<string>Build 34 – новости и исправления</string>
+	<key>Build 35 – lingue</key>
+	<string>Build 35 – языки</string>
+	<key>Build 36 – messaggi in background</key>
+	<string>Build 36 – сообщения в фоне</string>
+	<key>Build 37 – servizio in background</key>
+	<string>Build 37 – фоновая служба</string>
+	<key>Build 38 – calls and release</key>
+	<string>Build 38 – звонки и релиз</string>
+	<key>Build 39 – sondaggi dal telefono</key>
+	<string>Build 39 – опросы с телефона</string>
+	<key>Build 40 – sticker</key>
+	<string>Build 40 – стикеры</string>
+	<key>Build 41 – salva nella galleria</key>
+	<string>Build 41 – сохранение в галерею</string>
+	<key>Build 42 – blocchi</key>
+	<string>Build 42 – блокировка</string>
+	<key>Build 43 – termini e reazioni</key>
+	<string>Build 43 – условия и реакции</string>
+	<key>Build 44 – pulsante sticker</key>
+	<string>Build 44 – кнопка стикеров</string>
+	<key>Build 45 – reazioni, sondaggi, sticker</key>
+	<string>Build 45 – реакции, опросы, стикеры</string>
+	<key>Build 46 – sync, iPad e chiamate</key>
+	<string>Build 46 – синхронизация, iPad и звонки</string>
+	<key>Build 47 – temi in tempo reale</key>
+	<string>Build 47 – темы в реальном времени</string>
+	<key>Build 48 – suoni in chat</key>
+	<string>Build 48 – звуки в чате</string>
+	<key>Build 49 – documenti</key>
+	<string>Build 49 – документы</string>
+	<key>Build 50 – bolle rotonde e popup</key>
+	<string>Build 50 – круглые пузыри и всплывающее уведомление</string>
+	<key>Build 52 – stati e iPad</key>
+	<string>Build 52 – статусы и iPad</string>
+	<key>Build 53 – schermo intero iPad</key>
+	<string>Build 53 – полный экран iPad</string>
+	<key>Build 54 – video più nitidi</key>
+	<string>Build 54 – чёткие видео</string>
+	<key>Build 55 – skeleton e connessione</key>
+	<string>Build 55 – skeleton и соединение</string>
+	<key>Build 56 – invio documenti</key>
+	<string>Build 56 – отправка документов</string>
+	<key>Build 57 – ricerca nei messaggi</key>
+	<string>Build 57 – поиск по сообщениям</string>
+	<key>Build 58 – crash e novità</key>
+	<string>Build 58 – сбои и новости</string>
+	<key>Build 59 – link e inoltro</key>
+	<string>Build 59 – ссылки и пересылка</string>
+	<key>Build 60 – meno lag</key>
+	<string>Сборка 60 – меньше лагов</string>
+	<key>Build 61 – chat doppie e velocità</key>
+	<string>Сборка 61 – дубли чатов и скорость</string>
+	<key>Build 62 – chat più veloci</key>
+	<string>Сборка 62 – чаты быстрее</string>
+	<key>Build 63 – avvio senza lag</key>
+	<string>Сборка 63 – запуск без лагов</string>
+	<key>Build 64 – avvio e messaggi veloci</key>
+	<string>Сборка 64 – быстрый запуск и сообщения</string>
+	<key>Build 65 – browser a scelta</key>
+	<string>Сборка 65 – выбор браузера</string>
+	<key>Build 66 – icona e browser</key>
+	<string>Сборка 66 – значок и браузеры</string>
+	<key>Build 67 – tante novità</key>
+	<string>Сборка 67 – много нового</string>
+	<key>Build 68 – nuove chiamate</key>
+	<string>Сборка 68 – новые звонки</string>
+	<key>Build 69 – correzione compilazione</key>
+	<string>Сборка 69 – исправление сборки</string>
+	<key>Build 70 – chiamate stile iPhone</key>
+	<string>Сборка 70 – звонки как на iPhone</string>
+	<key>Build 71 – scorri per rispondere</key>
+	<string>Сборка 71 – сдвиньте, чтобы ответить</string>
+	<key>Build 72 – icone e chiamate</key>
+	<string>Сборка 72 – значки и звонки</string>
+	<key>Build 73 – chiamata attiva e Sync</key>
+	<string>Сборка 73 – активный звонок и синхронизация</string>
+	<key>Build 74 – foto in chiamata e correzioni</key>
+	<string>Сборка 74 – фото в звонке и исправления</string>
+	<key>Build 75 – icone chiamata, nomi con ~ e suoneria</key>
+	<string>Сборка 75 – значки звонка, имена с ~ и рингтон</string>
+	<key>Build 76 – test relay chiamate</key>
+	<string>Сборка 76 – тест relay для звонков</string>
+	<key>Build 77 – messaggi persi e store sicuro</key>
+	<string>Build 77 – потерянные сообщения и надёжное хранилище ключей</string>
+	<key>Build 78 – cerca, stella, modifica, risposta rapida</key>
+	<string>Build 78 – поиск, звёздочка, правка, быстрый ответ</string>
+	<key>Build 79 – tasti info iPad e contatti omonimi</key>
+	<string>Build 79 – кнопки инфо на iPad и одноимённые контакты</string>
+	<key>Build 80 – pronto per la pubblicazione</key>
+	<string>Build 80 – готово к публикации</string>
+	<key>Built with Claude, the AI assistant by Anthropic, which designed and wrote this project.</key>
+	<string>Создано с помощью Claude — ИИ-ассистента Anthropic, который спроектировал и написал этот проект.</string>
+	<key>Call</key>
+	<string>Звонок</string>
+	<key>Calling...</key>
+	<string>Вызов...</string>
+	<key>Calls</key>
+	<string>Звонки</string>
+	<key>Calls: detailed log of the incoming call, notification “call from …” in the background and missed calls noted in the chat.</key>
+	<string>Звонки: подробный журнал входящего звонка, уведомление «звонок от …» в фоне и пропущенные звонки в чате.</string>
+	<key>Cambia foto</key>
+	<string>Изменить фото</string>
+	<key>Camera</key>
+	<string>Камера</string>
+	<key>Camera not available on this device.</key>
+	<string>Камера недоступна на этом устройстве.</string>
+	<key>Camera off</key>
+	<string>Камера выключена</string>
+	<key>Camera on</key>
+	<string>Камера включена</string>
+	<key>Cancel</key>
+	<string>Отмена</string>
+	<key>Caricamento...</key>
+	<string>Загрузка...</string>
+	<key>Caricamento…</key>
+	<string>Загрузка…</string>
+	<key>Carico…</key>
+	<string>Загрузка…</string>
+	<key>Cartella utente</key>
+	<string>Папка пользователя</string>
+	<key>Cerca</key>
+	<string>Поиск</string>
+	<key>Cerca dentro una chat, anteprima dei link, messaggi “visualizza una volta”</key>
+	<string>Поиск в чате, предпросмотр ссылок, сообщения «однократный просмотр»</string>
+	<key>Cerca nella chat</key>
+	<string>Поиск в чате</string>
+	<key>Cerca nella chat: lente nella barra in alto, risultati evidenziati con frecce ▲▼.</key>
+	<string>Поиск в чате: лупа вверху, результаты подсвечены, стрелки ▲▼.</string>
+	<key>Cerco quali contatti usano WhatsApp.</key>
+	<string>Ищем, какие контакты используют WhatsApp.</string>
+	<key>Chat</key>
+	<string>Чаты</string>
+	<key>Chat e gruppi</key>
+	<string>Чаты и группы</string>
+	<key>Chat e gruppi, archivio, silenzia e blocca contatti</key>
+	<string>Чаты и группы, архив, без звука и блокировка контактов</string>
+	<key>Chat e messaggi</key>
+	<string>Чаты и сообщения</string>
+	<key>Chats</key>
+	<string>Чаты</string>
+	<key>Chi ha disattivato le conferme di lettura non compare tra chi ha letto.</key>
+	<string>Те, кто отключил отчёты о прочтении, не отображаются среди прочитавших.</string>
+	<key>Chi non è in rubrica ma ha un nome WhatsApp viene mostrato come ~Nome.</key>
+	<string>Тот, кого нет в контактах, но у кого есть имя в WhatsApp, показывается как ~Имя.</string>
+	<key>Chi riceve il sondaggio può votare toccando un'opzione. Servono almeno due opzioni.</key>
+	<string>Получатели могут голосовать, нажав на вариант. Нужно минимум два варианта.</string>
+	<key>Chiamata attiva ridisegnata: intestazione scura con badge, globo terrestre con griglia traslucida e barra Termina rossa.</key>
+	<string>Активный звонок переработан: тёмная шапка со значком, глобус с полупрозрачной сеткой и красная панель «Завершить».</string>
+	<key>Chiamata attiva: al posto del pianeta ora c’è la foto profilo di chi chiama.</key>
+	<string>Активный звонок: вместо планеты — фото профиля звонящего.</string>
+	<key>Chiamata in arrivo: barra “scorri per rispondere” come sul blocco schermo dell’iPhone.</key>
+	<string>Входящий звонок: полоса «сдвиньте, чтобы ответить», как на экране блокировки iPhone.</string>
+	<key>Chiamata in arrivo: suoneria predefinita del telefono (Marimba).</key>
+	<string>Входящий звонок: стандартный рингтон телефона (Marimba).</string>
+	<key>Chiamate</key>
+	<string>Звонки</string>
+	<key>Chiamate come sull’iPhone ufficiale: sfondo sfocato con la foto di chi chiama, tasti Rifiuta e Rispondi, griglia con le scritte.</key>
+	<string>Звонки как на настоящем iPhone: размытый фон с фото звонящего, кнопки «Отклонить» и «Ответить», сетка с подписями.</string>
+	<key>Chiamate: aggiunto il motore audio/video (STUN, SRTP, Opus). In Impostazioni &gt; Prova audio chiamata puoi verificare microfono e codec.</key>
+	<string>Звонки: добавлен аудио/видео движок (STUN, SRTP, Opus). Настройки &gt; Тест звука звонка.</string>
+	<key>Chiamate: il rifiuto ora arriva davvero a WhatsApp e la chiamata si chiude quando l’altro riattacca (l’audio non è possibile su iOS 6).</key>
+	<string>Звонки: отклонение теперь действительно доходит до WhatsApp, и звонок завершается, когда собеседник кладёт трубку (звук на iOS 6 невозможен).</string>
+	<key>Chiamate: l’app prova i relay anche con i token dell’offerta e scrive ogni risposta nel log.</key>
+	<string>Звонки: приложение проверяет relay и с токенами предложения и записывает каждый ответ в журнал.</string>
+	<key>Chiamate: l’app prova i server relay di WhatsApp e scrive la risposta nel log.</key>
+	<string>Звонки: приложение проверяет relay-серверы WhatsApp и записывает ответ в журнал.</string>
+	<key>Chiamate: l’offerta viene decifrata e registrata nel log (primo passo per le chiamate vere).</key>
+	<string>Звонки: предложение расшифровывается и записывается в журнал (первый шаг к настоящим звонкам).</string>
+	<key>Chiamate: tolto il test dei relay (rispondono sempre allo stesso modo, non servono).</key>
+	<string>Звонки: тест реле убран (они всегда отвечают одинаково).</string>
+	<key>Ciao! Come va?</key>
+	<string>Привет! Как дела?</string>
+	<key>Ciao! Hai visto WALegacy?</key>
+	<string>Привет! Ты видел WALegacy?</string>
+	<key>Cielo</key>
+	<string>Небо</string>
+	<key>Classico</key>
+	<string>Классика</string>
+	<key>Clear</key>
+	<string>Очистить</string>
+	<key>Cloud</key>
+	<string>Облако</string>
+	<key>Cloud e media</key>
+	<string>Облако и медиа</string>
+	<key>Codice scaduto.</key>
+	<string>Срок действия кода истёк.</string>
+	<key>Collegati a una rete Wi-Fi o ai dati cellulare e riprova.</key>
+	<string>Подключитесь к сети Wi-Fi или сотовой сети и повторите попытку.</string>
+	<key>Colore</key>
+	<string>Цвет</string>
+	<key>Colore barra</key>
+	<string>Цвет панели</string>
+	<key>Colore barra, colore delle bolle e sfondo cambiano subito, anche nella chat aperta accanto alle impostazioni su iPad.</key>
+	<string>Цвет панели, пузырей и обои меняются мгновенно, включая открытый рядом с настройками чат на iPad.</string>
+	<key>Colore bolle ricevute</key>
+	<string>Цвет полученных пузырей</string>
+	<key>Colore della barra in alto</key>
+	<string>Цвет верхней панели</string>
+	<key>Colore mie bolle</key>
+	<string>Цвет моих пузырей</string>
+	<key>Come collegare questo iPad
+1  Apri WhatsApp sul telefono
+2  Impostazioni › Dispositivi collegati
+3  Collega un dispositivo e inquadra il codice</key>
+	<string>Как привязать этот iPad
+1  Откройте WhatsApp на телефоне
+2  Настройки › Связанные устройства
+3  Привязка устройства и сканирование кода</string>
+	<key>Connected</key>
+	<string>Подключено</string>
+	<key>Connessione TCP non riuscita (rete assente o bloccata).</key>
+	<string>Сбой TCP-соединения (сеть отсутствует или заблокирована).</string>
+	<key>Connessione Wi-Fi persa. I messaggi verranno inviati appena torni online.</key>
+	<string>Соединение Wi-Fi потеряно. Сообщения будут отправлены, как только вы снова окажетесь в сети.</string>
+	<key>Connessione Wi-Fi ripristinata.</key>
+	<string>Соединение Wi-Fi восстановлено.</string>
+	<key>Connessione a WhatsApp...</key>
+	<string>Подключение к WhatsApp...</string>
+	<key>Connessione ai server…</key>
+	<string>Подключение к серверам…</string>
+	<key>Connessione chiusa dal server prima del QR.</key>
+	<string>Соединение закрыто сервером до получения QR.</string>
+	<key>Connessione chiusa dal server.</key>
+	<string>Соединение закрыто сервером.</string>
+	<key>Connessione persa (nessuna risposta al ping).</key>
+	<string>Соединение потеряно (нет ответа на ping).</string>
+	<key>Connessione persa. I messaggi verranno inviati appena torni online.</key>
+	<string>Соединение потеряно. Сообщения будут отправлены, как только вы снова окажетесь в сети.</string>
+	<key>Connessione ripristinata tramite dati cellulare.</key>
+	<string>Соединение восстановлено через сотовую сеть.</string>
+	<key>Connessione sicura</key>
+	<string>Защищённое соединение</string>
+	<key>Connessione sicura ai server WhatsApp…</key>
+	<string>Безопасное соединение с серверами WhatsApp…</string>
+	<key>Connessione sicura al server...</key>
+	<string>Безопасное соединение с сервером...</string>
+	<key>Consegnato a</key>
+	<string>Доставлено</string>
+	<key>Consenti l'accesso alle foto in Impostazioni → Privacy → Foto.</key>
+	<string>Разрешите доступ к фото в Настройки → Конфиденциальность → Фото.</string>
+	<key>Consenti l'accesso alle foto in Impostazioni → Privacy.</key>
+	<string>Разрешите доступ к фото в Настройках → Конфиденциальность.</string>
+	<key>Consenti l’accesso ai Contatti in Impostazioni.</key>
+	<string>Разрешите доступ к Контактам в Настройках.</string>
+	<key>Consenti l’accesso alle Foto in Impostazioni per vedere i media.</key>
+	<string>Разрешите доступ к Фото в Настройках, чтобы видеть медиа.</string>
+	<key>Contact</key>
+	<string>Контакт</string>
+	<key>Contatti</key>
+	<string>Контакты</string>
+	<key>Contatti bloccati</key>
+	<string>Заблокированные контакты</string>
+	<key>Contatti bloccati: se blocchi qualcuno non puoi più scrivergli e al posto della barra di scrittura compaiono “Sblocca” e “Svuota chat”. Il blocco vale anche su WhatsApp e segue quello fatto dal telefono principale.</key>
+	<string>Заблокированные контакты: если вы блокируете кого-то, написать ему нельзя, а вместо строки ввода появляются «Разблокировать» и «Очистить чат». Блокировка действует и в WhatsApp и следует за блокировкой на основном телефоне.</string>
+	<key>Contatti sincronizzati (%lu)</key>
+	<string>Контакты синхронизированы (%lu)</string>
+	<key>Contatto</key>
+	<string>Контакт</string>
+	<key>Contatto: </key>
+	<string>Контакт: </string>
+	<key>Controllo aggiornamenti: l'app ti avvisa quando esce una nuova versione</key>
+	<string>Проверка обновлений: приложение сообщит о новой версии</string>
+	<key>Controllo della connessione...</key>
+	<string>Проверка соединения...</string>
+	<key>Copia</key>
+	<string>Копировать</string>
+	<key>Copia link</key>
+	<string>Копировать ссылку</string>
+	<key>Copia negli appunti</key>
+	<string>Скопировать в буфер</string>
+	<key>Copy</key>
+	<string>Копировать</string>
+	<key>Corretto errore di compilazione (metodo dealloc duplicato).</key>
+	<string>Исправлена ошибка сборки (дублирующийся метод dealloc).</string>
+	<key>Corretto errore di compilazione del broadcast.</key>
+	<string>Исправлена ошибка сборки рассылки.</string>
+	<key>Corretto l’errore 400 quando pubblichi uno stato (iPad).</key>
+	<string>Исправлена ошибка 400 при публикации статуса (iPad).</string>
+	<key>Corretto l’errore 479 nell’invio dei messaggi (soprattutto su iPad): ora il contatto viene indirizzato col suo LID fin dal primo tentativo.</key>
+	<string>Исправлена ошибка 479 при отправке (в основном на iPad): контакт адресуется по LID с первой попытки.</string>
+	<key>Corretto un crash alla fine di una chiamata in arrivo.</key>
+	<string>Исправлен сбой при завершении входящего звонка.</string>
+	<key>Corretto: la schermata di benvenuto su iPad era storta (layout non calcolato), ora è centrata.</key>
+	<string>Исправлено: экран приветствия на iPad был перекошен (макет не рассчитывался), теперь он по центру.</string>
+	<key>Corretto: sull’iPad le chat sparivano al riavvio e ripartiva la sincronizzazione iniziale.</key>
+	<string>Исправлено: на iPad чаты пропадали после перезапуска, и начальная синхронизация запускалась заново.</string>
+	<key>Corretto: testi misti italiano/inglese; la data nelle chat usa il formato della tua lingua.</key>
+	<string>Исправлено: смешанные итальянские/английские тексты; дата в чатах использует формат вашего языка.</string>
+	<key>Could not open Maps.</key>
+	<string>Не удалось открыть Карты.</string>
+	<key>Could not open the camera.</key>
+	<string>Не удалось открыть камеру.</string>
+	<key>Crash precedente</key>
+	<string>Предыдущий сбой</string>
+	<key>Crea</key>
+	<string>Создать</string>
+	<key>Crea un sondaggio con fino a 8 opzioni: gli altri votano toccando e vedi le barre dei voti in tempo reale.</key>
+	<string>Создайте опрос до 8 вариантов: остальные голосуют нажатием, а вы видите полосы голосов в реальном времени.</string>
+	<key>DNS non risolto: controlla la connessione.</key>
+	<string>DNS не разрешён: проверьте подключение.</string>
+	<key>Decline</key>
+	<string>Отклонить</string>
+	<key>Delete</key>
+	<string>Удалить</string>
+	<key>Delete Chat</key>
+	<string>Удалить чат</string>
+	<key>Diagnostica rete</key>
+	<string>Диагностика сети</string>
+	<key>Disconnect</key>
+	<string>Отключить</string>
+	<key>Disconnected</key>
+	<string>Отключено</string>
+	<key>Disconnettere il dispositivo?</key>
+	<string>Отключить устройство?</string>
+	<key>Disconnetti</key>
+	<string>Отключить</string>
+	<key>Disconnetti (elimina sessione)</key>
+	<string>Отключить (удалить сессию)</string>
+	<key>Disponibile</key>
+	<string>На связи</string>
+	<key>Dispositivi collegati</key>
+	<string>Связанные устройства</string>
+	<key>Dispositivo collegato %d</key>
+	<string>Связанное устройство %d</string>
+	<key>Dispositivo scollegato dal telefono. Rifai il collegamento.</key>
+	<string>Устройство отвязано от телефона. Привяжите его снова.</string>
+	<key>Documenti dell’app</key>
+	<string>Документы приложения</string>
+	<key>Documento</key>
+	<string>Документ</string>
+	<key>Documento non più disponibile</key>
+	<string>Документ больше недоступен</string>
+	<key>Documento: </key>
+	<string>Документ: </string>
+	<key>Domanda</key>
+	<string>Вопрос</string>
+	<key>Done</key>
+	<string>Готово</string>
+	<key>Dormo</key>
+	<string>Сплю</string>
+	<key>Download (Safari)</key>
+	<string>Загрузки (Safari)</string>
+	<key>Download automatico (Wi-Fi)</key>
+	<string>Автозагрузка (Wi-Fi)</string>
+	<key>Download automatico (cellulare)</key>
+	<string>Автозагрузка (сотовая сеть)</string>
+	<key>Download fallito. Tocca per riprovare.</key>
+	<string>Ошибка загрузки. Нажмите, чтобы повторить.</string>
+	<key>Download in corso...</key>
+	<string>Загрузка...</string>
+	<key>Download ottimizzati</key>
+	<string>Оптимизированная загрузка</string>
+	<key>Due persone con lo stesso nome (es. due “~Omar”) non vengono più unite nella stessa chat: i messaggi arrivano e partono verso quella giusta.</key>
+	<string>Два человека с одинаковым именем (напр. два «~Omar») больше не объединяются в один чат.</string>
+	<key>Durante la configurazione dell’account (iPad) compare anche l’ultima novità dell’aggiornamento.</key>
+	<string>При настройке учётной записи (iPad) показывается и последняя новинка обновления.</string>
+	<key>Ecco cosa puoi fare</key>
+	<string>Что умеет приложение</string>
+	<key>Edit</key>
+	<string>Изменить</string>
+	<key>Elimina</key>
+	<string>Удалить</string>
+	<key>Elimina per me</key>
+	<string>Удалить у меня</string>
+	<key>Elimina per tutti</key>
+	<string>Удалить у всех</string>
+	<key>Eliminando uno stato tuo, lo togli davvero anche ai tuoi contatti.</key>
+	<string>Удаление своего статуса теперь настоящее: он пропадает и у контактов.</string>
+	<key>Eliminare il messaggio?</key>
+	<string>Удалить сообщение?</string>
+	<key>Eliminare questo status?</key>
+	<string>Удалить этот статус?</string>
+	<key>Eliminare tutti i messaggi di questa chat?</key>
+	<string>Удалить все сообщения в этом чате?</string>
+	<key>Eliminato il blocco di qualche secondo quando arriva un messaggio e il caricamento lento all’avvio (ricerca dei nomi in rubrica ora istantanea).</key>
+	<string>Убрано зависание на несколько секунд при новом сообщении и медленный запуск (поиск имён в контактах теперь мгновенный).</string>
+	<key>Eliminato lo stuttering nelle chat: il riconoscimento dei link ora è veloce e in cache.</key>
+	<string>Исправлены тормоза в чатах: распознавание ссылок теперь быстрое и кэшируется.</string>
+	<key>End</key>
+	<string>Завершить</string>
+	<key>Errore dal server (stream:error %@%@). Tocca il riquadro per riprovare.</key>
+	<string>Ошибка сервера (stream:error %@%@). Нажмите на квадрат, чтобы повторить.</string>
+	<key>Errore di decifratura del canale.</key>
+	<string>Ошибка расшифровки канала.</string>
+	<key>Esci</key>
+	<string>Выйти</string>
+	<key>Esci dal gruppo</key>
+	<string>Выйти из группы</string>
+	<key>Fai una domanda</key>
+	<string>Задайте вопрос</string>
+	<key>Fatto</key>
+	<string>Готово</string>
+	<key>File</key>
+	<string>Файл</string>
+	<key>File troppo grande (massimo 25 MB per ora).</key>
+	<string>Файл слишком большой (пока максимум 25 МБ).</string>
+	<key>File troppo grande (massimo 30 MB)</key>
+	<string>Файл слишком большой (максимум 30 МБ)</string>
+	<key>File vuoto o non leggibile.</key>
+	<string>Файл пуст или не читается.</string>
+	<key>Flip</key>
+	<string>Перевернуть</string>
+	<key>Foresta</key>
+	<string>Лес</string>
+	<key>Forward</key>
+	<string>Переслать</string>
+	<key>Foto</key>
+	<string>Фото</string>
+	<key>Foto e video</key>
+	<string>Фото и видео</string>
+	<key>Foto o video</key>
+	<string>Фото или видео</string>
+	<key>Foto, video e vocali</key>
+	<string>Фото, видео и голосовые заметки</string>
+	<key>Foto, video, album, note vocali, sticker, documenti, posizione e contatti</key>
+	<string>Фото, видео, альбомы, голосовые, стикеры, документы, локация и контакты</string>
+	<key>Foto: se eri offline per ore ora vengono scaricate con più tentativi e riprovate dopo il login.</key>
+	<string>Фото: если вы были не в сети несколько часов, они теперь загружаются с большим числом попыток и повторяются после входа.</string>
+	<key>Giallo</key>
+	<string>Жёлтый</string>
+	<key>Gli status dei tuoi contatti compariranno qui quando li pubblicano (24 ore).</key>
+	<string>Статусы ваших контактов появятся здесь, когда они их опубликуют (24 часа).</string>
+	<key>Gli sticker ora si vedono come “Sticker” nella lista chat, non come “Foto”.</key>
+	<string>Стикеры в списке чатов теперь отображаются как «Стикер», а не «Фото».</string>
+	<key>Gli sticker ricevuti prima di questo aggiornamento non si possono reinviare, perché ne era stata salvata solo l’anteprima.</key>
+	<string>Стикеры, полученные до этого обновления, нельзя отправить снова: сохранялся только предпросмотр.</string>
+	<key>Grafite</key>
+	<string>Графит</string>
+	<key>Grigio</key>
+	<string>Серый</string>
+	<key>Group</key>
+	<string>Группа</string>
+	<key>Groups</key>
+	<string>Группы</string>
+	<key>Gruppo</key>
+	<string>Группа</string>
+	<key>Guarda foto e video degli stati dei tuoi amici e pubblica i tuoi: ogni foto è in formato 3:4, uguale per tutti.</key>
+	<string>Смотрите фото- и видеостатусы друзей и публикуйте свои: каждое фото 3:4, одинаково для всех.</string>
+	<key>Hai bloccato questo contatto. Sbloccalo per scrivergli.</key>
+	<string>Вы заблокировали этот контакт. Разблокируйте, чтобы написать.</string>
+	<key>Hai creato “%@” (%lu partecipanti)</key>
+	<string>Вы создали «%@» (участников: %lu)</string>
+	<key>Hai ricevuto un messaggio da visualizzare una volta. Per maggiore privacy, puoi aprirlo solo sul telefono.</key>
+	<string>Вы получили сообщение для однократного просмотра. Для приватности его можно открыть только на телефоне.</string>
+	<key>Handshake Noise fallito (verifica AES-GCM).</key>
+	<string>Сбой рукопожатия Noise (проверка AES-GCM).</string>
+	<key>Handshake crittografico (Noise XX)…</key>
+	<string>Криптографическое рукопожатие (Noise XX)…</string>
+	<key>I contatti bloccati non ricevono risposte automatiche.</key>
+	<string>Заблокированные контакты не получают автоответы.</string>
+	<key>I download ottimizzati riducono la qualità dei media su reti lente.</key>
+	<string>Оптимизированная загрузка снижает качество медиа в медленных сетях.</string>
+	<key>I link nei messaggi sono evidenziati in blu, come con un evidenziatore.</key>
+	<string>Ссылки в сообщениях выделены синим, как маркером.</string>
+	<key>I messaggi ricevuti in background vengono salvati subito: quando apri l’app sono già pronti.</key>
+	<string>Сообщения, полученные в фоне, сразу сохраняются: когда вы откроете приложение, они уже готовы.</string>
+	<key>I sondaggi più vecchi, importati con la cronologia, ora sono veri sondaggi con i loro voti.</key>
+	<string>Старые опросы, импортированные с историей, теперь настоящие опросы с голосами.</string>
+	<key>I tuoi stati (24 ore)</key>
+	<string>Ваши статусы (24 часа)</string>
+	<key>Icona dell’app: tolto il doppio effetto lucido/ombra di iOS 6.</key>
+	<string>Значок приложения: убран двойной эффект блеска/тени iOS 6.</string>
+	<key>Icone delle Impostazioni ridisegnate (Info, Chat, Aspetto, Sincronizza, Dispositivi collegati, Cloud).</key>
+	<string>Значки настроек перерисованы (Инфо, Чат, Вид, Синхронизация, Связанные устройства, Облако).</string>
+	<key>Icone delle Impostazioni: ora usano le tue immagini originali.</key>
+	<string>Значки настроек теперь используют ваши оригинальные изображения.</string>
+	<key>Icone delle impostazioni rinnovate.</key>
+	<string>Обновлены значки настроек.</string>
+	<key>Il dispositivo collegato %d verrà scollegato dal tuo account.</key>
+	<string>Связанное устройство %d будет отвязано от вашего аккаунта.</string>
+	<key>Il documento non è più sul server</key>
+	<string>Документа больше нет на сервере</string>
+	<key>Il menu “Apri con” ora trova da solo i browser installati (anche Yozora e altri) leggendo le app del telefono.</key>
+	<string>Меню «Открыть в» теперь само находит установленные браузеры (Yozora и другие), читая приложения телефона.</string>
+	<key>Il mio status</key>
+	<string>Мой статус</string>
+	<key>Il popup in chat su iPhone ora appare sopra la barra di stato, senza sovrapporsi alla chat.</key>
+	<string>Всплывающее уведомление в чате на iPhone теперь появляется над статус-баром и не перекрывает чат.</string>
+	<key>Il primo minuto dopo l’avvio è molto più fluido.</key>
+	<string>Первая минута после запуска стала намного плавнее.</string>
+	<key>Il pulsante Rispondi sul banner ha lo stile classico lucido di iOS 6.</key>
+	<string>Кнопка «Ответить» на баннере в классическом глянцевом стиле iOS 6.</string>
+	<key>Il pulsante sticker è ora a sinistra, accanto alla graffetta; è stato tolto dal menu degli allegati.</key>
+	<string>Кнопка стикеров теперь слева, рядом с вложениями; из меню вложений убрана.</string>
+	<key>Il server ha rifiutato l'accesso (codice %@).</key>
+	<string>Сервер отказал в доступе (код %@).</string>
+	<key>Il server ha rifiutato l'accesso (codice 405): WhatsApp ha cambiato la versione richiesta. Controllo se esiste un aggiornamento di WALegacy; intanto tocca il riquadro per riprovare.</key>
+	<string>Сервер отказал в доступе (код 405): WhatsApp изменил требуемую версию. Проверяю обновления WALegacy; а пока нажмите на плашку, чтобы повторить.</string>
+	<key>Il server ha rifiutato la richiesta.</key>
+	<string>Сервер отклонил запрос.</string>
+	<key>Il server non ha accettato la richiesta.</key>
+	<string>Сервер не принял запрос.</string>
+	<key>Il server non ha risposto all'handshake (ServerHello).</key>
+	<string>Сервер не ответил на рукопожатие (ServerHello).</string>
+	<key>Il telefono ha scollegato questo dispositivo. Rifai il collegamento.</key>
+	<string>Телефон отвязал это устройство. Привяжите его снова.</string>
+	<key>Il tuo nome</key>
+	<string>Ваше имя</string>
+	<key>Il tuo stato</key>
+	<string>Ваш статус</string>
+	<key>Il tuo stato attuale</key>
+	<string>Ваш текущий статус</string>
+	<key>Il tuo status</key>
+	<string>Ваш статус</string>
+	<key>Il tuo telefono con WhatsApp</key>
+	<string>Ваш телефон с WhatsApp</string>
+	<key>Il tuo telefono e il server sono allineati.</key>
+	<string>Ваш телефон и сервер синхронизированы.</string>
+	<key>Il vassoio sticker mostra ogni sticker una sola volta, anche se l’hai ricevuto o inviato più volte.</key>
+	<string>В лотке стикеры не повторяются.</string>
+	<key>Importo le chat e i messaggi
+%d chat · %d messaggi</key>
+	<string>Импорт чатов и сообщений
+%d чатов · %d сообщений</string>
+	<key>Impossibile codificare il vocale.</key>
+	<string>Не удалось закодировать голосовое сообщение.</string>
+	<key>Impossibile generare il codice QR.</key>
+	<string>Не удалось создать QR-код.</string>
+	<key>Impossibile leggere il file.</key>
+	<string>Не удалось прочитать файл.</string>
+	<key>Impossibile leggere il video.</key>
+	<string>Не удалось прочитать видео.</string>
+	<key>Impossibile ottenere la posizione.</key>
+	<string>Не удалось определить ваше местоположение.</string>
+	<key>Impossibile preparare uno dei video.</key>
+	<string>Не удалось подготовить одно из видео.</string>
+	<key>Impossibile registrare (microfono non disponibile?).</key>
+	<string>Не удаётся записать (микрофон недоступен?).</string>
+	<key>Impossibile riprodurre questo audio.</key>
+	<string>Не удаётся воспроизвести это аудио.</string>
+	<key>Impossibile salvare il file</key>
+	<string>Не удалось сохранить файл</string>
+	<key>Impossibile sincronizzare</key>
+	<string>Не удалось синхронизировать</string>
+	<key>Impossibile uscire dal gruppo.</key>
+	<string>Не удалось выйти из группы.</string>
+	<key>In Impostazioni vedi i dispositivi collegati al tuo account e puoi scollegarli. Aspetto, sfondi e colori sono personalizzabili.</key>
+	<string>В Настройках вы видите устройства, привязанные к вашему аккаунту, и можете их отвязать. Оформление, обои и цвета настраиваются.</string>
+	<key>In attesa del codice QR dal server…</key>
+	<string>Ожидание QR-кода от сервера…</string>
+	<key>In background l’app si risveglia circa ogni 10 minuti per recuperare i messaggi.</key>
+	<string>В фоне приложение просыпается примерно каждые 10 минут, чтобы получить сообщения.</string>
+	<key>In chiamata: griglia di tasti lucidi con icone disegnate (muto, tastierino, altoparlante, aggiungi, attesa, contatti) e tasto Termina rosso.</key>
+	<string>Во время звонка: сетка глянцевых кнопок с нарисованными значками (без звука, клавиатура, динамик, добавить, удержание, контакты) и красная кнопка «Завершить».</string>
+	<key>In palestra</key>
+	<string>В спортзале</string>
+	<key>In riunione</key>
+	<string>На встрече</string>
+	<key>Incoming %@</key>
+	<string>Входящий %@</string>
+	<key>Incoming WhatsApp call</key>
+	<string>Входящий звонок WhatsApp</string>
+	<key>Incoming video call</key>
+	<string>Входящий видеозвонок</string>
+	<key>Indietro</key>
+	<string>Назад</string>
+	<key>Info</key>
+	<string>Инфо</string>
+	<key>Info contatto</key>
+	<string>Информация о контакте</string>
+	<key>Info e foto profilo ora vengono pubblicate davvero; la foto si ritaglia come in WhatsApp.</key>
+	<string>Текст «Инфо» и фото профиля теперь действительно публикуются; фото обрезается как в WhatsApp.</string>
+	<key>Info gruppo</key>
+	<string>Информация о группе</string>
+	<key>Info messaggio</key>
+	<string>Информация о сообщении</string>
+	<key>Inoltra a…</key>
+	<string>Переслать…</string>
+	<key>Inoltra ora mostra le tue chat (con ricerca), non più la rubrica.</key>
+	<string>Переслать теперь показывает ваши чаты (с поиском), а не адресную книгу.</string>
+	<key>Inoltra: ogni chat mostra la foto profilo.</key>
+	<string>Переслать: у каждого чата показывается фото профиля.</string>
+	<key>Invia</key>
+	<string>Отправить</string>
+	<key>Invia (%lu)</key>
+	<string>Отправить (%lu)</string>
+	<key>Invia foto e album, registra note vocali, condividi posizione e contatti. Le foto si vedono anche dopo ore offline.</key>
+	<string>Отправляйте фото и альбомы, записывайте голосовые заметки, делитесь геопозицией и контактами. Фото появляются, даже если вы были не в сети несколько часов.</string>
+	<key>Invio ClientFinish fallito.</key>
+	<string>Не удалось отправить ClientFinish.</string>
+	<key>Invio ClientHello fallito.</key>
+	<string>Не удалось отправить ClientHello.</string>
+	<key>Invio non riuscito: %@</key>
+	<string>Сбой отправки: %@</string>
+	<key>La nuova cornetta è usata anche in alto nella chat e nel profilo del contatto.</key>
+	<string>Новая трубка теперь и вверху чата, и в профиле контакта.</string>
+	<key>La ricerca nella lista chat ora trova anche le parole scritte dentro i messaggi, non solo i nomi.</key>
+	<string>Поиск в списке чатов теперь находит и слова внутри сообщений, а не только имена.</string>
+	<key>La versione dell’app ora si aggiorna a ogni build (1.5.50).</key>
+	<string>Версия приложения теперь меняется с каждой сборкой (1.5.50).</string>
+	<key>Lavanda</key>
+	<string>Лаванда</string>
+	<key>Le anteprime dei video ora usano un fotogramma vero del file, non più la miniatura sgranata.</key>
+	<string>Предпросмотр видео теперь берётся из настоящего кадра файла, а не из зернистой миниатюры.</string>
+	<key>Le bolle nelle chat hanno lo stesso effetto lucido dell’anteprima nelle Impostazioni.</key>
+	<string>Пузыри в чатах получили тот же глянцевый эффект, что и превью в настройках.</string>
+	<key>Le chat create con un numero strano (indirizzo LID) ora si correggono da sole appena l’app scopre il numero vero e si uniscono alla chat giusta.</key>
+	<string>Чаты со странным номером (адрес LID) исправляются сами, как только приложение узнаёт настоящий номер, и объединяются с нужным чатом.</string>
+	<key>Le chat salvate vengono ricaricate appena il login è riconosciuto.</key>
+	<string>Сохранённые чаты загружаются, как только распознан вход.</string>
+	<key>Le chat si aprono molto più in fretta: all’inizio vengono caricati solo gli ultimi messaggi.</key>
+	<string>Чаты открываются намного быстрее: сначала загружаются только последние сообщения.</string>
+	<key>Le chiamate WhatsApp usano WebRTC, che non esiste su iOS 6: la chiamata sta ancora squillando sul tuo telefono.</key>
+	<string>Звонки WhatsApp используют WebRTC, которого нет в iOS 6: звонок всё ещё идёт на вашем телефоне.</string>
+	<key>Le chiamate vocali e video non sono ancora supportate: richiama dal telefono.</key>
+	<string>Голосовые и видеозвонки пока не поддерживаются: перезвоните с телефона.</string>
+	<key>Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.</key>
+	<string>Голосовые и видеозвонки пока не поддерживаются: отвечайте или звоните с телефона.</string>
+	<key>Le emoji nuove che iOS 6 non conosce vengono convertite in emoji vere invece di quadrati.</key>
+	<string>Новые эмодзи, которых нет в iOS 6, заменяются настоящими вместо квадратов.</string>
+	<key>Le notifiche arrivano subito anche con l’app chiusa: la connessione resta attiva in background (non vale se chiudi l’app dal multitasking).</key>
+	<string>Уведомления приходят сразу, даже когда приложение закрыто: соединение остаётся активным в фоне (не работает, если закрыть приложение в многозадачности).</string>
+	<key>Le nuove chiavi usano numeri sempre diversi, così non si scontrano con quelle già presenti sul server (errore E-MAC).</key>
+	<string>Новые ключи используют всегда новые id и не конфликтуют с серверными (ошибка E-MAC).</string>
+	<key>Leggo la rubrica del dispositivo.</key>
+	<string>Чтение адресной книги устройства.</string>
+	<key>Letto da</key>
+	<string>Прочитали</string>
+	<key>Libreria foto</key>
+	<string>Медиатека</string>
+	<key>Libreria foto non disponibile.</key>
+	<string>Медиатека недоступна.</string>
+	<key>Lo stato viene salvato sul dispositivo; la sincronizzazione richiede un backend.</key>
+	<string>Статус сохранён на устройстве; для синхронизации нужен бэкенд.</string>
+	<key>Localizzazione non attiva.</key>
+	<string>Службы геолокации выключены.</string>
+	<key>Location</key>
+	<string>Геопозиция</string>
+	<key>Look classico iOS 6, iPad a due colonne, sfondi e colori delle bolle per ogni chat</key>
+	<string>Классический вид iOS 6, iPad в две колонки, обои и цвета пузырей для каждого чата</string>
+	<key>L’app avviata in background non inizia più un nuovo collegamento per errore.</key>
+	<string>Приложение, запущенное в фоне, больше не начинает новое подключение по ошибке.</string>
+	<key>L’app ora segue la lingua dell’iPhone: italiano, inglese, spagnolo, francese, tedesco, portoghese, russo e turco.</key>
+	<string>Теперь приложение использует язык iPhone: итальянский, английский, испанский, французский, немецкий, португальский, русский и турецкий.</string>
+	<key>L’app si è chiusa inaspettatamente</key>
+	<string>Приложение неожиданно закрылось</string>
+	<key>L’audio delle chiamate non c’è ancora: rispondi dal telefono</key>
+	<string>Звук звонков пока недоступен: отвечайте на телефоне</string>
+	<key>Made by AndyOldTech
+
+Client WhatsApp nativo per iOS 6.</key>
+	<string>Сделал AndyOldTech
+
+Нативный клиент WhatsApp для iOS 6.</string>
+	<key>Mai più un salvataggio vuoto sopra le chat esistenti, con copia di backup automatica.</key>
+	<string>Пустое сохранение больше не перезаписывает существующие чаты, создаётся автоматическая резервная копия.</string>
+	<key>Me</key>
+	<string>Я</string>
+	<key>Media condivisi</key>
+	<string>Общие медиа</string>
+	<key>Media e foto</key>
+	<string>Медиа и фото</string>
+	<key>Media e stati</key>
+	<string>Медиа и статусы</string>
+	<key>Meno lavoro durante lo scorrimento e il salvataggio: l’app è più fluida.</key>
+	<string>Меньше нагрузки при прокрутке и сохранении: приложение работает плавнее.</string>
+	<key>Menta</key>
+	<string>Мята</string>
+	<key>Mentre aspetti…</key>
+	<string>Пока вы ждёте…</string>
+	<key>Mentre sei in una chat, se ti scrive un altro contatto compare un popup in alto: toccalo per aprire quella chat.</key>
+	<string>Пока вы в чате, при сообщении от другого контакта сверху появляется уведомление: нажмите, чтобы открыть этот чат.</string>
+	<key>Message</key>
+	<string>Сообщение</string>
+	<key>Messaggi</key>
+	<string>Сообщения</string>
+	<key>Messaggi a visualizzazione unica riconosciuti anche nel nuovo formato, notifica più rapida.</key>
+	<string>Сообщения «одноразового просмотра» распознаются и в новом формате, уведомление быстрее.</string>
+	<key>Messaggi che non arrivavano più (e niente notifiche): il file delle chiavi di cifratura non viene più sovrascritto se non si riesce a leggerlo, e ha una copia di sicurezza.</key>
+	<string>Сообщения переставали приходить (и нет уведомлений): файл ключей шифрования больше не перезаписывается, если не читается, и имеет резервную копию.</string>
+	<key>Messaggi con stella</key>
+	<string>Избранные сообщения</string>
+	<key>Messaggi con stella: tieni premuto un messaggio e scegli Stella; l’elenco è in Impostazioni.</key>
+	<string>Избранные сообщения: удерживайте сообщение и выберите «Звезда»; список в настройках.</string>
+	<key>Messaggi non supportati (es. sticker con audio) mostrati come tali</key>
+	<string>Неподдерживаемые сообщения (например, стикеры со звуком) помечаются соответствующе </string>
+	<key>Messaggi, risposte, modifiche, reazioni e link. Nei gruppi vedi chi ha letto ogni messaggio. Scorri a destra per rispondere, a sinistra per eliminare.</key>
+	<string>Сообщения, ответы, правки, реакции и ссылки. В группах видно, кто прочитал каждое сообщение. Проведите вправо для ответа, влево для удаления.</string>
+	<key>Messaggio</key>
+	<string>Сообщение</string>
+	<key>Messaggio broadcast</key>
+	<string>Сообщение рассылки</string>
+	<key>Messaggio eliminato per tutti</key>
+	<string>Сообщение удалено у всех</string>
+	<key>Messaggio vocale</key>
+	<string>Голосовое сообщение</string>
+	<key>Mi collego a WhatsApp…</key>
+	<string>Подключение к WhatsApp…</string>
+	<key>Mie bolle</key>
+	<string>Мои пузыри</string>
+	<key>Mini-setup durante la sincronizzazione: scegli colore barra e bolle</key>
+	<string>Мини-настройка во время синхронизации: цвет панели и пузырей</string>
+	<key>Missed %@</key>
+	<string>Пропущенный %@</string>
+	<key>Modifica</key>
+	<string>Изменить</string>
+	<key>Modifica dei messaggi inviati (entro 15 minuti): tieni premuto e scegli Modifica.</key>
+	<string>Редактирование отправленных (в течение 15 минут): удерживайте и выберите «Изменить».</string>
+	<key>Modifica messaggio</key>
+	<string>Изменить сообщение</string>
+	<key>Modificato </key>
+	<string>Изменено </string>
+	<key>Mostra anteprima</key>
+	<string>Показывать превью</string>
+	<key>Mute</key>
+	<string>Без звука</string>
+	<key>Nero</key>
+	<string>Чёрный</string>
+	<key>Nessun contatto</key>
+	<string>Нет контактов</string>
+	<key>Nessun contatto disponibile.</key>
+	<string>Нет доступных контактов.</string>
+	<key>Nessun dispositivo</key>
+	<string>Нет устройств</string>
+	<key>Nessun messaggio con stella. Tieni premuto un messaggio in una chat e scegli Stella.</key>
+	<string>Нет избранных сообщений. Удерживайте сообщение и выберите «Звезда».</string>
+	<key>Nessun partecipante</key>
+	<string>Нет участников</string>
+	<key>Nessun risultato</key>
+	<string>Нет результатов</string>
+	<key>Nessuna app per aprire questo file. Lo trovi in Documents/WALegacy Downloads: %@</key>
+	<string>Нет приложения для этого файла. Он в Documents/WALegacy Downloads: %@</string>
+	<key>Nessuna connessione</key>
+	<string>Нет подключения</string>
+	<key>Nessuna foto o video.</key>
+	<string>Нет фото и видео.</string>
+	<key>Nessuna risposta dal server (sei online?).</key>
+	<string>Нет ответа от сервера (вы в сети?).</string>
+	<key>Nessuna sorgente foto disponibile.</key>
+	<string>Нет доступных источников фото.</string>
+	<key>Nessuno</key>
+	<string>Нет</string>
+	<key>Nessuno (sfondo classico)</key>
+	<string>Нет (классические обои)</string>
+	<key>Nessuno stato</key>
+	<string>Нет статусов</string>
+	<key>Nessuno sticker salvato. Gli sticker che ricevi da ora compaiono qui e puoi inviarli.</key>
+	<string>Нет сохранённых стикеров. Полученные теперь стикеры появятся здесь, и их можно отправлять.</string>
+	<key>New Chat</key>
+	<string>Новый чат</string>
+	<key>New Group</key>
+	<string>Новая группа</string>
+	<key>New app identifier, new welcome text and an About and licenses screen. After this update you must scan the QR code again.</key>
+	<string>Новый идентификатор приложения, новый текст приветствия и экран «О приложении и лицензии». После этого обновления нужно снова отсканировать QR.</string>
+	<key>No recent calls.
+Start one from the phone or video buttons at the top of a chat.</key>
+	<string>Нет недавних звонков.
+Начните звонок кнопками телефона или видео вверху чата.</string>
+	<key>No, grazie</key>
+	<string>Нет, спасибо</string>
+	<key>Nome</key>
+	<string>Имя</string>
+	<key>Nome del gruppo</key>
+	<string>Название группы</string>
+	<key>Non connesso: modifica non inviata.</key>
+	<string>Нет связи: правка не отправлена.</string>
+	<key>Non disponibile in questa chiamata.</key>
+	<string>Недоступно в этом звонке.</string>
+	<key>Non disponibile su questo dispositivo.</key>
+	<string>Недоступно на этом устройстве.</string>
+	<key>Non posso parlare</key>
+	<string>Не могу говорить</string>
+	<key>Non riuscito</key>
+	<string>Ошибка</string>
+	<key>Non salvata</key>
+	<string>Не сохранено</string>
+	<key>Non salvato. Consenti l'accesso alle foto in Impostazioni → Privacy.</key>
+	<string>Не сохранено. Разрешите доступ к фото в Настройках → Конфиденциальность.</string>
+	<key>Non sei collegato a WhatsApp: collega il dispositivo con il QR.</key>
+	<string>Не привязано к WhatsApp: привяжите устройство с помощью QR-кода.</string>
+	<key>Non sei collegato.</key>
+	<string>Не привязано.</string>
+	<key>Non sei connesso a WhatsApp.</key>
+	<string>Нет подключения к WhatsApp.</string>
+	<key>Non sei connesso a WhatsApp. Controlla il Registro connessione.</key>
+	<string>Нет подключения к WhatsApp. Проверьте журнал подключений.</string>
+	<key>Non sei connesso: il voto è salvato solo su questo telefono.</key>
+	<string>Нет подключения: голос сохранён только на этом телефоне.</string>
+	<key>Non sei connesso: lo stato è salvato solo su questo telefono.</key>
+	<string>Нет подключения: статус сохранён только на этом телефоне.</string>
+	<key>Notifiche</key>
+	<string>Уведомления</string>
+	<key>Notifiche in background e risposta rapida dal banner</key>
+	<string>Уведомления в фоне и быстрый ответ с баннера</string>
+	<key>Notifiche raggruppate: se ne arrivano tante, vedi un riepilogo invece di una per messaggio.</key>
+	<string>Группировка уведомлений: если их приходит много, вы видите сводку вместо отдельных уведомлений.</string>
+	<key>Notte</key>
+	<string>Ночь</string>
+	<key>Novità e correzioni</key>
+	<string>Новости и исправления</string>
+	<key>Numeri strani (LID) nelle chat: l’app ora impara il numero reale da chiamate, ricevute e messaggi.</key>
+	<string>Странные номера (LID) в чатах: приложение теперь узнаёт настоящий номер из звонков, уведомлений и сообщений.</string>
+	<key>Numero di telefono</key>
+	<string>Номер телефона</string>
+	<key>Numero di telefono non valido per questa chat.</key>
+	<string>Неверный номер телефона для этого чата.</string>
+	<key>Numero non impostato</key>
+	<string>Номер не задан</string>
+	<key>Numero non valido.</key>
+	<string>Неверный номер.</string>
+	<key>Nuova icona dell’app (proporzioni corrette) e icona Chiamate nella barra.</key>
+	<string>Новый значок приложения (правильные пропорции) и значок «Звонки» в панели.</string>
+	<key>Nuova icona per Info e licenze, usata anche come icona dell’app.</key>
+	<string>Новый значок для «Информация и лицензии», он же значок приложения.</string>
+	<key>Nuova opzione Impostazioni → Aspetto → Stile bolle: Classico o Rotonde, con cambio immediato.</key>
+	<string>Новая опция Настройки → Внешний вид → Стиль пузырей: классический или круглый, применяется сразу.</string>
+	<key>Nuova schermata Sync: progresso, passaggi con spunte, contatori di contatti, chat e messaggi, data dell’ultima sincronizzazione.</key>
+	<string>Новый экран Sync: прогресс, отмеченные шаги, счётчики контактов, чатов и сообщений, время последней синхронизации.</string>
+	<key>Nuova schermata “Sincronizzazione server” per iPad a due colonne, con presentazione delle funzioni.</key>
+	<string>Новый двухколоночный экран «Синхронизация с сервером» для iPad с обзором возможностей.</string>
+	<key>Nuova voce Aspetto nelle Impostazioni; il colore della barra si applica subito anche a “Non letti”.</key>
+	<string>Новый раздел «Оформление» в Настройках; цвет панели теперь сразу применяется и к «Непрочитанные».</string>
+	<key>Nuova voce Novità e correzioni nelle Impostazioni con la storia delle versioni.</key>
+	<string>Новый раздел «Новости и исправления» в Настройках с историей версий.</string>
+	<key>Nuove icone della barra in basso, schermata di sincronizzazione con iPhone 4S, nessun suono mentre registri un vocale.</key>
+	<string>Новые значки нижней панели, экран синхронизации с iPhone 4S, нет звука во время записи голосового.</string>
+	<key>Nuovo broadcast</key>
+	<string>Новая рассылка</string>
+	<key>Nuovo broadcast dal tasto in alto a destra e colore delle bolle diverso per ogni chat (dal profilo del contatto).</key>
+	<string>Новая рассылка кнопкой справа сверху и свой цвет пузырей для каждого чата (в профиле контакта).</string>
+	<key>Nuovo gruppo</key>
+	<string>Новая группа</string>
+	<key>Nuovo messaggio</key>
+	<string>Новое сообщение</string>
+	<key>Nuovo messaggio da %@</key>
+	<string>Новое сообщение от %@</string>
+	<key>Nuovo pulsante sticker accanto alla freccia di invio, con icona personalizzata.</key>
+	<string>Новая кнопка стикеров рядом со стрелкой отправки.</string>
+	<key>Nuovo servizio opzionale per dispositivi con jailbreak: riavvia WALegacy in background se l’hai chiusa o dopo un riavvio, così le notifiche continuano ad arrivare.</key>
+	<string>Новая необязательная служба для устройств с джейлбрейком: перезапускает WALegacy в фоне, если вы закрыли приложение или после перезагрузки, чтобы уведомления продолжали приходить.</string>
+	<key>Nuovo sondaggio</key>
+	<string>Новый опрос</string>
+	<key>Nuovo status</key>
+	<string>Новый статус</string>
+	<key>Occupato</key>
+	<string>Занят</string>
+	<key>Open WhatsApp on your phone, go to Settings &gt; Linked devices, tap Link a device, then point your phone at this screen to scan the code.</key>
+	<string>Откройте WhatsApp на телефоне, перейдите в Настройки &gt; Связанные устройства, нажмите «Привязка устройства», затем наведите телефон на этот экран, чтобы отсканировать код.</string>
+	<key>Open-source components</key>
+	<string>Компоненты с открытым кодом</string>
+	<key>Opzione %d</key>
+	<string>Вариант %d</string>
+	<key>Opzioni</key>
+	<string>Варианты</string>
+	<key>Ora puoi inviare documenti: nel menu allegati scegli “Documento” e seleziona un file (PDF, zip, Word…, fino a 25 MB).</key>
+	<string>Теперь можно отправлять документы: в меню вложений выберите «Документ» и укажите файл (PDF, zip, Word…, до 25 МБ).</string>
+	<key>Ora usi il Wi-Fi.</key>
+	<string>Теперь вы в сети Wi-Fi.</string>
+	<key>Ottima scelta di colori :)</key>
+	<string>Отличный выбор цветов :)</string>
+	<key>Outgoing %@</key>
+	<string>Исходящий %@</string>
+	<key>Partecipanti</key>
+	<string>Участники</string>
+	<key>Passo 1 di 4 • Come si chiama il gruppo?</key>
+	<string>Шаг 1 из 4 • Как называется группа?</string>
+	<key>Passo 2 di 4 • Scegli la foto del gruppo (obbligatoria)</key>
+	<string>Шаг 2 из 4 • Выберите фото группы (обязательно)</string>
+	<key>Passo 3 di 4 • Scrivi la descrizione del gruppo</key>
+	<string>Шаг 3 из 4 • Напишите описание группы</string>
+	<key>Passo 4 di 4 • Scegli i partecipanti</key>
+	<string>Шаг 4 из 4 • Выберите участников</string>
+	<key>Pausa</key>
+	<string>Пауза</string>
+	<key>Penna</key>
+	<string>Перо</string>
+	<key>Personalizza</key>
+	<string>Настройка</string>
+	<key>Personalizza intanto i colori ›</key>
+	<string>Настройте цвета, пока ждёте ›</string>
+	<key>Personalizzato</key>
+	<string>Свои</string>
+	<key>Photo</key>
+	<string>Фото</string>
+	<key>Più fluida: avatar, badge e reazioni in cache durante lo scorrimento, salvataggio meno frequente, animazione di sync più leggera.</key>
+	<string>Плавнее: аватары, значки и реакции кэшируются при прокрутке, реже сохранение, легче анимация синхронизации.</string>
+	<key>Più foto insieme: ora vengono inviate tutte, non solo una.</key>
+	<string>Несколько фото сразу: теперь отправляются все, а не одно.</string>
+	<key>Più tardi</key>
+	<string>Позже</string>
+	<key>Poll</key>
+	<string>Опрос</string>
+	<key>Popup in chat su iPhone trasparente come su iPad.</key>
+	<string>Уведомление в чате на iPhone полупрозрачное, как на iPad.</string>
+	<key>Posizione</key>
+	<string>Геопозиция</string>
+	<key>Predefinito</key>
+	<string>По умолчанию</string>
+	<key>Preparo le chat… (%lu contatti)</key>
+	<string>Подготовка чатов… (контактов: %lu)</string>
+	<key>Profile</key>
+	<string>Профиль</string>
+	<key>Prova audio chiamata</key>
+	<string>Тест звука звонка</string>
+	<key>Prova di 6 secondi: parla nel microfono e ascolta la tua voce in cuffia. Non serve nessuna chiamata.</key>
+	<string>Тест 6 секунд: говорите в микрофон и слушайте свой голос в наушниках. Звонок не нужен.</string>
+	<key>Pubblica</key>
+	<string>Опубликовать</string>
+	<key>Pubblica uno stato dalla scheda Status</key>
+	<string>Опубликуйте статус на вкладке «Статус»</string>
+	<key>Puoi scaricare i documenti ricevuti (PDF, zip, rar, Word, Excel…): tocca la bolla, il file viene salvato in Documents/WALegacy Downloads e si apre con l’anteprima o con “Apri in”.</key>
+	<string>Полученные документы (PDF, zip, rar, Word, Excel…) можно скачать: нажмите на пузырь, файл сохранится в Documents/WALegacy Downloads и откроется в предпросмотре или «Открыть в…».</string>
+	<key>Puoi selezionare al massimo %d elementi.</key>
+	<string>Можно выбрать не более %d элементов.</string>
+	<key>Quando torni nell’app controllo subito che la connessione risponda e, se non risponde, mi ricollego: niente più messaggi che non si aggiornano.</key>
+	<string>При возврате в приложение я сразу проверяю соединение и при необходимости подключаюсь заново: больше нет необновляющихся сообщений.</string>
+	<key>Questo dispositivo</key>
+	<string>Это устройство</string>
+	<key>Questo gruppo non è ancora sincronizzato con WhatsApp.</key>
+	<string>Эта группа ещё не синхронизирована с WhatsApp.</string>
+	<key>Questo stato non può ricevere risposte (mancano i dati del mittente: ricevi uno stato nuovo).</key>
+	<string>На этот статус нельзя ответить (нет данных отправителя: дождитесь нового статуса).</string>
+	<key>Questo tipo di messaggio non è ancora inviabile.</key>
+	<string>Этот тип сообщений пока нельзя отправить.</string>
+	<key>Questo video non può essere salvato nella galleria.</key>
+	<string>Это видео нельзя сохранить в галерею.</string>
+	<key>React...</key>
+	<string>Реакция...</string>
+	<key>Reazione</key>
+	<string>Реакция</string>
+	<key>Reazioni</key>
+	<string>Реакции</string>
+	<key>Reazioni e sondaggi: il registro connessione ora mostra a quali dispositivi viene inviato ogni voto o reazione.</key>
+	<string>Реакции и опросы: журнал показывает, на какие устройства уходит каждый голос или реакция.</string>
+	<key>Reazioni e voti ai sondaggi non azzerano più le sessioni di cifratura quando non arriva la ricevuta (causava errori di decifratura dopo), e nei gruppi con indirizzi LID usano il formato corretto.</key>
+	<string>Реакции и голоса больше не сбрасывают сессии шифрования без подтверждения, и в LID-группах используют правильный формат.</string>
+	<key>Reazioni e voti ai sondaggi: corretto l’invio per i contatti con indirizzo LID e aggiunti log più dettagliati nel registro connessione.</key>
+	<string>Реакции и голоса в опросах: исправлена отправка для LID-контактов, подробнее журнал.</string>
+	<key>Reazioni, sondaggi (crea e vota) e messaggi con stella</key>
+	<string>Реакции, опросы (создание и голосование) и избранные сообщения</string>
+	<key>Reazioni: il doppio tocco non fa più scorrere la chat verso l’alto; ricezione delle reazioni corretta.</key>
+	<string>Реакции: двойное нажатие больше не прокручивает чат вверх; получение реакций исправлено.</string>
+	<key>Registrazione... rilascia per inviare</key>
+	<string>Запись... отпустите для отправки</string>
+	<key>Registro connessione</key>
+	<string>Журнал подключений</string>
+	<key>Registro copiato negli appunti.</key>
+	<string>Журнал скопирован в буфер обмена.</string>
+	<key>Reply</key>
+	<string>Ответить</string>
+	<key>Rete cambiata</key>
+	<string>Сеть изменилась</string>
+	<key>Rete: %@. Canale cifrato end-to-end.</key>
+	<string>Сеть: %@. Канал со сквозным шифрованием.</string>
+	<key>Richiesta inviata. L’elenco si aggiorna a breve.</key>
+	<string>Запрос отправлен. Список скоро обновится.</string>
+	<key>Riconnessione tra %d s…</key>
+	<string>Повторное подключение через %d с…</string>
+	<key>Rifiuta</key>
+	<string>Отказаться</string>
+	<key>Riprendi</key>
+	<string>Продолжить</string>
+	<key>Ripristina sfondo predefinito</key>
+	<string>Восстановить обои по умолчанию</string>
+	<key>Riprova</key>
+	<string>Повторить</string>
+	<key>Rispondi</key>
+	<string>Ответить</string>
+	<key>Rispondi a %@</key>
+	<string>Ответ для %@</string>
+	<key>Rispondi allo stato…</key>
+	<string>Ответить на статус…</string>
+	<key>Rispondi dal telefono</key>
+	<string>Ответьте на телефоне</string>
+	<key>Rispondi, inoltra (con foto profilo), elimina per tutti, modifica entro 15 minuti</key>
+	<string>Ответ, пересылка (с фото профиля), удаление у всех, правка в течение 15 минут</string>
+	<key>Risposta inviata ✓</key>
+	<string>Ответ отправлен ✓</string>
+	<key>Risposta rapida: il banner di un’altra chat ha il pulsante Rispondi (iOS 6 non permette di rispondere dalla notifica).</key>
+	<string>Быстрый ответ: на баннере другого чата есть кнопка «Ответить» (iOS 6 не позволяет отвечать из уведомления).</string>
+	<key>Rosa</key>
+	<string>Розовый</string>
+	<key>Rosso</key>
+	<string>Красный</string>
+	<key>Rotonde</key>
+	<string>Круглые</string>
+	<key>STATO: connesso
+
+</key>
+	<string>СТАТУС: подключено
+
+</string>
+	<key>STATO: nessuna connessione attiva
+
+</key>
+	<string>СТАТУС: нет активного подключения
+
+</string>
+	<key>STATO: non connesso
+
+</key>
+	<string>СТАТУС: не подключено
+
+</string>
+	<key>Salva</key>
+	<string>Сохранить</string>
+	<key>Salva contatto</key>
+	<string>Сохранить контакт</string>
+	<key>Salva nella galleria</key>
+	<string>Сохранить в галерею</string>
+	<key>Salvata nella galleria</key>
+	<string>Сохранено в галерею</string>
+	<key>Salvataggio anche quando l’app perde il focus e a fine sincronizzazione.</key>
+	<string>Также сохраняется, когда приложение теряет фокус и по окончании синхронизации.</string>
+	<key>Salvataggio delle chat a piccoli passi: niente più scatti.</key>
+	<string>Чаты сохраняются небольшими шагами: больше никаких рывков.</string>
+	<key>Salvato nella galleria.</key>
+	<string>Сохранено в галерею.</string>
+	<key>Sarà inviato a %lu contatti.</key>
+	<string>Будет отправлено %lu контактам.</string>
+	<key>Save</key>
+	<string>Сохранить</string>
+	<key>Sblocca</key>
+	<string>Разблокировать</string>
+	<key>Scan QR</key>
+	<string>Сканировать QR</string>
+	<key>Scansiona il codice con WhatsApp</key>
+	<string>Отсканируйте код в WhatsApp</string>
+	<key>Scarica</key>
+	<string>Скачать</string>
+	<key>Scaricati da WALegacy</key>
+	<string>Загружено WALegacy</string>
+	<key>Scarico gli stati degli ultimi 24 ore.</key>
+	<string>Загрузка статусов за последние 24 часа.</string>
+	<key>Scarico la cronologia dal telefono…</key>
+	<string>Загрузка истории с телефона…</string>
+	<key>Scatta foto</key>
+	<string>Снять фото</string>
+	<key>Scatta o scegli una foto (visibile 24 ore)</key>
+	<string>Снимите или выберите фото (видно 24 часа)</string>
+	<key>Scegli</key>
+	<string>Выбрать</string>
+	<key>Scegli dalla libreria</key>
+	<string>Выбрать из медиатеки</string>
+	<key>Scegli dalla libreria foto…</key>
+	<string>Выбрать из медиатеки…</string>
+	<key>Scegli foto</key>
+	<string>Выбрать фото</string>
+	<key>Scegli il tuo stato</key>
+	<string>Выберите свой статус</string>
+	<key>Scegli intanto i tuoi colori</key>
+	<string>Выберите цвета, пока ждёте</string>
+	<key>Scegli un colore: l'anteprima si aggiorna subito</key>
+	<string>Выберите цвет: предпросмотр обновляется мгновенно</string>
+	<key>Scegli un file</key>
+	<string>Выберите файл</string>
+	<key>Scegli uno stile: l'anteprima si aggiorna subito</key>
+	<string>Выберите стиль: предпросмотр обновляется сразу</string>
+	<key>Scelto</key>
+	<string>Выбрано</string>
+	<key>Schermata Sincronizza ridisegnata come la tua versione: iPhone, nuvola e scia di puntini.</key>
+	<string>Экран синхронизации перерисован по вашему образцу: iPhone, облако и дорожка точек.</string>
+	<key>Schermata chiamata con foto, suoneria e registro chiamate</key>
+	<string>Экран звонка с фото, рингтон и журнал звонков</string>
+	<key>Schermata chiamate ridisegnata in stile iOS 6: legno, nome grande, barra verde “scorri per rispondere”.</key>
+	<string>Экран звонка переработан в стиле iOS 6: дерево, крупное имя, зелёная полоса «сдвиньте, чтобы ответить».</string>
+	<key>Scorrendo verso l’alto compaiono automaticamente i messaggi precedenti.</key>
+	<string>При прокрутке вверх старые сообщения появляются автоматически.</string>
+	<key>Scorrimento della chat più fluido con foto e video.</key>
+	<string>Плавная прокрутка чата с фото и видео.</string>
+	<key>Scorrimento e apertura delle chat più fluidi, soprattutto con molti messaggi.</key>
+	<string>Более плавная прокрутка и открытие чатов, особенно при большом числе сообщений.</string>
+	<key>Scrivi</key>
+	<string>Написать</string>
+	<key>Scrivi testo</key>
+	<string>Напишите текст</string>
+	<key>Scrivi una domanda e almeno due opzioni.</key>
+	<string>Напишите вопрос и минимум два варианта.</string>
+	<key>Se l’app si chiude da sola, al prossimo avvio puoi copiare il report del crash negli appunti con un tocco.</key>
+	<string>Если приложение закроется само, при следующем запуске отчёт о сбое можно скопировать одним нажатием.</string>
+	<key>Se qualcuno ti blocca o toglie la foto profilo, la sua foto sparisce anche qui (controllo ogni 6 ore).</key>
+	<string>Если вас блокируют или удаляют фото профиля, фото исчезает и здесь (проверка каждые 6 часов).</string>
+	<key>Se un contatto salvato compariva in due chat separate, ora vengono unite automaticamente in una sola.</key>
+	<string>Если сохранённый контакт появлялся в двух чатах, теперь они автоматически объединяются в один.</string>
+	<key>Se un messaggio non si riesce a decifrare dopo i tentativi, compare un avviso nella chat invece di sparire.</key>
+	<string>Если сообщение не удаётся расшифровать после попыток, в чате появляется уведомление.</string>
+	<key>Search</key>
+	<string>Поиск</string>
+	<key>Sei di nuovo online</key>
+	<string>Вы снова в сети</string>
+	<key>Sei offline</key>
+	<string>Нет подключения</string>
+	<key>Seleziona un'opzione</key>
+	<string>Выберите вариант</string>
+	<key>ServerHello non valido.</key>
+	<string>Недопустимый ServerHello.</string>
+	<key>Sessione eliminata. Riavvia l’app per ripetere la configurazione.</key>
+	<string>Сессия удалена. Перезапустите приложение для повторной настройки.</string>
+	<key>Sessione sostituita da un altro dispositivo (conflict).</key>
+	<string>Сессия заменена другим устройством (конфликт).</string>
+	<key>Settings</key>
+	<string>Настройки</string>
+	<key>Setup iPad: QR a sinistra e spiegazione delle funzioni a destra.</key>
+	<string>Настройка на iPad: QR слева и описание возможностей справа.</string>
+	<key>Sfondi predefiniti</key>
+	<string>Обои по умолчанию</string>
+	<key>Sfondo chat</key>
+	<string>Обои чата</string>
+	<key>Signing In...</key>
+	<string>Вход...</string>
+	<key>Sincronizza di nuovo</key>
+	<string>Синхронизировать снова</string>
+	<key>Sincronizzazione chat (%lu)...</key>
+	<string>Синхронизация чатов (%lu)...</string>
+	<key>Sincronizzazione contatti...</key>
+	<string>Синхронизация контактов...</string>
+	<key>Sincronizzazione server...</key>
+	<string>Синхронизация с сервером...</string>
+	<key>Sincronizzazione server…</key>
+	<string>Синхронизация с сервером…</string>
+	<key>Sincronizzazione…</key>
+	<string>Синхронизация…</string>
+	<key>Sincronizzo i contatti…</key>
+	<string>Синхронизация контактов…</string>
+	<key>Solo WhatsApp</key>
+	<string>Только WhatsApp</string>
+	<key>Solo chiamate urgenti</key>
+	<string>Только срочные звонки</string>
+	<key>Sondaggi</key>
+	<string>Опросы</string>
+	<key>Sondaggi: creali, vota toccando e vedi barre e numero dei voti.</key>
+	<string>Опросы: создавайте их, голосуйте нажатием и смотрите полосы и число голосов.</string>
+	<key>Sondaggi: i voti dati dal telefono principale ora compaiono anche se arrivano prima del sondaggio o con un altro formato dell’identificativo.</key>
+	<string>Опросы: голоса, отданные с основного телефона, теперь появляются, даже если приходят раньше опроса или в другом формате идентификатора.</string>
+	<key>Sondaggio</key>
+	<string>Опрос</string>
+	<key>Sondaggio: </key>
+	<string>Опрос: </string>
+	<key>Speaker</key>
+	<string>Динамик</string>
+	<key>Speaker on</key>
+	<string>Динамик включён</string>
+	<key>Special thanks to Gabriele N., who tested the app on his own iPhone 4S.</key>
+	<string>Особая благодарность Габриэле Н., который протестировал приложение на своём iPhone 4S.</string>
+	<key>Sposta e ridimensiona</key>
+	<string>Сдвиньте и масштабируйте</string>
+	<key>Stati</key>
+	<string>Статусы</string>
+	<key>Stati con foto e video, dispositivi collegati</key>
+	<string>Статусы с фото и видео, связанные устройства</string>
+	<key>Stati video: ora si guardano, con tasto play.</key>
+	<string>Видеостатусы: теперь их можно смотреть, есть кнопка воспроизведения.</string>
+	<key>Stati: corretta la pubblicazione (chiavi inviate a tutti i dispositivi dei destinatari) e l’app non si blocca più durante l’invio.</key>
+	<string>Статусы: исправлена публикация (ключи отправляются на устройства всех получателей), и приложение больше не зависает при отправке.</string>
+	<key>Stati: foto in formato 3:4 senza deformazioni, uguali per tutti.</key>
+	<string>Статусы: фото в формате 3:4 без искажений, одинаково для всех.</string>
+	<key>Stato</key>
+	<string>Статус</string>
+	<key>Stato pubblicato: lo vedranno i tuoi contatti per 24 ore.</key>
+	<string>Статус опубликован: контакты увидят его в течение 24 часов.</string>
+	<key>Status</key>
+	<string>Статус</string>
+	<key>Status (24 ore)</key>
+	<string>Статус (24 часа)</string>
+	<key>Stella</key>
+	<string>Звезда</string>
+	<key>Stella tolta</key>
+	<string>Звезда снята</string>
+	<key>Stiamo sincronizzando i tuoi dati WhatsApp con il server. Potrebbe richiedere qualche minuto e va fatto una sola volta.</key>
+	<string>Мы синхронизируем ваши данные WhatsApp с сервером. Это может занять несколько минут и нужно сделать только один раз.</string>
+	<key>Sticker</key>
+	<string>Стикер</string>
+	<key>Sticker non leggibile.</key>
+	<string>Не удалось прочитать стикер.</string>
+	<key>Sticker: dal menu degli allegati puoi inviare gli sticker che hai ricevuto. Quelli che ricevi da ora vengono salvati nel “vassoio”.</key>
+	<string>Стикеры: в меню вложений можно отправлять полученные стикеры. Новые сохраняются в лотке.</string>
+	<key>Sticker: supportati anche quelli animati più grandi e i formati Lottie, con messaggio d’errore più chiaro.</key>
+	<string>Стикеры: поддерживаются более крупные анимированные и Lottie, ошибка стала понятнее.</string>
+	<key>Stile bolle</key>
+	<string>Стиль пузырей</string>
+	<key>Strumenti di diagnostica nascosti nelle Impostazioni (si riattivano toccando 7 volte “Novità e correzioni”).</key>
+	<string>Инструменты диагностики скрыты (7 касаний по «Новости» возвращают их).</string>
+	<key>Strumenti sviluppatore attivati.</key>
+	<string>Инструменты разработчика включены.</string>
+	<key>Strumenti sviluppatore nascosti.</key>
+	<string>Инструменты разработчика скрыты.</string>
+	<key>Suoni in-app</key>
+	<string>Звуки в приложении</string>
+	<key>Suono nuovo per i messaggi in arrivo mentre usi l’app: un “pop” morbido nella chat aperta e un doppio din-don per le altre chat.</key>
+	<string>Новый звук входящих во время работы: мягкий «поп» в открытом чате и двойной звон для других.</string>
+	<key>Svuota chat</key>
+	<string>Очистить чат</string>
+	<key>Sync</key>
+	<string>Синхр.</string>
+	<key>Sync completata</key>
+	<string>Синхронизация завершена</string>
+	<key>Sync: la nuvola non mostra più le linee interne.</key>
+	<string>Синхронизация: на облаке больше нет внутренних линий.</string>
+	<key>Syncing Server...</key>
+	<string>Синхронизация с сервером...</string>
+	<key>Sì, è bellissima! ✓✓</key>
+	<string>Да, она потрясающая! ✓✓</string>
+	<key>TERMINI DI LICENZA E USO
+
+WALegacy è un’app non ufficiale, indipendente e gratuita. Non è affiliata, approvata o collegata a WhatsApp LLC o Meta Platforms, Inc. WhatsApp è un marchio dei rispettivi proprietari.
+
+1. Uso a proprio rischio. L’app è fornita “così com’è”, senza alcuna garanzia. L’uso di client non ufficiali può violare i Termini di servizio di WhatsApp e il tuo account potrebbe essere limitato o bloccato. L’autore non è responsabile di blocchi, perdita di dati, messaggi non consegnati o altri danni.
+
+2. Privacy. Messaggi e chiavi di cifratura restano su questo dispositivo e vengono inviati solo ai server di WhatsApp. L’autore non raccoglie alcun dato.
+
+3. Uso lecito. Ti impegni a usare l’app nel rispetto della legge e a non usarla per spam, molestie o abusi.
+
+4. Componenti di terze parti. L’app include componenti open source, elencati in Impostazioni &gt; Informazioni e licenze, ciascuno con la propria licenza.
+
+Toccando “Accetto” dichiari di aver letto e accettato questi termini.</key>
+	<string>ЛИЦЕНЗИОННОЕ СОГЛАШЕНИЕ
+
+WALegacy — неофициальное, независимое, бесплатное приложение. Оно не связано с WhatsApp LLC или Meta Platforms, Inc.
+
+1. Использование на ваш риск. Приложение предоставляется «как есть» без гарантий. Неофициальные клиенты могут нарушать условия WhatsApp, аккаунт может быть ограничен или заблокирован. Автор не несёт ответственности за блокировки, потерю данных и другой ущерб.
+
+2. Конфиденциальность. Сообщения и ключи остаются на этом устройстве и отправляются только на серверы WhatsApp. Автор не собирает данные.
+
+3. Законное использование. Вы обязуетесь не использовать приложение для спама и преследования.
+
+4. Сторонние компоненты. Приложение включает open-source компоненты (Настройки &gt; Об приложении).
+
+Нажимая «Принимаю», вы подтверждаете, что прочитали и приняли эти условия.</string>
+	<key>TLS: contesto non creato.</key>
+	<string>TLS: контекст не создан.</string>
+	<key>TLS: handshake fallito (OSStatus %d).</key>
+	<string>TLS: сбой рукопожатия (OSStatus %d).</string>
+	<key>Tap “Agree and Continue” to accept the WhatsApp Terms of Service and link this device to your account.</key>
+	<string>Нажмите «Принять и продолжить», чтобы принять Условия использования WhatsApp и привязать это устройство к вашему аккаунту.</string>
+	<key>Tap “Agree and Continue” to link this device to your WhatsApp account. WALegacy is an unofficial app, not affiliated with WhatsApp or Meta.</key>
+	<string>Нажмите «Принять и продолжить», чтобы привязать это устройство к аккаунту WhatsApp. WALegacy — неофициальное приложение, не связанное с WhatsApp и Meta.</string>
+	<key>Telefono</key>
+	<string>Телефон</string>
+	<key>Telefono principale</key>
+	<string>Основной телефон</string>
+	<key>Termina</key>
+	<string>Завершить</string>
+	<key>Termini di licenza</key>
+	<string>Лицензионное соглашение</string>
+	<key>Testo</key>
+	<string>Текст</string>
+	<key>The author of this app, AndyOldTech, is not responsible for anything: you use WALegacy entirely at your own risk. It is provided "as is", without warranty of any kind, and the author is not liable for any damage, data loss, account restriction or ban, or any other consequence arising from its use.</key>
+	<string>Автор этого приложения, AndyOldTech, не несёт никакой ответственности: вы пользуетесь WALegacy полностью на свой риск. Приложение предоставляется «как есть», без гарантий какого-либо рода, и автор не отвечает за ущерб, потерю данных, ограничение или блокировку аккаунта и любые другие последствия его использования.</string>
+	<key>This message is not compatible with this WhatsApp version.</key>
+	<string>Это сообщение несовместимо с этой версией WhatsApp.</string>
+	<key>This number is not in your contacts.</key>
+	<string>Этого номера нет в ваших контактах.</string>
+	<key>This voice message has not been downloaded.</key>
+	<string>Это голосовое сообщение не загружено.</string>
+	<key>Tieni premuto su un video o una foto e scegli “Salva nella galleria” per metterli nel Rullino foto dell’iPhone.</key>
+	<string>Удерживайте видео или фото и выберите «Сохранить в галерею», чтобы поместить его в «Произведение» iPhone.</string>
+	<key>Timeout.</key>
+	<string>Время ожидания истекло.</string>
+	<key>Tirando giù la lista non appare più il vuoto chiaro: lo sfondo è scuro.</key>
+	<string>При оттягивании списка вниз больше нет светлой пустоты: фон тёмный.</string>
+	<key>Tocca il riquadro per riprovare</key>
+	<string>Нажмите на квадрат, чтобы повторить</string>
+	<key>Tocca per disconnettere</key>
+	<string>Нажмите, чтобы отключить</string>
+	<key>Tocca un dispositivo collegato per disconnetterlo dal tuo account. Il telefono principale e questo dispositivo non si possono disconnettere da qui.</key>
+	<string>Нажмите на связанное устройство, чтобы отключить его от аккаунта. Основной телефон и это устройство отсюда отключить нельзя.</string>
+	<key>Toccando un link puoi scegliere con quale browser aprirlo (Safari, Chrome, Firefox, Opera…), oppure copiarlo.</key>
+	<string>При нажатии на ссылку можно выбрать браузер (Safari, Chrome, Firefox, Opera…) или скопировать её.</string>
+	<key>Togli stella</key>
+	<string>Снять звезду</string>
+	<key>Tramonto</key>
+	<string>Закат</string>
+	<key>Tu</key>
+	<string>Вы</string>
+	<key>Tua reazione</key>
+	<string>Ваша реакция</string>
+	<key>Turchese</key>
+	<string>Бирюзовый</string>
+	<key>Tutto aggiornato</key>
+	<string>Всё актуально</string>
+	<key>Tutto bene, grazie! ✓✓</key>
+	<string>Всё хорошо, спасибо! ✓✓</string>
+	<key>ULTIMO CRASH:
+%@
+-----
+</key>
+	<string>ПОСЛЕДНИЙ СБОЙ:
+%@
+-----
+</string>
+	<key>Ultima sincronizzazione: %@</key>
+	<string>Последняя синхронизация: %@</string>
+	<key>Unarchive</key>
+	<string>Вернуть из архива</string>
+	<key>Unmute</key>
+	<string>Включить звук</string>
+	<key>Uno sticker in arrivo non appare più per un attimo come foto prima di diventare sticker.</key>
+	<string>Входящий стикер больше не мелькает как фото.</string>
+	<key>Unread</key>
+	<string>Непрочитанные</string>
+	<key>Unsupported message</key>
+	<string>Неподдерживаемое сообщение</string>
+	<key>Verde</key>
+	<string>Зелёный</string>
+	<key>Verifico che il dispositivo sia online.</key>
+	<string>Проверяем, что устройство в сети.</string>
+	<key>Video</key>
+	<string>Видео</string>
+	<key>Video call</key>
+	<string>Видеозвонок</string>
+	<key>Video non disponibile.</key>
+	<string>Видео недоступно.</string>
+	<key>Video non leggibile.</key>
+	<string>Видео не читается.</string>
+	<key>Video troppo grande (massimo 14 MB per ora).</key>
+	<string>Видео слишком большое (пока максимум 14 MB).</string>
+	<key>Viola</key>
+	<string>Фиолетовый</string>
+	<key>Voice call</key>
+	<string>Голосовой звонок</string>
+	<key>Voice message</key>
+	<string>Голосовое сообщение</string>
+	<key>Voti e reazioni inviati in doppio formato, messaggi a visualizzazione unica e download media più affidabili.</key>
+	<string>Голоса и реакции отправляются в обоих форматах, сообщения «один раз» и загрузка медиа надёжнее.</string>
+	<key>Vuoi copiare il report del crash negli appunti? Poi puoi incollarlo e mandarmelo.</key>
+	<string>Скопировать отчёт о сбое в буфер обмена? Потом его можно вставить и отправить мне.</string>
+	<key>Vuoi davvero uscire da questo gruppo?</key>
+	<string>Вы действительно хотите выйти из этой группы?</string>
+	<key>WALegacy is an unofficial app. It is not affiliated with, endorsed by or connected to WhatsApp LLC or Meta Platforms, Inc. WhatsApp is a trademark of its owners. Using unofficial apps may go against the WhatsApp Terms of Service and your account could be limited: use it at your own risk.</key>
+	<string>WALegacy — неофициальное приложение. Оно не аффилировано, не одобрено и не связано с WhatsApp LLC или Meta Platforms, Inc. WhatsApp — товарный знак своих владельцев. Использование неофициальных приложений может нарушать Условия обслуживания WhatsApp, и ваш аккаунт могут ограничить: используйте на свой риск.</string>
+	<key>WebSocket rifiutato: %@</key>
+	<string>WebSocket отклонён: %@</string>
+	<key>WebSocket: invio richiesta fallito.</key>
+	<string>WebSocket: не удалось отправить запрос.</string>
+	<key>Welcome to WhatsApp</key>
+	<string>Добро пожаловать в WhatsApp</string>
+	<key>WhatsApp ha rifiutato la creazione del gruppo.</key>
+	<string>WhatsApp отказался создать группу.</string>
+	<key>Wi-Fi non disponibile: ora usi i dati cellulare.</key>
+	<string>Wi-Fi недоступен: используется сотовая сеть.</string>
+	<key>Yesterday</key>
+	<string>Вчера</string>
+	<key>You</key>
+	<string>Вы</string>
+	<key>Your messages and encryption keys stay on this device and are sent only to WhatsApp’s servers. The connection log never leaves the device unless you copy and share it yourself.</key>
+	<string>Ваши сообщения и ключи шифрования остаются на этом устройстве и отправляются только на серверы WhatsApp. Журнал соединения никогда не покидает устройство, пока вы сами не скопируете и не поделитесь его.</string>
+	<key>[Contatto]</key>
+	<string>[Контакт]</string>
+	<key>[Documento]</key>
+	<string>[Документ]</string>
+	<key>[Documento] </key>
+	<string>[Документ] </string>
+	<key>[Messaggio]</key>
+	<string>[Сообщение]</string>
+	<key>[Sticker animato]</key>
+	<string>[Анимированный стикер]</string>
+	<key>[Sticker]</key>
+	<string>[Стикер]</string>
+	<key>aggiungi</key>
+	<string>добавить</string>
+	<key>altoparlante</key>
+	<string>динамик</string>
+	<key>attesa</key>
+	<string>удержание</string>
+	<key>camera</key>
+	<string>камера</string>
+	<key>cifratura del media fallita</key>
+	<string>сбой шифрования медиа</string>
+	<key>cifratura di gruppo fallita: %@</key>
+	<string>сбой шифрования группы: %@</string>
+	<key>contatti</key>
+	<string>контакты</string>
+	<key>dati cellulare</key>
+	<string>сотовая сеть</string>
+	<key>elenco dispositivi</key>
+	<string>список устройств</string>
+	<key>errore del server %@ (%@)</key>
+	<string>ошибка сервера %@ (%@)</string>
+	<key>gira</key>
+	<string>перевернуть</string>
+	<key>gruppo senza dispositivi raggiungibili</key>
+	<string>в группе нет доступных устройств</string>
+	<key>iPad: i tasti Chiama / Video / Silenzia nelle informazioni del contatto erano invisibili, ora si vedono.</key>
+	<string>iPad: кнопки «Звонок / Видео / Без звука» в инфо о контакте были невидимы, теперь видны.</string>
+	<key>iPad: il salvataggio delle chat riprova senza protezione file se il dispositivo la rifiuta, scrive subito quando esci dall’app e annota nel registro l’esito.</key>
+	<string>iPad: сохранение чатов повторяется без защиты файла, если устройство её отклоняет, пишет сразу при выходе и записывает результат в журнал.</string>
+	<key>iPad: pulsante in alto a sinistra per vedere la chat a schermo intero.</key>
+	<string>iPad: кнопка вверху слева для просмотра чата на весь экран.</string>
+	<key>iPad: schermo intero rifatto da zero, con animazione e rotazione corretta.</key>
+	<string>iPad: полный экран переделан, с анимацией и правильным поворотом.</string>
+	<key>iPad: un secondo numero collegato non viene più scambiato con quello principale; niente QR a ogni avvio e invio messaggi corretto.</key>
+	<string>iPad: второй привязанный номер больше не принимается за основной; QR не появляется при каждом запуске, отправка сообщений исправлена.</string>
+	<key>il destinatario non risulta su WhatsApp (nessun dispositivo)</key>
+	<string>получателя нет в WhatsApp (нет устройств)</string>
+	<key>il server ha rifiutato il messaggio (errore %@)</key>
+	<string>сервер отклонил сообщение (ошибка %@)</string>
+	<key>impossibile leggere i partecipanti del gruppo</key>
+	<string>не удалось прочитать участников группы</string>
+	<key>mai</key>
+	<string>никогда</string>
+	<key>muto</key>
+	<string>без звука</string>
+	<key>nessun dispositivo raggiungibile (cifratura fallita)</key>
+	<string>нет доступного устройства (сбой шифрования)</string>
+	<key>nessuna risposta</key>
+	<string>нет ответа</string>
+	<key>per inviare serve un nuovo collegamento: Me → Disconnetti, poi rifai il QR</key>
+	<string>для отправки нужна новая привязка: Я → Отключить, затем снова отсканируйте QR</string>
+	<key>server di upload media non disponibile</key>
+	<string>сервер загрузки медиа недоступен</string>
+	<key>slide to answer</key>
+	<string>сдвиньте, чтобы ответить</string>
+	<key>slide to answer ▶</key>
+	<string>проведите для ответа ▶</string>
+	<key>sta scrivendo...</key>
+	<string>печатает...</string>
+	<key>tap here for contact info</key>
+	<string>нажмите для информации о контакте</string>
+	<key>tastierino</key>
+	<string>клавиши</string>
+	<key>timeout (il server non ha risposto)</key>
+	<string>тайм-аут (сервер не отвечает)</string>
+	<key>upload fallito</key>
+	<string>сбой загрузки</string>
+	<key>visto %@ %@</key>
+	<string>был(а) в сети %@ в %@</string>
+	<key>visto alle %@</key>
+	<string>был(а) в сети в %@</string>
+	<key>visto ieri %@</key>
+	<string>был(а) в сети вчера в %@</string>
+	<key>È disponibile una nuova versione di WALegacy (%@, build %d). Aggiornala per continuare a usare WhatsApp senza problemi.</key>
+	<string>Доступна новая версия WALegacy (%@, сборка %d). Обновите, чтобы WhatsApp работал без проблем.</string>
+	<key>①  Vocale ascoltato</key>
+	<string>①  Голосовое сообщение прослушано</string>
+	<key>◀  Scorri a sinistra per annullare</key>
+	<string>◀  Проведите влево для отмены</string>
+	<key>★ Messaggio con stella</key>
+	<string>★ Сообщение в избранном</string>
+	<key>⚠ Messaggio non decifrato: chiedi di rinviarlo.</key>
+	<string>⚠ Сообщение не расшифровано: попросите прислать заново.</string>
+	<key>🗑  Rilascia per eliminare</key>
+	<string>🗑  Отпустите для удаления</string>
+	<key>🚫 Hai eliminato questo messaggio</key>
+	<string>🚫 Вы удалили это сообщение</string>
+	<key>🚫 Questo messaggio è stato eliminato</key>
+	<string>🚫 Это сообщение было удалено</string>
+</dict>
+</plist>

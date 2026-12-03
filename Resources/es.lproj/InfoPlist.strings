@@ -1,0 +1,5 @@
+"NSContactsUsageDescription" = "Muestra tus contactos para iniciar chats.";
+"NSCameraUsageDescription" = "Haz fotos para enviar y usa la cámara en las llamadas.";
+"NSPhotoLibraryUsageDescription" = "Elige fotos y explora los archivos multimedia.";
+"NSMicrophoneUsageDescription" = "Graba mensajes de voz y usa el micrófono en las llamadas.";
+"NSLocationWhenInUseUsageDescription" = "Envía tu ubicación en un chat.";

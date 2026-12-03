@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ has been blocked.</key>
+	<string>%@ è stato bloccato.</string>
+	<key>1   Open WhatsApp on your phone
+2   Settings › Linked devices
+3   Link a device and scan the code</key>
+	<string>1   Apri WhatsApp sul telefono
+2   Impostazioni › Dispositivi collegati
+3   Collega un dispositivo e scansiona il codice</string>
+	<key>About</key>
+	<string>Info</string>
+	<key>About WA for Legacy iOS</key>
+	<string>Info su WA for Legacy iOS</string>
+	<key>About and licenses</key>
+	<string>Info e licenze</string>
+	<key>Agree and Continue</key>
+	<string>Accetta e continua</string>
+	<key>All</key>
+	<string>Tutte</string>
+	<key>All Media</key>
+	<string>Tutti i media</string>
+	<key>Answer</key>
+	<string>Rispondi</string>
+	<key>Archive</key>
+	<string>Archivia</string>
+	<key>Archived</key>
+	<string>Archiviate</string>
+	<key>Archived Chats (%ld)</key>
+	<string>Chat archiviate (%ld)</string>
+	<key>Are you sure you want to disconnect?</key>
+	<string>Vuoi davvero disconnetterti?</string>
+	<key>Audio call</key>
+	<string>Chiamata vocale</string>
+	<key>Back</key>
+	<string>Indietro</string>
+	<key>Back to Chats</key>
+	<string>Torna alle chat</string>
+	<key>Block</key>
+	<string>Blocca</string>
+	<key>Build 38 – calls and release</key>
+	<string>Build 38 – chiamate e rilascio</string>
+	<key>Built with Claude, the AI assistant by Anthropic, which designed and wrote this project.</key>
+	<string>Realizzato con Claude, l’assistente AI di Anthropic, che ha progettato e scritto questo progetto.</string>
+	<key>Call</key>
+	<string>Chiama</string>
+	<key>Calling...</key>
+	<string>Chiamata in corso...</string>
+	<key>Calls</key>
+	<string>Chiamate</string>
+	<key>Calls: detailed log of the incoming call, notification “call from …” in the background and missed calls noted in the chat.</key>
+	<string>Chiamate: registro dettagliato della chiamata in arrivo, notifica “chiamata da …” in background e chiamate perse segnate nella chat.</string>
+	<key>Camera</key>
+	<string>Fotocamera</string>
+	<key>Camera not available on this device.</key>
+	<string>Fotocamera non disponibile su questo dispositivo.</string>
+	<key>Camera off</key>
+	<string>Fotocamera off</string>
+	<key>Camera on</key>
+	<string>Fotocamera attiva</string>
+	<key>Cancel</key>
+	<string>Annulla</string>
+	<key>Chats</key>
+	<string>Chat</string>
+	<key>Clear</key>
+	<string>Svuota</string>
+	<key>Connected</key>
+	<string>Connesso</string>
+	<key>Contact</key>
+	<string>Contatto</string>
+	<key>Copy</key>
+	<string>Copia</string>
+	<key>Could not open Maps.</key>
+	<string>Impossibile aprire Mappe.</string>
+	<key>Could not open the camera.</key>
+	<string>Impossibile aprire la fotocamera.</string>
+	<key>Decline</key>
+	<string>Rifiuta</string>
+	<key>Delete</key>
+	<string>Elimina</string>
+	<key>Delete Chat</key>
+	<string>Elimina chat</string>
+	<key>Disconnect</key>
+	<string>Disconnetti</string>
+	<key>Disconnected</key>
+	<string>Non connesso</string>
+	<key>Done</key>
+	<string>Fine</string>
+	<key>Edit</key>
+	<string>Modifica</string>
+	<key>End</key>
+	<string>Fine</string>
+	<key>Flip</key>
+	<string>Inverti</string>
+	<key>Forward</key>
+	<string>Inoltra</string>
+	<key>Group</key>
+	<string>Gruppo</string>
+	<key>Groups</key>
+	<string>Gruppi</string>
+	<key>Incoming %@</key>
+	<string>%@ in entrata</string>
+	<key>Incoming WhatsApp call</key>
+	<string>Chiamata WhatsApp in arrivo</string>
+	<key>Incoming video call</key>
+	<string>Videochiamata in arrivo</string>
+	<key>Location</key>
+	<string>Posizione</string>
+	<key>Made by AndyOldTech
+
+Client WhatsApp nativo per iOS 6.</key>
+	<string>Creato da AndyOldTech
+
+Client WhatsApp nativo per iOS 6.</string>
+	<key>Message</key>
+	<string>Messaggio</string>
+	<key>Missed %@</key>
+	<string>%@ persa</string>
+	<key>Mute</key>
+	<string>Silenzia</string>
+	<key>New Chat</key>
+	<string>Nuova chat</string>
+	<key>New Group</key>
+	<string>Nuovo gruppo</string>
+	<key>New app identifier, new welcome text and an About and licenses screen. After this update you must scan the QR code again.</key>
+	<string>Nuovo identificativo dell’app, nuovo testo di benvenuto e schermata Info e licenze. Dopo questo aggiornamento devi scansionare di nuovo il QR.</string>
+	<key>No recent calls.
+Start one from the phone or video buttons at the top of a chat.</key>
+	<string>Nessuna chiamata recente.
+Avviane una dai pulsanti telefono o video in alto in una chat.</string>
+	<key>Open WhatsApp on your phone, go to Settings &gt; Linked devices, tap Link a device, then point your phone at this screen to scan the code.</key>
+	<string>Apri WhatsApp sul telefono, vai in Impostazioni &gt; Dispositivi collegati, tocca Collega un dispositivo e inquadra questo schermo con il telefono per scansionare il codice.</string>
+	<key>Open-source components</key>
+	<string>Componenti open source</string>
+	<key>Outgoing %@</key>
+	<string>%@ in uscita</string>
+	<key>Photo</key>
+	<string>Foto</string>
+	<key>Poll</key>
+	<string>Sondaggio</string>
+	<key>Profile</key>
+	<string>Profilo</string>
+	<key>React...</key>
+	<string>Reagisci...</string>
+	<key>Reply</key>
+	<string>Rispondi</string>
+	<key>Save</key>
+	<string>Salva</string>
+	<key>Scan QR</key>
+	<string>Scansiona QR</string>
+	<key>Search</key>
+	<string>Cerca</string>
+	<key>Settings</key>
+	<string>Impostazioni</string>
+	<key>Signing In...</key>
+	<string>Accesso in corso...</string>
+	<key>Speaker</key>
+	<string>Vivavoce</string>
+	<key>Speaker on</key>
+	<string>Vivavoce attivo</string>
+	<key>Special thanks to Gabriele N., who tested the app on his own iPhone 4S.</key>
+	<string>Un ringraziamento speciale a Gabriele N., che ha provato l’app sul suo iPhone 4S.</string>
+	<key>Status</key>
+	<string>Stati</string>
+	<key>Sync</key>
+	<string>Sincronizza</string>
+	<key>Syncing Server...</key>
+	<string>Sincronizzazione server...</string>
+	<key>Tap “Agree and Continue” to accept the WhatsApp Terms of Service and link this device to your account.</key>
+	<string>Tocca “Accetta e continua” per accettare i Termini di servizio di WhatsApp e collegare questo dispositivo al tuo account.</string>
+	<key>Tap “Agree and Continue” to link this device to your WhatsApp account. WALegacy is an unofficial app, not affiliated with WhatsApp or Meta.</key>
+	<string>Tocca “Accetta e continua” per collegare questo dispositivo al tuo account WhatsApp. WALegacy è un’app non ufficiale, non affiliata a WhatsApp o Meta.</string>
+	<key>The author of this app, AndyOldTech, is not responsible for anything: you use WALegacy entirely at your own risk. It is provided "as is", without warranty of any kind, and the author is not liable for any damage, data loss, account restriction or ban, or any other consequence arising from its use.</key>
+	<string>L’autore di questa app, AndyOldTech, non è responsabile di nulla: usi WALegacy interamente a tuo rischio. È fornita “così com’è”, senza garanzie di alcun tipo, e l’autore non risponde di danni, perdita di dati, limitazioni o blocchi dell’account né di qualsiasi altra conseguenza derivante dal suo uso.</string>
+	<key>This message is not compatible with this WhatsApp version.</key>
+	<string>Questo messaggio non è compatibile con questa versione di WhatsApp.</string>
+	<key>This number is not in your contacts.</key>
+	<string>Questo numero non è nei tuoi contatti.</string>
+	<key>This voice message has not been downloaded.</key>
+	<string>Questo messaggio vocale non è stato scaricato.</string>
+	<key>Unarchive</key>
+	<string>Ripristina dall'archivio</string>
+	<key>Unmute</key>
+	<string>Riattiva audio</string>
+	<key>Unread</key>
+	<string>Non lette</string>
+	<key>Unsupported message</key>
+	<string>Messaggio non supportato</string>
+	<key>Video call</key>
+	<string>Videochiamata</string>
+	<key>Voice call</key>
+	<string>Chiamata vocale</string>
+	<key>Voice message</key>
+	<string>Messaggio vocale</string>
+	<key>WALegacy is an unofficial app. It is not affiliated with, endorsed by or connected to WhatsApp LLC or Meta Platforms, Inc. WhatsApp is a trademark of its owners. Using unofficial apps may go against the WhatsApp Terms of Service and your account could be limited: use it at your own risk.</key>
+	<string>WALegacy è un’app non ufficiale. Non è affiliata, approvata o collegata a WhatsApp LLC o Meta Platforms, Inc. WhatsApp è un marchio dei rispettivi proprietari. L’uso di app non ufficiali può violare i Termini di servizio di WhatsApp e il tuo account potrebbe essere limitato: usala a tuo rischio.</string>
+	<key>Welcome to WhatsApp</key>
+	<string>Benvenuto in WhatsApp</string>
+	<key>Yesterday</key>
+	<string>Ieri</string>
+	<key>You</key>
+	<string>Tu</string>
+	<key>Your messages and encryption keys stay on this device and are sent only to WhatsApp’s servers. The connection log never leaves the device unless you copy and share it yourself.</key>
+	<string>I tuoi messaggi e le chiavi di cifratura restano su questo dispositivo e vengono inviati solo ai server di WhatsApp. Il registro di connessione non lascia mai il dispositivo, a meno che tu non lo copi e lo condivida.</string>
+	<key>slide to answer ▶</key>
+	<string>scorri per rispondere ▶</string>
+	<key>tap here for contact info</key>
+	<string>tocca qui per info contatto</string>
+</dict>
+</plist>

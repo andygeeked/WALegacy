@@ -1,0 +1,930 @@
+#import "WAIcons.h"
+#import "WAViews.h"
+#import "WAUI.h"
+#import "WAMedia.h"
+#import <AVFoundation/AVFoundation.h>
+#import <CoreMedia/CoreMedia.h>
+#import <QuartzCore/QuartzCore.h>
+#import <MapKit/MapKit.h>
+
+static WAAudioView *gCurrentAudio = nil;
+
+@interface WAAudioView () <AVAudioPlayerDelegate>
+@end
+
+@implementation WAAudioView {
+  WAMessage *_m;
+  AVAudioPlayer *_player;
+  NSTimer *_timer;
+}
+
++ (CGFloat)heightForMessage:(WAMessage *)m {
+  BOOL meta = [m.audioTitle length] || [m.audioArtist length] || [m.audioAlbum length];
+  return 52 + (meta ? 48 : 0);
+}
+
++ (void)extractMetadata:(NSURL *)url intoMessage:(WAMessage *)m {
+  AVURLAsset *a = [AVURLAsset URLAssetWithURL:url options:nil];
+  for (AVMetadataItem *i in [a commonMetadata]) {
+    NSString *k = [i commonKey];
+    id v = [i value];
+    if (![v isKindOfClass:[NSString class]]) continue;
+    if ([k isEqualToString:AVMetadataCommonKeyTitle]) m.audioTitle = v;
+    else if ([k isEqualToString:AVMetadataCommonKeyArtist]) m.audioArtist = v;
+    else if ([k isEqualToString:AVMetadataCommonKeyAlbumName]) m.audioAlbum = v;
+  }
+  if (m.duration <= 0) {
+    Float64 d = CMTimeGetSeconds([a duration]);
+    if (d > 0 && d < 100000) m.duration = d;
+  }
+}
+
+- (id)initWithMessage:(WAMessage *)m {
+  self = [super initWithFrame:CGRectMake(0, 0, 250, [WAAudioView heightForMessage:m])];
+  if (self) {
+    _m = m;
+    self.backgroundColor = [UIColor clearColor];
+    UITapGestureRecognizer *t = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapped:)];
+    [self addGestureRecognizer:t];
+  }
+  return self;
+}
+
+- (NSURL *)audioURL {
+  NSString *p = _m.audioPath;
+  if ([p hasPrefix:@"ipod-library:"] || [p hasPrefix:@"http"]) return [NSURL URLWithString:p];
+  return [NSURL fileURLWithPath:p];
+}
+
+// Tap on the round button = play / pause; tap on the bar = seek.
+// 1x -> 1.5x -> 2x -> 1x, applied live to the player and remembered on the message.
+- (void)cycleSpeed {
+  float s = _m.audioSpeed > 0 ? _m.audioSpeed : 1;
+  s = (s < 1.2f) ? 1.5f : (s < 1.7f ? 2.0f : 1.0f);
+  _m.audioSpeed = s;
+  if (_player) { _player.enableRate = YES; _player.rate = s; }
+  [self setNeedsDisplay];
+}
+- (NSString *)speedText {
+  float s = _m.audioSpeed > 0 ? _m.audioSpeed : 1;
+  return s < 1.2f ? @"1x" : (s < 1.7f ? @"1,5x" : @"2x");
+}
+
+- (void)tapped:(UITapGestureRecognizer *)g {
+  CGPoint p = [g locationInView:self];
+  CGFloat sw = self.bounds.size.width;
+  if (CGRectContainsPoint(CGRectMake(14, 30, 34, 20), p) || CGRectContainsPoint(CGRectMake(sw - 44, 26, 44, 24), p)) { [self cycleSpeed]; return; }
+  CGFloat x0 = 94, w = self.bounds.size.width;
+  if (p.x >= x0 - 4 && p.y < 36 && _player) {
+    CGFloat f = MAX(0, MIN(1, (p.x - x0) / MAX(1, (w - 4 - x0))));
+    _player.currentTime = f * _player.duration;
+    [self setNeedsDisplay];
+    return;
+  }
+  [self toggle];
+}
+
+- (void)toggle {
+  if (![_m.audioPath length]) { [WAUI alert:WAT(@"This voice message has not been downloaded.")]; return; }
+  if (_player && _player.playing) { [_player pause]; [_timer invalidate]; _timer = nil; [self setNeedsDisplay]; return; }
+  if (!_player) {
+    NSError *err = nil;
+    _player = [[AVAudioPlayer alloc] initWithContentsOfURL:[self audioURL] error:&err];
+    if (!_player) { [WAUI alert:WAT(@"Impossibile riprodurre questo audio.")]; return; }
+    _player.delegate = self;
+    _player.enableRate = YES;                                   // must be set before prepareToPlay
+    [_player prepareToPlay];
+  }
+  _player.rate = _m.audioSpeed > 0 ? _m.audioSpeed : 1.0f;
+  if (gCurrentAudio && gCurrentAudio != self) [gCurrentAudio stop];
+  gCurrentAudio = self;
+  [_player play];
+  [_timer invalidate];
+  _timer = [NSTimer timerWithTimeInterval:1.0 / 24.0 target:self selector:@selector(tick) userInfo:nil repeats:YES];
+  [[NSRunLoop mainRunLoop] addTimer:_timer forMode:NSRunLoopCommonModes];   // keeps animating while the list scrolls
+  [self setNeedsDisplay];
+}
+
+- (void)tick { [self setNeedsDisplay]; }
++ (void)stopCurrent { [gCurrentAudio stop]; gCurrentAudio = nil; }
+
+- (void)stop {
+  [_player stop]; _player.currentTime = 0;
+  [_timer invalidate]; _timer = nil;
+  [self setNeedsDisplay];
+}
+
+- (void)audioPlayerDidFinishPlaying:(AVAudioPlayer *)p successfully:(BOOL)flag {
+  [self stop];
+  if (_m.viewOnce && !_m.outgoing && [_m.audioPath length]) {                 // heard once: the voice note disappears
+    [[NSFileManager defaultManager] removeItemAtPath:[self audioURL].path error:NULL];
+    _m.audioPath = nil; _m.mediaFile = nil; _m.kind = WAKindText; _m.text = WAT(@"\u2460  Vocale ascoltato"); _m.viewOnce = NO; _m.audioView = nil;
+    [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+  }
+}
+
+- (void)drawRect:(CGRect)rect {
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  CGFloat w = self.bounds.size.width;
+  NSTimeInterval dur = _player ? _player.duration : _m.duration;
+  NSTimeInterval cur = _player ? _player.currentTime : 0;
+  CGFloat prog = dur > 0 ? MIN(1.0, cur / dur) : 0;
+  BOOL playing = _player && _player.playing;
+  BOOL downloaded = [_m.audioPath length] > 0;
+
+  // thumbnail (contact photo / initial) with a green microphone badge
+  CGRect th = CGRectMake(0, 4, 44, 44);
+  UIImage *ph = nil;
+  if (_m.outgoing) { ph = [WASettings profilePhoto]; if (!ph) ph = [WAStore personPhotoForPhone:[WASettings string:@"wa_myphone" def:@""]]; }
+  else if ([_m.senderPhone length]) ph = [WAStore personPhotoForPhone:_m.senderPhone];
+  NSString *nm = _m.outgoing ? [WASettings string:@"profileName" def:@"Me"] : (self.thumbName ? self.thumbName : _m.senderName);
+  UIImage *thumb = ph ? ph : [WAUI avatarForName:nm size:44];
+  CGContextSaveGState(c);
+  [[UIBezierPath bezierPathWithRoundedRect:th cornerRadius:5] addClip];
+  [thumb drawInRect:th];
+  CGContextRestoreGState(c);
+  [WA_RGB(120, 124, 130) setStroke];
+  UIBezierPath *tb = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(th, 0.5, 0.5) cornerRadius:5]; tb.lineWidth = 1; [tb stroke];
+  [WA_RGB(52, 168, 64) setFill];
+  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(33, 6, 5, 10) cornerRadius:2.5] fill];
+  [WA_RGB(52, 168, 64) setStroke];
+  UIBezierPath *mu = [UIBezierPath bezierPathWithArcCenter:CGPointMake(35.5, 11) radius:4.2 startAngle:0 endAngle:M_PI clockwise:YES];
+  mu.lineWidth = 1.3; [mu stroke];
+  CGContextFillRect(c, CGRectMake(35, 15, 1, 3));
+
+  // speed pill on the thumbnail (tap: 1x / 1,5x / 2x)
+  { CGRect sp = CGRectMake(14, 34, 30, 15);
+    UIBezierPath *spp = [UIBezierPath bezierPathWithRoundedRect:sp cornerRadius:4];
+    [[UIColor colorWithRed:0.08 green:0.1 blue:0.14 alpha:0.78] setFill]; [spp fill];
+    [[UIColor whiteColor] set];
+    [[self speedText] drawInRect:CGRectMake(sp.origin.x, sp.origin.y + 1, sp.size.width, 13) withFont:[UIFont boldSystemFontOfSize:10] lineBreakMode:NSLineBreakByClipping alignment:NSTextAlignmentCenter]; }
+
+  // round play / pause / download button
+  CGRect pb = CGRectMake(50, 10, 32, 32);
+  if (playing) {                                                      // soft pulse while playing
+    CGFloat pa = 0.25 + 0.2 * sinf((float)(CACurrentMediaTime() * 5.0));
+    [[UIColor colorWithRed:0.2 green:0.45 blue:0.8 alpha:pa] setStroke];
+    UIBezierPath *ring = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(pb, -2.5, -2.5)]; ring.lineWidth = 2; [ring stroke];
+  }
+  CGContextSaveGState(c);
+  [[UIBezierPath bezierPathWithOvalInRect:pb] addClip];
+  [WAUI fillRect:pb top:WA_RGB(255, 255, 255) bottom:WA_RGB(214, 218, 224)];
+  CGContextRestoreGState(c);
+  [WA_RGB(96, 104, 116) setStroke];
+  UIBezierPath *pr = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(pb, 0.75, 0.75)]; pr.lineWidth = 1.5; [pr stroke];
+  [WA_RGB(70, 80, 96) setFill]; [WA_RGB(70, 80, 96) setStroke];
+  if (!downloaded) {                                                  // download arrow
+    UIBezierPath *ar = [UIBezierPath bezierPath];
+    [ar moveToPoint:CGPointMake(66, 18)]; [ar addLineToPoint:CGPointMake(66, 32)];
+    ar.lineWidth = 2.4; ar.lineCapStyle = kCGLineCapRound; [ar stroke];
+    UIBezierPath *hd = [UIBezierPath bezierPath];
+    [hd moveToPoint:CGPointMake(59.5, 28)]; [hd addLineToPoint:CGPointMake(66, 35)]; [hd addLineToPoint:CGPointMake(72.5, 28)];
+    hd.lineWidth = 2.4; hd.lineCapStyle = kCGLineCapRound; hd.lineJoinStyle = kCGLineJoinRound; [hd stroke];
+  } else if (playing) {
+    CGContextFillRect(c, CGRectMake(60, 18, 4, 16));
+    CGContextFillRect(c, CGRectMake(68, 18, 4, 16));
+  } else {
+    UIBezierPath *t = [UIBezierPath bezierPath];
+    [t moveToPoint:CGPointMake(62, 17)]; [t addLineToPoint:CGPointMake(62, 35)]; [t addLineToPoint:CGPointMake(76, 26)]; [t closePath];
+    [t fill];
+  }
+
+  // progress track + knob
+  CGFloat x0 = 94, tw = MAX(10, w - 4 - x0), ty = 22;
+  UIBezierPath *track = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(x0, ty - 2, tw, 4) cornerRadius:2];
+  [WA_RGB(188, 192, 198) setFill]; [track fill];
+  if (prog > 0) {
+    UIBezierPath *done = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(x0, ty - 2, MAX(4, tw * prog), 4) cornerRadius:2];
+    [WA_RGB(70, 130, 210) setFill]; [done fill];
+  }
+  CGRect kn = CGRectMake(x0 + tw * prog - 7, ty - 7, 14, 14);
+  if (kn.origin.x < x0 - 1) kn.origin.x = x0 - 1;
+  if (kn.origin.x + 14 > x0 + tw + 1) kn.origin.x = x0 + tw - 13;
+  CGContextSaveGState(c);
+  [[UIBezierPath bezierPathWithOvalInRect:kn] addClip];
+  [WAUI fillRect:kn top:WA_RGB(255, 255, 255) bottom:WA_RGB(190, 194, 200)];
+  CGContextRestoreGState(c);
+  [WA_RGB(120, 126, 134) setStroke];
+  UIBezierPath *kr = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(kn, 0.5, 0.5)]; kr.lineWidth = 1; [kr stroke];
+
+  // "0:00 / 0:01"
+  int cs = (int)cur, ds = (int)ceil(dur);
+  NSString *t = [NSString stringWithFormat:@"%d:%02d / %d:%02d", cs / 60, cs % 60, ds / 60, ds % 60];
+  [WA_RGB(90, 96, 106) set];
+  [t drawInRect:CGRectMake(x0, 30, tw - 48, 16) withFont:[UIFont systemFontOfSize:12] lineBreakMode:NSLineBreakByClipping];
+  { CGRect sp = CGRectMake(w - 40, 29, 38, 17);                       // second speed button next to the time
+    UIBezierPath *spp = [UIBezierPath bezierPathWithRoundedRect:sp cornerRadius:4];
+    [WA_RGB(222, 226, 232) setFill]; [spp fill];
+    [WA_RGB(140, 146, 156) setStroke]; spp.lineWidth = 1; [spp stroke];
+    [WA_RGB(60, 70, 86) set];
+    [[self speedText] drawInRect:CGRectMake(sp.origin.x, sp.origin.y + 2, sp.size.width, 14) withFont:[UIFont boldSystemFontOfSize:11] lineBreakMode:NSLineBreakByClipping alignment:NSTextAlignmentCenter]; }
+
+  // ID3 metadata
+  CGFloat y = 54;
+  [[UIColor blackColor] set];
+  if ([_m.audioTitle length]) { [_m.audioTitle drawInRect:CGRectMake(2, y, w - 4, 16) withFont:[UIFont boldSystemFontOfSize:13] lineBreakMode:NSLineBreakByTruncatingTail]; y += 16; }
+  [[UIColor darkGrayColor] set];
+  if ([_m.audioArtist length]) { [_m.audioArtist drawInRect:CGRectMake(2, y, w - 4, 15) withFont:[UIFont systemFontOfSize:12] lineBreakMode:NSLineBreakByTruncatingTail]; y += 15; }
+  if ([_m.audioAlbum length]) { [_m.audioAlbum drawInRect:CGRectMake(2, y, w - 4, 15) withFont:[UIFont italicSystemFontOfSize:12] lineBreakMode:NSLineBreakByTruncatingTail]; }
+}
+@end
+
+#pragma mark - Location preview (MapKit snapshot, iOS 6 has no MKMapSnapshotter)
+
+@interface WALocationPreview : NSObject <MKMapViewDelegate>
++ (void)loadForMessage:(WAMessage *)m;
+@end
+
+static NSMutableArray *gMapQueue = nil;
+static WALocationPreview *gMapCurrent = nil;
+
+@implementation WALocationPreview {
+  MKMapView *_map;
+  WAMessage *_msg;
+  BOOL _done;
+}
+
++ (void)loadForMessage:(WAMessage *)m {
+  if (!m || m.mapRequested || m.image) return;
+  m.mapRequested = YES;
+  if (!gMapQueue) gMapQueue = [NSMutableArray array];
+  [gMapQueue addObject:m];
+  [self next];
+}
+
++ (void)next {
+  if (gMapCurrent || ![gMapQueue count]) return;
+  WAMessage *m = [gMapQueue objectAtIndex:0];
+  [gMapQueue removeObjectAtIndex:0];
+  gMapCurrent = [[WALocationPreview alloc] init];
+  [gMapCurrent start:m];
+}
+
+- (void)start:(WAMessage *)m {
+  _msg = m;
+  UIWindow *win = [[UIApplication sharedApplication] keyWindow];
+  if (!win) { [self finish:YES]; return; }
+  _map = [[MKMapView alloc] initWithFrame:CGRectMake(-420, 0, 400, 240)];   // off-screen but inside the window so tiles load
+  _map.delegate = self; _map.userInteractionEnabled = NO;
+  CLLocationCoordinate2D c = CLLocationCoordinate2DMake(m.latitude, m.longitude);
+  _map.region = MKCoordinateRegionMakeWithDistance(c, 500, 500);
+  [win insertSubview:_map atIndex:0];
+  [self performSelector:@selector(timedOut) withObject:nil afterDelay:8.0];
+}
+
+- (void)timedOut { [self finish:YES]; }
+- (void)mapViewDidFinishLoadingMap:(MKMapView *)mv { [self performSelector:@selector(snapshot) withObject:nil afterDelay:0.5]; }
+- (void)mapViewDidFailLoadingMap:(MKMapView *)mv withError:(NSError *)e { [self finish:YES]; }
+- (void)snapshot { [self finish:NO]; }
+
+- (void)finish:(BOOL)placeholder {
+  if (_done) return;
+  _done = YES;
+  [NSObject cancelPreviousPerformRequestsWithTarget:self];
+  CGSize sz = CGSizeMake(200, 120);
+  UIImage *img = nil;
+  if (placeholder || !_map) {
+    img = [WAUI mapPlaceholderSize:sz];
+  } else {
+    UIGraphicsBeginImageContextWithOptions(sz, YES, 0);
+    CGContextRef c = UIGraphicsGetCurrentContext();
+    CGContextScaleCTM(c, sz.width / _map.bounds.size.width, sz.height / _map.bounds.size.height);
+    [_map.layer renderInContext:c];
+    CGContextScaleCTM(c, _map.bounds.size.width / sz.width, _map.bounds.size.height / sz.height);
+    CGFloat px = sz.width / 2, py = sz.height / 2;            // pin drawn on top (annotations are not part of the layer render)
+    [WA_RGB(210, 56, 48) setFill];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(px - 8, py - 26, 16, 16)] fill];
+    UIBezierPath *t = [UIBezierPath bezierPath];
+    [t moveToPoint:CGPointMake(px - 7, py - 14)]; [t addLineToPoint:CGPointMake(px, py)]; [t addLineToPoint:CGPointMake(px + 7, py - 14)];
+    [t fill];
+    [[UIColor whiteColor] setFill];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(px - 3, py - 21, 6, 6)] fill];
+    img = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+  }
+  _map.delegate = nil;
+  [_map removeFromSuperview]; _map = nil;
+  if (_msg) _msg.image = img;
+  gMapCurrent = nil;
+  [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+  [WALocationPreview next];
+}
+@end
+
+
+@interface WAPollView : UIView
+@property (nonatomic, strong) WAMessage *message;
++ (CGFloat)heightForMessage:(WAMessage *)m width:(CGFloat)w;
+@end
+@implementation WAPollView
+static const CGFloat kPollRow = 40, kPollFoot = 22;
++ (CGFloat)questionHeight:(WAMessage *)m width:(CGFloat)w {
+  CGSize s = [(m.pollQuestion ? m.pollQuestion : @"") sizeWithFont:[UIFont boldSystemFontOfSize:[WAUI fs:15]] constrainedToSize:CGSizeMake(w, 400) lineBreakMode:NSLineBreakByWordWrapping];
+  return ceilf(s.height);
+}
++ (CGFloat)heightForMessage:(WAMessage *)m width:(CGFloat)w {
+  return [self questionHeight:m width:w] + 24 + [m.pollOptions count] * kPollRow + kPollFoot;
+}
+- (id)initWithFrame:(CGRect)f {
+  self = [super initWithFrame:f];
+  if (self) { self.backgroundColor = [UIColor clearColor]; self.opaque = NO; self.contentMode = UIViewContentModeRedraw; [self addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapped:)]]; }
+  return self;
+}
+- (void)setMessage:(WAMessage *)m { _message = m; [self setNeedsDisplay]; }
+- (void)counts:(int *)c total:(int *)tot mine:(int *)mine {
+  NSUInteger n = [_message.pollOptions count], i; *tot = 0; *mine = -1;
+  for (i = 0; i < n && i < 12; i++) c[i] = 0;
+  for (NSString *k in _message.pollVotes) {
+    NSArray *o = [[_message.pollVotes objectForKey:k] objectForKey:@"opts"];
+    if ([o count]) (*tot)++;
+    for (NSNumber *x in o) { int xi = [x intValue]; if (xi >= 0 && (NSUInteger)xi < n && xi < 12) c[xi]++; if ([k isEqualToString:@"me"]) *mine = xi; }
+  }
+}
+- (void)tapped:(UITapGestureRecognizer *)g {
+  CGFloat w = self.bounds.size.width, y = [g locationInView:self].y - ([WAPollView questionHeight:_message width:w] + 24);
+  if (y < 0) return;
+  int idx = (int)(y / kPollRow);
+  if (idx >= 0 && (NSUInteger)idx < [_message.pollOptions count]) [[WAStore shared] voteOnPoll:_message option:idx];
+}
+- (void)drawRect:(CGRect)rect {
+  if (!_message) return;
+  CGFloat w = self.bounds.size.width; CGContextRef cx = UIGraphicsGetCurrentContext();
+  int c[12], tot, mine; [self counts:c total:&tot mine:&mine];
+  UIColor *ink = [UIColor colorWithWhite:0.1 alpha:1], *sub = [UIColor colorWithWhite:0.42 alpha:1];
+  UIColor *green = [UIColor colorWithRed:0.18 green:0.66 blue:0.30 alpha:1], *blue = [UIColor colorWithRed:0.45 green:0.60 blue:0.80 alpha:1];
+  CGFloat qh = [WAPollView questionHeight:_message width:w];
+  [ink set]; [(_message.pollQuestion ? _message.pollQuestion : @"") drawInRect:CGRectMake(0, 0, w, qh) withFont:[UIFont boldSystemFontOfSize:[WAUI fs:15]] lineBreakMode:NSLineBreakByWordWrapping];
+  [sub set]; [WAT(@"Seleziona un'opzione") drawInRect:CGRectMake(0, qh + 3, w, 16) withFont:[UIFont systemFontOfSize:12] lineBreakMode:NSLineBreakByTruncatingTail];
+  NSUInteger i, n = [_message.pollOptions count]; CGFloat y = qh + 24;
+  for (i = 0; i < n; i++, y += kPollRow) {
+    BOOL sel = ((int)i == mine);
+    CGRect rc = CGRectMake(0, y + 5, 20, 20);
+    if (sel) { [green setFill]; [[UIBezierPath bezierPathWithOvalInRect:rc] fill];
+      UIBezierPath *t = [UIBezierPath bezierPath]; [t moveToPoint:CGPointMake(5, y + 15.5)]; [t addLineToPoint:CGPointMake(9, y + 19.5)]; [t addLineToPoint:CGPointMake(15.5, y + 11)];
+      t.lineWidth = 2.4; t.lineCapStyle = kCGLineCapRound; t.lineJoinStyle = kCGLineJoinRound; [[UIColor whiteColor] setStroke]; [t stroke]; }
+    else { UIBezierPath *o = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(rc, 1, 1)]; o.lineWidth = 1.6; [[UIColor colorWithWhite:0.62 alpha:1] setStroke]; [o stroke]; }
+    [ink set]; [[_message.pollOptions objectAtIndex:i] drawInRect:CGRectMake(28, y + 5, w - 28 - 34, 20) withFont:[UIFont systemFontOfSize:[WAUI fs:15]] lineBreakMode:NSLineBreakByTruncatingTail];
+    int cnt = i < 12 ? c[i] : 0;
+    [sub set]; [[NSString stringWithFormat:@"%d", cnt] drawInRect:CGRectMake(w - 30, y + 6, 30, 18) withFont:[UIFont boldSystemFontOfSize:14] lineBreakMode:NSLineBreakByTruncatingTail alignment:NSTextAlignmentRight];
+    CGRect track = CGRectMake(28, y + 29, w - 28, 6);
+    [[UIColor colorWithWhite:0.0 alpha:0.10] setFill]; [[UIBezierPath bezierPathWithRoundedRect:track cornerRadius:3] fill];
+    if (cnt > 0 && tot > 0) { CGRect fr = track; fr.size.width = MAX(6, floorf(track.size.width * cnt / tot)); [(sel ? green : blue) setFill]; [[UIBezierPath bezierPathWithRoundedRect:fr cornerRadius:3] fill]; }
+  }
+  (void)cx;
+  [sub set]; NSString *foot = tot == 1 ? WAT(@"1 voto") : [NSString stringWithFormat:WAT(@"%d voti"), tot];
+  [foot drawInRect:CGRectMake(0, y + 3, w, 16) withFont:[UIFont systemFontOfSize:12] lineBreakMode:NSLineBreakByTruncatingTail];
+}
+@end
+
+// ---- Link preview (title, description, picture) fetched from the page's Open Graph tags; kept in memory.
+@interface WALinkPreview : NSObject
++ (NSURL *)firstURL:(NSString *)text;
++ (NSArray *)linkResults:(NSString *)t;
++ (NSDictionary *)cachedFor:(NSURL *)u;      // nil if unknown / failed (never starts a download)
++ (NSDictionary *)infoFor:(NSURL *)u;        // like cachedFor, but starts the download when needed
++ (CGFloat)heightForText:(NSString *)t;
+@end
+@implementation WALinkPreview
+static NSMutableDictionary *sLPInfo; static NSMutableSet *sLPBusy; static NSCache *sLPUrls; static int sLPActive;
+static BOOL LPMayHaveLink(NSString *t) {          // cheap prefilter: the data detector is slow, only run it when a link is plausible
+  if ([t length] < 5) return NO;
+  static NSArray *hints; if (!hints) hints = [[NSArray alloc] initWithObjects:@"http", @"www.", @"://", @".com", @".it", @".org", @".net", @".io", @".me", @".co", @".app", @".dev", @".gl", @".ly", @".be", @".tv", @".xyz", @".info", @".eu", @".de", @".fr", @".es", @".uk", nil];
+  NSString *l = [t lowercaseString]; NSUInteger i;
+  for (i = 0; i < [hints count]; i++) if ([l rangeOfString:[hints objectAtIndex:i]].location != NSNotFound) return YES;
+  return NO;
+}
++ (NSArray *)linkResults:(NSString *)t {          // cached detector matches (http/https/other, no mailto)
+  if (!LPMayHaveLink(t)) return nil;
+  if (!sLPUrls) sLPUrls = [[NSCache alloc] init];
+  id hit = [sLPUrls objectForKey:t]; if (hit) return [hit isKindOfClass:[NSArray class]] && [hit count] ? hit : nil;
+  static NSDataDetector *dd; if (!dd) dd = [NSDataDetector dataDetectorWithTypes:NSTextCheckingTypeLink error:NULL];
+  NSMutableArray *rs = [NSMutableArray array];
+  for (NSTextCheckingResult *r in [dd matchesInString:t options:0 range:NSMakeRange(0, [t length])]) if (r.URL && ![[r.URL scheme] isEqualToString:@"mailto"]) [rs addObject:r];
+  [sLPUrls setObject:rs forKey:t];
+  return [rs count] ? rs : nil;
+}
++ (NSURL *)firstURL:(NSString *)t {
+  for (NSTextCheckingResult *r in [self linkResults:t]) {
+    NSString *sc = [[r.URL scheme] lowercaseString];
+    if ([sc isEqualToString:@"http"] || [sc isEqualToString:@"https"]) return r.URL;
+  }
+  return nil;
+}
++ (NSDictionary *)cachedFor:(NSURL *)u {
+  NSDictionary *d = u ? [sLPInfo objectForKey:[u absoluteString]] : nil;
+  return [[d objectForKey:@"title"] length] || [d objectForKey:@"image"] ? d : nil;
+}
++ (CGFloat)heightForText:(NSString *)t { return [self cachedFor:[self firstURL:t]] ? 76 : 0; }
+static NSString *LPMeta(NSString *tag, NSString *name) {
+  NSRegularExpression *re = [NSRegularExpression regularExpressionWithPattern:[NSString stringWithFormat:@"%@\\s*=\\s*[\"']([^\"']*)[\"']", name] options:NSRegularExpressionCaseInsensitive error:NULL];
+  NSTextCheckingResult *m = [re firstMatchInString:tag options:0 range:NSMakeRange(0, [tag length])];
+  return m && m.numberOfRanges > 1 ? [tag substringWithRange:[m rangeAtIndex:1]] : nil;
+}
+static NSString *LPDecode(NSString *s) {
+  if (!s) return nil;
+  s = [s stringByReplacingOccurrencesOfString:@"&amp;" withString:@"&"]; s = [s stringByReplacingOccurrencesOfString:@"&quot;" withString:@"\""];
+  s = [s stringByReplacingOccurrencesOfString:@"&#39;" withString:@"'"]; s = [s stringByReplacingOccurrencesOfString:@"&#x27;" withString:@"'"];
+  s = [s stringByReplacingOccurrencesOfString:@"&lt;" withString:@"<"]; s = [s stringByReplacingOccurrencesOfString:@"&gt;" withString:@">"];
+  s = [s stringByReplacingOccurrencesOfString:@"&nbsp;" withString:@" "];
+  return [s stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+}
++ (NSDictionary *)infoFor:(NSURL *)u {
+  if (!u) return nil;
+  if (!sLPInfo) { sLPInfo = [NSMutableDictionary dictionary]; sLPBusy = [NSMutableSet set]; }
+  NSString *key = [u absoluteString];
+  NSDictionary *d = [self cachedFor:u]; if (d) return d;
+  if ([sLPInfo objectForKey:key] || [sLPBusy containsObject:key] || sLPActive >= 3 || ![WASettings flag:@"linkPreviews" def:YES]) return nil;
+  [sLPBusy addObject:key]; sLPActive++;
+  dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+    NSMutableDictionary *out = [NSMutableDictionary dictionary];
+    NSMutableURLRequest *rq = [NSMutableURLRequest requestWithURL:u cachePolicy:NSURLRequestUseProtocolCachePolicy timeoutInterval:8];
+    [rq setValue:@"facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)" forHTTPHeaderField:@"User-Agent"];
+    NSData *data = [NSURLConnection sendSynchronousRequest:rq returningResponse:NULL error:NULL];
+    if ([data length]) {
+      if ([data length] > 250000) data = [data subdataWithRange:NSMakeRange(0, 250000)];
+      NSString *html = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding]; if (!html) html = [[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding];
+      NSString *title = nil, *desc = nil, *img = nil;
+      NSRegularExpression *mre = [NSRegularExpression regularExpressionWithPattern:@"<meta[^>]+>" options:NSRegularExpressionCaseInsensitive error:NULL];
+      for (NSTextCheckingResult *mr in [mre matchesInString:html options:0 range:NSMakeRange(0, [html length])]) {
+        NSString *tag = [html substringWithRange:mr.range];
+        NSString *pnr = LPMeta(tag, @"property"); if (!pnr) pnr = LPMeta(tag, @"name");
+        NSString *pn = [pnr lowercaseString], *ct = LPMeta(tag, @"content");
+        if (![pn length] || ![ct length]) continue;
+        if ([pn isEqualToString:@"og:title"] || [pn isEqualToString:@"twitter:title"]) { if (!title) title = ct; }
+        else if ([pn isEqualToString:@"og:description"] || [pn isEqualToString:@"description"] || [pn isEqualToString:@"twitter:description"]) { if (!desc) desc = ct; }
+        else if ([pn isEqualToString:@"og:image"] || [pn isEqualToString:@"twitter:image"]) { if (!img) img = ct; }
+      }
+      if (![title length]) {
+        NSRegularExpression *tre = [NSRegularExpression regularExpressionWithPattern:@"<title[^>]*>([^<]*)</title>" options:NSRegularExpressionCaseInsensitive error:NULL];
+        NSTextCheckingResult *tr = [tre firstMatchInString:html options:0 range:NSMakeRange(0, [html length])];
+        if (tr && tr.numberOfRanges > 1) title = [html substringWithRange:[tr rangeAtIndex:1]];
+      }
+      title = LPDecode(title); desc = LPDecode(desc);
+      if ([title length]) [out setObject:title forKey:@"title"];
+      if ([desc length]) [out setObject:desc forKey:@"desc"];
+      [out setObject:([[u host] length] ? [u host] : @"") forKey:@"host"];
+      if ([img length]) {
+        NSURL *iu = [NSURL URLWithString:LPDecode(img) relativeToURL:u];
+        NSMutableURLRequest *ir = iu ? [NSMutableURLRequest requestWithURL:iu cachePolicy:NSURLRequestUseProtocolCachePolicy timeoutInterval:8] : nil;
+        NSData *id_ = ir ? [NSURLConnection sendSynchronousRequest:ir returningResponse:NULL error:NULL] : nil;
+        UIImage *im = ([id_ length] && [id_ length] < 900000) ? [UIImage imageWithData:id_] : nil;
+        if (im && im.size.width > 1 && im.size.height > 1) {
+          CGFloat sc = MAX(62.0 / im.size.width, 62.0 / im.size.height);
+          UIGraphicsBeginImageContextWithOptions(CGSizeMake(62, 62), YES, 0);
+          [im drawInRect:CGRectMake((62 - im.size.width * sc) / 2, (62 - im.size.height * sc) / 2, im.size.width * sc, im.size.height * sc)];
+          UIImage *th = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+          if (th) [out setObject:th forKey:@"image"];
+        }
+      }
+    }
+    dispatch_async(dispatch_get_main_queue(), ^{
+      sLPActive--; [sLPBusy removeObject:key]; [sLPInfo setObject:out forKey:key];
+      if ([self cachedFor:u]) [[NSNotificationCenter defaultCenter] postNotificationName:@"WALinkPreviewReady" object:nil];
+    });
+  });
+  return nil;
+}
+@end
+
+@implementation WAMessageCell {
+  UIView *_lpCard; UIImageView *_lpImg; UILabel *_lpTitle, *_lpHost;
+  UIImageView *_bubble, *_pic, *_check, *_icon;
+  CAGradientLayer *_gloss;
+  NSMutableArray *_tiles; UILabel *_more;
+  UILabel *_text, *_time, *_react, *_sys, *_quoteName, *_quoteText, *_action, *_who; UIImageView *_avatar;
+  UIImageView *_play;
+  UIView *_audioHolder, *_quoteBar;
+  WAMessage *_msg;
+  CGFloat _cfgW;
+}
+
++ (UIFont *)textFont { return [UIFont systemFontOfSize:[WAUI fs:17]]; }
+
+- (id)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)rid {
+  self = [super initWithStyle:style reuseIdentifier:rid];
+  if (self) {
+    self.selectionStyle = UITableViewCellSelectionStyleNone;
+    self.backgroundColor = [UIColor clearColor];
+    self.contentView.backgroundColor = [UIColor clearColor];
+    self.contentView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    _bubble = [[UIImageView alloc] init];
+    _gloss = [CAGradientLayer layer];
+    _gloss.colors = [NSArray arrayWithObjects:(id)[[UIColor colorWithWhite:1 alpha:0.5] CGColor], (id)[[UIColor colorWithWhite:1 alpha:0.0] CGColor], nil];
+    _gloss.cornerRadius = 4; [_bubble.layer addSublayer:_gloss];
+    _lpCard = [[UIView alloc] init]; _lpCard.hidden = YES; _lpCard.backgroundColor = [UIColor colorWithWhite:1 alpha:0.55]; _lpCard.layer.cornerRadius = 5; _lpCard.layer.borderWidth = 1; _lpCard.layer.borderColor = [[UIColor colorWithWhite:0 alpha:0.15] CGColor]; _lpCard.clipsToBounds = YES;
+    _lpImg = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 76, 76)]; _lpImg.contentMode = UIViewContentModeScaleAspectFill; _lpImg.clipsToBounds = YES; _lpImg.backgroundColor = [UIColor colorWithWhite:0.85 alpha:1]; [_lpCard addSubview:_lpImg];
+    _lpTitle = [[UILabel alloc] init]; _lpTitle.numberOfLines = 2; _lpTitle.font = [UIFont boldSystemFontOfSize:13]; _lpTitle.backgroundColor = [UIColor clearColor]; _lpTitle.textColor = [UIColor blackColor]; [_lpCard addSubview:_lpTitle];
+    _lpHost = [[UILabel alloc] init]; _lpHost.font = [UIFont systemFontOfSize:11]; _lpHost.backgroundColor = [UIColor clearColor]; _lpHost.textColor = [UIColor colorWithWhite:0.35 alpha:1]; _lpHost.lineBreakMode = NSLineBreakByTruncatingTail; [_lpCard addSubview:_lpHost];
+    _text = [[UILabel alloc] init];
+    _text.numberOfLines = 0; _text.font = [WAMessageCell textFont]; _text.backgroundColor = [UIColor clearColor];
+    _tiles = [NSMutableArray array];
+    for (int ti = 0; ti < 4; ti++) {
+      UIImageView *tv = [[UIImageView alloc] init]; tv.clipsToBounds = YES; tv.contentMode = UIViewContentModeScaleAspectFill; tv.hidden = YES; tv.backgroundColor = WA_RGB(210, 214, 220);
+      UILabel *pl = [[UILabel alloc] initWithFrame:CGRectMake(6, 6, 26, 20)]; pl.tag = 7; pl.text = @"▶"; pl.textColor = [UIColor whiteColor]; pl.font = [UIFont boldSystemFontOfSize:13]; pl.backgroundColor = [UIColor colorWithWhite:0 alpha:0.5]; pl.textAlignment = NSTextAlignmentCenter; pl.hidden = YES; [tv addSubview:pl];
+      [_tiles addObject:tv];
+    }
+    _more = [[UILabel alloc] init]; _more.hidden = YES; _more.textAlignment = NSTextAlignmentCenter; _more.textColor = [UIColor whiteColor]; _more.font = [UIFont boldSystemFontOfSize:26];
+    _more.backgroundColor = [UIColor colorWithWhite:0 alpha:0.45];
+    _pic = [[UIImageView alloc] init];
+    _pic.clipsToBounds = YES; _pic.contentMode = UIViewContentModeScaleAspectFill;
+    _audioHolder = [[UIView alloc] init];
+    _time = [[UILabel alloc] init];
+    _time.font = [UIFont systemFontOfSize:[WAUI fs:11]]; _time.textAlignment = NSTextAlignmentRight;
+    _time.backgroundColor = [UIColor clearColor]; _time.textColor = [UIColor colorWithRed:0 green:0 blue:0 alpha:0.5];
+    _check = [[UIImageView alloc] init];
+    _check.contentMode = UIViewContentModeScaleAspectFit;
+    _icon = [[UIImageView alloc] initWithImage:[WAUI unsupportedIcon]];
+    _icon.hidden = YES;
+    _quoteBar = [[UIView alloc] init];
+    _quoteBar.backgroundColor = [UIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:0.06];
+    _quoteBar.layer.cornerRadius = 4;
+    _quoteName = [[UILabel alloc] init];
+    _quoteName.font = [UIFont boldSystemFontOfSize:12]; _quoteName.backgroundColor = [UIColor clearColor];
+    _quoteName.textColor = WA_RGB(56, 130, 60);
+    _quoteText = [[UILabel alloc] init];
+    _quoteText.font = [UIFont systemFontOfSize:12]; _quoteText.backgroundColor = [UIColor clearColor];
+    _quoteText.textColor = [UIColor colorWithRed:0 green:0 blue:0 alpha:0.6];
+    _quoteText.lineBreakMode = NSLineBreakByTruncatingTail;
+    _react = [[UILabel alloc] init];
+    _react.font = [UIFont systemFontOfSize:14]; _react.textAlignment = NSTextAlignmentCenter;
+    _react.backgroundColor = [UIColor whiteColor]; _react.layer.cornerRadius = 6; _react.layer.borderWidth = 1;
+    _react.layer.borderColor = [WA_RGB(184, 184, 184) CGColor]; _react.clipsToBounds = YES; _react.layer.shouldRasterize = YES; _react.layer.rasterizationScale = [UIScreen mainScreen].scale;
+    _action = [[UILabel alloc] init];
+    _action.font = [UIFont boldSystemFontOfSize:14]; _action.textAlignment = NSTextAlignmentCenter;
+    _action.textColor = WA_RGB(30, 100, 190); _action.backgroundColor = [UIColor colorWithRed:1 green:1 blue:1 alpha:0.55];
+    _action.layer.cornerRadius = 5; _action.layer.borderWidth = 1; _action.layer.borderColor = [WA_RGB(150, 170, 200) CGColor];
+    _action.clipsToBounds = YES; _action.hidden = YES;
+    _play = [[UIImageView alloc] initWithImage:[WAUI playBadge]];
+    _play.hidden = YES;
+    _sys = [[UILabel alloc] init];
+    _sys.font = [UIFont systemFontOfSize:[WAUI fs:12]]; _sys.textColor = [UIColor whiteColor]; _sys.textAlignment = NSTextAlignmentCenter;
+    _sys.backgroundColor = [UIColor colorWithRed:0.31 green:0.35 blue:0.43 alpha:0.7];
+    _sys.layer.cornerRadius = 10; _sys.clipsToBounds = YES; _sys.layer.shouldRasterize = YES; _sys.layer.rasterizationScale = [UIScreen mainScreen].scale;
+    for (UIView *v in [NSArray arrayWithObjects:_bubble, _quoteBar, _quoteName, _quoteText, _icon, _text, _lpCard, _pic, _play, _action, _audioHolder, _time, _check, _react, _sys, nil])
+      [self.contentView addSubview:v];
+    for (UIImageView *tv in _tiles) [self.contentView insertSubview:tv aboveSubview:_bubble];
+    [self.contentView insertSubview:_more aboveSubview:[_tiles lastObject]];
+  }
+  return self;
+}
+
++ (CGFloat)quoteHeight:(WAMessage *)m { return ([m.replyText length] ? 40 : 0) + (m.showSender && !m.outgoing && [m.senderName length] ? 16 : 0); }
+
++ (CGSize)contentSize:(WAMessage *)m width:(CGFloat)w {
+  CGSize r;
+  CGFloat maxW = floorf(w * 0.72) - (m.showSender && !m.outgoing ? 34 : 0);
+  if (m.kind == WAKindImage) {
+    CGSize s = m.image ? m.image.size : CGSizeMake(200, 150);
+    if (s.width < 1 || s.height < 1) s = CGSizeMake(200, 150);
+    BOOL vid = [m.videoPath length] > 0;
+    CGFloat bw = MIN(vid ? 230.0 : 210.0, maxW + 10), bh = vid ? 280.0 : 260.0;
+    CGFloat sc = MIN(bw / s.width, bh / s.height);
+    if (m.sticker) { bw = bh = 110; sc = MIN(110.0 / s.width, 110.0 / s.height); }
+    else if (!vid) sc = MIN(sc, 1.6);                                   // photos: modest upscaling; videos: thumbnails are tiny, fill the bubble
+    else sc = MIN(sc, 4.0);
+    r = CGSizeMake(MAX(m.sticker ? 40 : 60, floorf(s.width * sc)), MAX(40, floorf(s.height * sc)));
+  } else if (m.kind == WAKindAlbum) {
+    r = CGSizeMake(210, 210);
+  } else if (m.kind == WAKindAudio) {
+    r = CGSizeMake(250, [WAAudioView heightForMessage:m]);
+  } else if (m.kind == WAKindLocation) {
+    r = CGSizeMake(200, 120);
+  } else if (m.kind == WAKindContact || m.kind == WAKindDocument) {
+    r = CGSizeMake(MIN(230, MAX(150, maxW - 28)), 78);
+  } else if (m.kind == WAKindPoll) {
+    CGFloat pw = MIN(250, MAX(190, maxW - 28)); r = CGSizeMake(pw, [WAPollView heightForMessage:m width:pw]);
+  } else if (m.kind == WAKindUnsupported) {
+    CGSize s = [(m.text ? [WAUI emojiFix:m.text] : @"") sizeWithFont:[UIFont systemFontOfSize:[WAUI fs:15]] constrainedToSize:CGSizeMake(MAX(60, maxW - 28 - 44), 4000) lineBreakMode:NSLineBreakByWordWrapping];
+    r = CGSizeMake(MAX(ceilf(s.width) + 44, 150), MAX(ceilf(s.height), 34));
+  } else {
+    NSString *t = m.text ? [WAUI emojiFix:m.text] : @"";
+    CGFloat ex = m.mediaTag > 0 ? 24 : 0;                 // room for the classic media icon in front of the label
+    CGSize s = [t sizeWithFont:[self textFont] constrainedToSize:CGSizeMake(MAX(60, maxW - 28 - ex), 4000) lineBreakMode:NSLineBreakByWordWrapping];
+    r = CGSizeMake(MAX(ceilf(s.width) + ex, m.edited ? 118 : (m.starred ? 92 : 70)), MAX(ceilf(s.height), 20));
+    CGFloat lph = [WALinkPreview heightForText:t];
+    if (lph > 0 && m.kind == WAKindText) { r.width = MAX(r.width, MIN(240, maxW - 28)); r.height += lph; }     // room for the link preview card under the text
+  }
+  if ([m.replyText length]) r.width = MAX(r.width, MIN(150, MAX(60, maxW - 28)));
+  if (m.showSender && !m.outgoing && [m.senderName length]) { CGFloat nw = [m.senderName sizeWithFont:[UIFont boldSystemFontOfSize:13]].width; r.width = MAX(r.width, MIN(ceilf(nw), maxW - 28)); }
+  return r;
+}
+
++ (CGFloat)heightForMessage:(WAMessage *)m width:(CGFloat)w {
+  if (!m) return 44;
+  if (m.kind == WAKindSystem || m.kind == WAKindDate) return 34;
+  // UITableView asks for every row's height up front; text measuring is the slow part, so cache it per message/width/content
+  static NSCache *hc = nil; if (!hc) { hc = [[NSCache alloc] init]; hc.countLimit = 4000; }
+  NSString *key = [NSString stringWithFormat:@"%p|%d|%lu|%d|%.0f|%lu|%d|%lu", m, (int)w, (unsigned long)[m.text length], (int)m.kind,
+                   m.image ? m.image.size.width + m.image.size.height : 0.0, (unsigned long)[m.reactions count], (int)m.viewOnce + 2 * (int)m.edited + 4 * (int)m.starred, (unsigned long)([m.replyText length] + ([m.senderName length] && m.showSender ? 1000 : 0)) + (m.kind == WAKindText && [WALinkPreview heightForText:m.text] > 0 ? 100000UL : 0UL)];
+  NSNumber *hit = [hc objectForKey:key]; if (hit) return (CGFloat)[hit floatValue];
+  CGSize c = [self contentSize:m width:w];
+  CGFloat hh = c.height + [self quoteHeight:m] + 16 + 14 + 8 + ([m.reactions count] ? 24 : 0);
+  [hc setObject:[NSNumber numberWithFloat:(float)hh] forKey:key];
+  return hh;
+}
+
+- (void)layoutSubviews {
+  [super layoutSubviews];
+  CGFloat w = self.contentView.bounds.size.width;
+  if (_msg && w > 1 && fabs(w - _cfgW) > 0.5) [self configure:_msg width:w];   // rotation / resize: always re-lay out for the real width
+}
+
+// Big photos are shrunk once, off the main thread, to the size they are shown at: decoding/scaling a full-size JPEG while scrolling was the main cause of the stutter.
+// Index (0-3) of the album tile under a point given in the table's coordinates, or -1.
+- (BOOL)reactionHitAtPoint:(CGPoint)p inView:(UIView *)v {
+  if (_react.hidden) return NO;
+  return CGRectContainsPoint(CGRectInset(_react.frame, -10, -10), [self convertPoint:p fromView:v]);
+}
+- (int)tileIndexAtPoint:(CGPoint)p inView:(UIView *)table {
+  int i; for (i = 0; i < 4; i++) { UIImageView *tv = [_tiles objectAtIndex:i]; if (!tv.hidden && CGRectContainsPoint([table convertRect:tv.bounds fromView:tv], p)) return i; }
+  return -1;
+}
+
+- (UIImage *)displayImageFor:(WAMessage *)m size:(CGSize)sz into:(UIImageView *)target {
+  UIImage *src = m.image; if (!src) return nil;
+  if (m.sticker) return src;
+  if ([m.videoPath length]) {                                              // videos: the stored thumbnail is tiny, so show a real frame of the file once it is on the phone
+    static NSCache *pc = nil; static NSMutableSet *pbusy = nil, *pnone = nil;
+    if (!pc) { pc = [[NSCache alloc] init]; pc.countLimit = 40; pbusy = [NSMutableSet set]; pnone = [NSMutableSet set]; }
+    NSString *vp = [m.videoPath isAbsolutePath] ? m.videoPath : [[WASettings documentsPath] stringByAppendingPathComponent:m.videoPath];
+    UIImage *ph = [pc objectForKey:vp]; if (ph) return ph;
+    if (![pnone containsObject:vp] && ![pbusy containsObject:vp] && [[NSFileManager defaultManager] fileExistsAtPath:vp]) {
+      [pbusy addObject:vp];
+      CGSize mx = CGSizeMake(MAX(sz.width, 1) * 2, MAX(sz.height, 1) * 2);
+      dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+        AVURLAsset *as = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:vp] options:nil];
+        AVAssetImageGenerator *gen = [[AVAssetImageGenerator alloc] initWithAsset:as];
+        gen.appliesPreferredTrackTransform = YES; gen.maximumSize = mx;
+        CGImageRef cg = [gen copyCGImageAtTime:CMTimeMakeWithSeconds(0.3, 600) actualTime:NULL error:NULL];
+        UIImage *img = cg ? [UIImage imageWithCGImage:cg] : nil; if (cg) CGImageRelease(cg);
+        dispatch_async(dispatch_get_main_queue(), ^{
+          [pbusy removeObject:vp];
+          if (!img) { [pnone addObject:vp]; return; }
+          [pc setObject:img forKey:vp];
+          if (_msg == m) target.image = img;
+        });
+      });
+    }
+  }
+  if (MAX(src.size.width, src.size.height) <= MAX(sz.width, sz.height) * 1.3) return src;
+  static NSCache *cache = nil; static NSMutableSet *busy = nil;
+  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = 80; busy = [NSMutableSet set]; }
+  NSString *key = [NSString stringWithFormat:@"%p|%.0f|%.0f", m, sz.width, sz.height];
+  target.accessibilityLabel = key;
+  UIImage *hit = [cache objectForKey:key]; if (hit) return hit;
+  if ([busy containsObject:key]) return nil;
+  [busy addObject:key];
+  dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+    CGFloat k = MAX(sz.width / src.size.width, sz.height / src.size.height);
+    CGSize d = CGSizeMake(src.size.width * k, src.size.height * k);
+    UIGraphicsBeginImageContextWithOptions(sz, YES, 0);
+    [src drawInRect:CGRectMake((sz.width - d.width) / 2, (sz.height - d.height) / 2, d.width, d.height)];
+    UIImage *out = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [busy removeObject:key]; if (out) [cache setObject:out forKey:key];
+      if (out && [target.accessibilityLabel isEqualToString:key]) target.image = out;
+    });
+  });
+  return nil;
+}
+
+- (void)animateSticker:(WAMessage *)m {
+  static NSCache *cache = nil; static NSMutableSet *busy = nil, *none = nil;
+  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = 16; busy = [NSMutableSet set]; none = [NSMutableSet set]; }
+  NSString *wp = [[[[WASettings documentsPath] stringByAppendingPathComponent:m.mediaFile] stringByDeletingPathExtension] stringByAppendingPathExtension:@"webp"];
+  if ([none containsObject:wp]) return;
+  UIImage *hit = [cache objectForKey:wp]; if (hit) { _pic.image = hit; return; }
+  if ([busy containsObject:wp]) return;
+  if (![[NSFileManager defaultManager] fileExistsAtPath:wp]) { [none addObject:wp]; return; }
+  [busy addObject:wp];
+  dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+    UIImage *an = [WAMedia animatedImageFromWebP:[NSData dataWithContentsOfFile:wp] maxSide:140];
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [busy removeObject:wp];
+      if (!an) { [none addObject:wp]; return; }
+      [cache setObject:an forKey:wp];
+      if (self->_msg == m) self->_pic.image = an;
+    });
+  });
+}
+
+- (void)configure:(WAMessage *)m width:(CGFloat)w {
+  _msg = m; _cfgW = w;
+  for (UIView *v in [_audioHolder subviews]) [v removeFromSuperview];
+  _text.hidden = _pic.hidden = _audioHolder.hidden = _react.hidden = YES; _who.hidden = YES; _lpCard.hidden = YES;
+  for (UIView *tv in _tiles) tv.hidden = YES; _more.hidden = YES;
+  _text.numberOfLines = 0; _text.lineBreakMode = NSLineBreakByWordWrapping;
+  _quoteBar.hidden = _quoteName.hidden = _quoteText.hidden = _check.hidden = _icon.hidden = YES;
+  if (!m) return;
+  if (m.kind == WAKindSystem || m.kind == WAKindDate) {
+    BOOL isDate = (m.kind == WAKindDate);
+    _bubble.hidden = YES; _time.hidden = YES; _sys.hidden = NO; _avatar.hidden = YES;
+    if (isDate) {                                   // light-blue centered pill, like classic iOS WhatsApp
+      _sys.font = [UIFont boldSystemFontOfSize:[WAUI fs:13]];
+      _sys.textColor = WA_RGB(52, 76, 108);
+      _sys.backgroundColor = WA_RGB(206, 228, 242);
+      _sys.layer.borderWidth = 1; _sys.layer.borderColor = [WA_RGB(160, 196, 222) CGColor];
+      _sys.shadowColor = [UIColor colorWithRed:1 green:1 blue:1 alpha:0.7]; _sys.shadowOffset = CGSizeMake(0, 1);
+    } else {
+      _sys.font = [UIFont systemFontOfSize:[WAUI fs:12]];
+      _sys.textColor = [UIColor whiteColor];
+      _sys.backgroundColor = [UIColor colorWithRed:0.31 green:0.35 blue:0.43 alpha:0.7];
+      _sys.layer.borderWidth = 0;
+      _sys.shadowColor = nil;
+    }
+    _sys.text = m.text;
+    CGSize s = [m.text ? m.text : @"" sizeWithFont:_sys.font];
+    CGFloat sw = MIN(s.width + 28, w - 20), sh = ceilf(s.height) + 8;
+    _sys.frame = CGRectMake(floorf((w - sw) / 2), floorf((34 - sh) / 2), sw, sh);
+    _sys.layer.cornerRadius = isDate ? 6 : 10;
+    return;
+  }
+  _sys.hidden = YES; _bubble.hidden = NO; _time.hidden = NO;
+  CGSize c = [WAMessageCell contentSize:m width:w];
+  CGFloat qh = [WAMessageCell quoteHeight:m];
+  BOOL isText = (m.kind == WAKindText || m.kind == WAKindUnsupported || m.kind == WAKindContact || m.kind == WAKindPoll || m.kind == WAKindDocument);
+  _action.hidden = YES; _play.hidden = YES;
+  CGFloat tw = [WAUI tailWidth];
+  CGFloat bw = c.width + (isText ? 28 : 16) + tw, bh = c.height + qh + 16 + 14;
+  BOOL hasAv = (m.showSender && !m.outgoing);
+  CGFloat bx = m.outgoing ? w - bw - 10 : (hasAv ? 44 : 10);
+  if (!_avatar) { _avatar = [[UIImageView alloc] init]; _avatar.layer.cornerRadius = 15; _avatar.layer.masksToBounds = YES; _avatar.layer.shouldRasterize = YES; _avatar.layer.rasterizationScale = [UIScreen mainScreen].scale; _avatar.contentMode = UIViewContentModeScaleAspectFill; [self.contentView addSubview:_avatar]; }
+  _avatar.hidden = !hasAv;
+  if (hasAv) { UIImage *pi = [m.senderPhone length] ? [WAStore personPhotoForPhone:m.senderPhone] : nil; _avatar.image = pi ? pi : [WAUI avatarForName:(m.senderName ? m.senderName : @"?") size:30]; _avatar.frame = CGRectMake(8, 4, 30, 30); }
+  bx = floorf(bx); bw = ceilf(bw); bh = ceilf(bh);          // whole pixels: a fractional stretched image shows light hairlines
+  _bubble.frame = CGRectMake(bx, 4, bw, bh);
+  _bubble.image = m.sticker ? nil : (m.outgoing ? [WAUI bubbleOutgoing] : [WAUI bubbleIncoming]);
+  _gloss.hidden = m.sticker; _pic.contentMode = m.sticker ? UIViewContentModeScaleAspectFit : UIViewContentModeScaleAspectFill;
+  [CATransaction begin]; [CATransaction setDisableActions:YES];
+  _gloss.frame = CGRectMake((m.outgoing ? 1 : tw + 1), 1, bw - tw - 2, floorf((bh - 2) * 0.48));
+  [CATransaction commit];
+  CGFloat cx = bx + (isText ? 14 : 8) + (m.outgoing ? 0 : tw), cy = 12 + qh;
+  CGFloat sh = (m.showSender && !m.outgoing && [m.senderName length]) ? 16 : 0;
+  if (!_who) { _who = [[UILabel alloc] init]; _who.font = [UIFont boldSystemFontOfSize:13]; _who.backgroundColor = [UIColor clearColor]; _who.lineBreakMode = NSLineBreakByTruncatingTail; [self.contentView addSubview:_who]; }
+  _who.hidden = (sh == 0);
+  if (sh > 0) {
+    NSUInteger hh = 0, i; for (i = 0; i < [m.senderName length]; i++) hh = hh * 31 + [m.senderName characterAtIndex:i];
+    NSArray *pal = [NSArray arrayWithObjects:WA_RGB(196, 62, 54), WA_RGB(44, 120, 168), WA_RGB(52, 140, 70), WA_RGB(160, 90, 170), WA_RGB(200, 120, 30), WA_RGB(30, 130, 130), nil];
+    _who.textColor = [pal objectAtIndex:hh % 6]; _who.text = m.senderName; _who.frame = CGRectMake(cx, 10, c.width, 16);
+  }
+  if ([m.replyText length]) {
+    _quoteBar.hidden = _quoteName.hidden = _quoteText.hidden = NO;
+    _quoteBar.frame = CGRectMake(cx - 4, 10 + sh, c.width + 8, 36);
+    _quoteName.text = m.replyName; _quoteText.text = m.replyText;
+    _quoteName.frame = CGRectMake(cx + 4, 12 + sh, c.width - 8, 15);
+    _quoteText.frame = CGRectMake(cx + 4, 27 + sh, c.width - 8, 15);
+  }
+  if (m.kind == WAKindImage) {
+    _pic.hidden = NO; _pic.image = [self displayImageFor:m size:c into:_pic]; _pic.backgroundColor = m.sticker ? [UIColor clearColor] : WA_RGB(210, 214, 220); _pic.frame = CGRectMake(cx, cy, c.width, c.height);
+    if (m.sticker && [m.mediaFile length]) [self animateSticker:m];
+    if ([m.videoPath length]) { _play.hidden = NO; _play.frame = CGRectMake(cx + (c.width - 44) / 2, cy + (c.height - 44) / 2, 44, 44); }
+  } else if (m.kind == WAKindAlbum) {
+    CGFloat ts = 103, gap = 4; NSUInteger total = [m.albumItems count]; int i4;
+    for (i4 = 0; i4 < 4 && (NSUInteger)i4 < total; i4++) {
+      WAMessage *it = [m.albumItems objectAtIndex:i4]; UIImageView *tv = [_tiles objectAtIndex:i4];
+      tv.hidden = NO; tv.frame = CGRectMake(cx + (i4 % 2) * (ts + gap), cy + (i4 / 2) * (ts + gap), ts, ts);
+      tv.image = [self displayImageFor:it size:CGSizeMake(ts, ts) into:tv];
+      [tv viewWithTag:7].hidden = ![it.videoPath length];
+    }
+    if (total > 4) { _more.hidden = NO; _more.frame = ((UIImageView *)[_tiles objectAtIndex:3]).frame; _more.text = [NSString stringWithFormat:@"+%lu", (unsigned long)(total - 3)]; }
+  } else if (m.kind == WAKindContact) {
+    _text.hidden = NO; _text.numberOfLines = 2;
+    _text.text = [NSString stringWithFormat:@"%@\n%@", m.contactName ? m.contactName : @"", m.contactPhone ? m.contactPhone : @""];
+    _text.font = [UIFont systemFontOfSize:[WAUI fs:15]]; _text.textColor = [UIColor blackColor];
+    _text.frame = CGRectMake(cx, cy, c.width, 40);
+    if (!m.contactSaved && [m.contactPhone length]) {
+      WAMessage *mm = m;
+      [WAContacts checkSaved:m.contactPhone completion:^(BOOL saved) {
+        mm.contactSaved = [NSNumber numberWithBool:saved];
+        [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+      }];
+    }
+    _action.hidden = NO;
+    _action.text = [m.contactSaved boolValue] ? WAT(@"Scrivi") : WAT(@"Salva contatto");
+    _action.frame = CGRectMake(cx, cy + 44, c.width, 30);
+  } else if (m.kind == WAKindDocument) {
+    _text.hidden = NO; _text.numberOfLines = 2; _text.lineBreakMode = NSLineBreakByTruncatingMiddle;
+    double sz = m.docSize; NSString *ss = sz <= 0 ? @"" : (sz < 1024 ? [NSString stringWithFormat:@"%.0f B", sz] : (sz < 1048576 ? [NSString stringWithFormat:@"%.0f KB", sz / 1024] : [NSString stringWithFormat:@"%.1f MB", sz / 1048576]));
+    NSString *info = [m.docError length] ? m.docError : ([ss length] ? [NSString stringWithFormat:@"%@ \u00b7 %@", [m docKindLabel], ss] : [m docKindLabel]);
+    _text.text = [NSString stringWithFormat:@"%@\n%@", m.docName ? m.docName : @"", info];
+    _text.font = [UIFont systemFontOfSize:[WAUI fs:15]]; _text.textColor = [UIColor blackColor];
+    _text.frame = CGRectMake(cx, cy, c.width, 40);
+    _action.hidden = NO;
+    _action.text = [m docFullPath] ? WAT(@"Apri") : (m.dlBusy ? WAT(@"Download in corso...") : ([m.docError length] ? WAT(@"Riprova") : WAT(@"Scarica")));
+    _action.frame = CGRectMake(cx, cy + 44, c.width, 30);
+  } else if (m.kind == WAKindPoll) {
+    _audioHolder.hidden = NO;
+    WAPollView *pv = [[WAPollView alloc] initWithFrame:CGRectMake(0, 0, c.width, c.height)];
+    pv.message = m;
+    _audioHolder.frame = CGRectMake(cx, cy, c.width, c.height);
+    [_audioHolder addSubview:pv];
+  } else if (m.kind == WAKindLocation) {
+    _pic.hidden = NO;
+    _pic.image = m.image ? m.image : [WAUI mapPlaceholderSize:CGSizeMake(200, 120)];
+    _pic.frame = CGRectMake(cx, cy, c.width, c.height);
+    if (!m.image) [WALocationPreview loadForMessage:m];
+  } else if (m.kind == WAKindUnsupported) {
+    _icon.image = [WAUI unsupportedIcon]; _icon.hidden = NO; _icon.frame = CGRectMake(cx, cy, 34, 32);
+    _text.hidden = NO; _text.text = [WAUI emojiFix:m.text];
+    _text.font = [UIFont systemFontOfSize:[WAUI fs:15]];
+    _text.textColor = [UIColor colorWithRed:0.38 green:0.40 blue:0.44 alpha:1];
+    _text.frame = CGRectMake(cx + 42, cy, c.width - 42, c.height);
+  } else if (m.kind == WAKindAudio) {
+    _audioHolder.hidden = NO;
+    if (!m.audioView) m.audioView = [[WAAudioView alloc] initWithMessage:m];
+    UIView *av = m.audioView;
+    if ([av respondsToSelector:@selector(setThumbName:)]) [(WAAudioView *)av setThumbName:m.senderName];
+    [av removeFromSuperview];
+    av.frame = CGRectMake(0, 0, c.width, c.height);
+    _audioHolder.frame = CGRectMake(cx, cy, c.width, c.height);
+    [_audioHolder addSubview:av];
+  } else {
+    _text.hidden = NO; _text.text = [WAUI emojiFix:m.text];
+    _text.font = [WAMessageCell textFont];
+    _text.textColor = [UIColor blackColor];
+    _text.frame = CGRectMake(cx, cy, c.width, c.height);
+    if (m.kind == WAKindText && [m.text length] > 5 && [m.text rangeOfString:@"."].location != NSNotFound) {
+      NSString *shown = [WAUI emojiFix:m.text]; NSArray *rs = [WALinkPreview linkResults:shown];
+      if ([rs count]) {                                                          // links look highlighted with a blue marker
+        NSMutableAttributedString *as = [[NSMutableAttributedString alloc] initWithString:shown attributes:[NSDictionary dictionaryWithObjectsAndKeys:[WAMessageCell textFont], NSFontAttributeName, [UIColor blackColor], NSForegroundColorAttributeName, nil]];
+        for (NSTextCheckingResult *r in rs) [as addAttributes:[NSDictionary dictionaryWithObjectsAndKeys:[UIColor colorWithRed:0.02 green:0.28 blue:0.78 alpha:1], NSForegroundColorAttributeName, [UIColor colorWithRed:0.25 green:0.55 blue:1.0 alpha:0.25], NSBackgroundColorAttributeName, nil] range:r.range];
+        _text.attributedText = as;
+      }
+      NSURL *lu = [WALinkPreview firstURL:m.text];
+      NSDictionary *li = lu ? [WALinkPreview infoFor:lu] : nil;
+      if (li) {
+        CGFloat lph = 76, th = c.height - lph;
+        _text.frame = CGRectMake(cx, cy, c.width, th);
+        _lpCard.hidden = NO; _lpCard.frame = CGRectMake(cx, cy + th + 2, c.width, lph - 4);
+        _lpImg.image = [li objectForKey:@"image"]; _lpImg.frame = CGRectMake(0, 0, [li objectForKey:@"image"] ? lph - 4 : 0, lph - 4);
+        CGFloat tx = [li objectForKey:@"image"] ? lph - 4 + 6 : 6;
+        _lpTitle.text = [li objectForKey:@"title"] ? [li objectForKey:@"title"] : [li objectForKey:@"host"]; _lpTitle.frame = CGRectMake(tx, 5, c.width - tx - 5, 34);
+        _lpHost.text = [li objectForKey:@"host"]; _lpHost.frame = CGRectMake(tx, 41, c.width - tx - 5, 16);
+      }
+    }
+    if (m.mediaTag > 0) {                                   // classic "old WhatsApp" media label: icon + word
+      UIImage *mi = m.mediaTag == 1 ? [WAIcons cameraIcon] : (m.mediaTag == 2 ? [WAIcons videoIcon] : (m.mediaTag == 3 ? [WAIcons micIcon] : [WAIcons pinIcon]));
+      CGSize is = mi.size;
+      _icon.image = mi; _icon.hidden = NO;
+      _icon.frame = CGRectMake(cx, cy + floorf(([WAMessageCell textFont].lineHeight - is.height) / 2), is.width, is.height);
+      _text.frame = CGRectMake(cx + 24, cy, c.width - 24, c.height);
+    }
+  }
+  _time.text = m.edited ? [WAT(@"Modificato ") stringByAppendingString:[WAUI clock:m.date]] : [WAUI clock:m.date];
+  if (m.starred) _time.text = [@"\u2605 " stringByAppendingString:_time.text];
+  CGFloat right = bx + bw - (m.outgoing ? tw : 0) - 14;
+  CGFloat ty = 4 + bh - 18;
+  if (m.outgoing) {
+    _check.hidden = NO; _check.image = [WAUI ticksForState:m.state];
+    _check.frame = CGRectMake(right - 20, ty, 20, 12);
+    _time.frame = CGRectMake(right - 22 - 110, ty, 110, 13);
+  } else {
+    _time.frame = CGRectMake(right - 110, ty, 110, 13);
+  }
+  if ([m.reactions count]) {
+    NSMutableString *s = [NSMutableString string];
+    NSMutableArray *seen = [NSMutableArray array];
+    for (NSDictionary *r in m.reactions) {
+      NSString *e = [r objectForKey:@"emoji"];
+      if (e && ![seen containsObject:e]) { [seen addObject:e]; [s appendString:e]; }
+    }
+    if ([m.reactions count] > 1) [s appendFormat:@" %lu", (unsigned long)[m.reactions count]];
+    _react.hidden = NO; _react.text = s;
+    CGFloat rw = MAX(36, [s sizeWithFont:_react.font].width + 18);
+    _react.frame = CGRectMake(m.outgoing ? bx + bw - tw - rw - 6 : bx + tw + 6, 4 + bh + 2, rw, 20);   // fully below the bubble: never covers text or time
+  }
+}
+@end
+
+@implementation WATypingView
+- (id)initWithWidth:(CGFloat)w outgoing:(BOOL)out {
+  self = [super initWithFrame:CGRectMake(0, 0, w, 54)];
+  if (self) {
+    self.backgroundColor = [UIColor clearColor];
+    CGFloat bw = 66, bx = out ? w - bw - 10 : 10;
+    UIImageView *b = [[UIImageView alloc] initWithImage:out ? [WAUI bubbleOutgoing] : [WAUI bubbleIncoming]];
+    b.frame = CGRectMake(bx, 4, bw, 34);
+    [self addSubview:b];
+    UIColor *dot = out ? WA_RGB(88, 128, 70) : WA_RGB(140, 140, 140);
+    CGFloat startX = bx + (out ? 14 : 14 + [WAUI tailWidth]);
+    for (int i = 0; i < 3; i++) {
+      CALayer *d = [CALayer layer];
+      d.bounds = CGRectMake(0, 0, 8, 8); d.cornerRadius = 4; d.backgroundColor = [dot CGColor];
+      d.position = CGPointMake(startX + 4 + i * 13, 4 + 16);
+      d.opacity = 0.3;
+      [self.layer addSublayer:d];
+      CABasicAnimation *a = [CABasicAnimation animationWithKeyPath:@"opacity"];
+      a.fromValue = [NSNumber numberWithFloat:0.3]; a.toValue = [NSNumber numberWithFloat:1.0];
+      a.duration = 0.5; a.autoreverses = YES; a.repeatCount = HUGE_VALF;
+      a.beginTime = CACurrentMediaTime() + i * 0.17; a.fillMode = kCAFillModeBackwards;
+      [d addAnimation:a forKey:@"typing"];
+    }
+    UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(out ? w - 10 - 130 : 14, 38, 130, 13)];
+    l.text = WAT(@"sta scrivendo..."); l.font = [UIFont italicSystemFontOfSize:11];
+    l.textColor = WA_RGB(90, 96, 108); l.backgroundColor = [UIColor clearColor];
+    l.textAlignment = out ? NSTextAlignmentRight : NSTextAlignmentLeft;
+    [self addSubview:l];
+  }
+  return self;
+}
+@end

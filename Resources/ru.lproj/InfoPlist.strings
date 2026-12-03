@@ -1,0 +1,5 @@
+"NSContactsUsageDescription" = "Показывает ваши контакты для начала чатов.";
+"NSCameraUsageDescription" = "Снимайте фото для отправки и используйте камеру в звонках.";
+"NSPhotoLibraryUsageDescription" = "Выбирайте фото и просматривайте медиа.";
+"NSMicrophoneUsageDescription" = "Записывайте голосовые сообщения и используйте микрофон в звонках.";
+"NSLocationWhenInUseUsageDescription" = "Отправляйте своё местоположение в чат.";

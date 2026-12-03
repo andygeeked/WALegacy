@@ -1,0 +1,817 @@
+#import "WAUI.h"
+#import <CoreText/CoreText.h>
+#import <QuartzCore/QuartzCore.h>
+
+// The supplied handset artwork (alpha mask), drawn in the current fill colour into a square of the given size.
+static BOOL WADrawHandsetArt(CGFloat sz, UIColor *col) {
+  static UIImage *g = nil;
+  if (!g) { NSString *pp = [[NSBundle mainBundle] pathForResource:@"tab_calls" ofType:@"png"]; g = pp ? [UIImage imageWithContentsOfFile:pp] : nil; }
+  if (!g) return NO;
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  CGContextSaveGState(c);
+  CGContextBeginTransparencyLayer(c, NULL);
+  [g drawInRect:CGRectMake(0, 0, sz, sz)];
+  CGContextSetBlendMode(c, kCGBlendModeSourceIn); [col setFill]; CGContextFillRect(c, CGRectMake(0, 0, sz, sz));
+  CGContextEndTransparencyLayer(c);
+  CGContextRestoreGState(c);
+  return YES;
+}
+
+// Phone handset glyph, designed on a 28x28 grid (fill colour must already be set).
+static void WADrawHandset(void) {
+  UIBezierPath *bridge = [UIBezierPath bezierPathWithArcCenter:CGPointMake(21.5, 6.5) radius:15 startAngle:M_PI endAngle:M_PI_2 clockwise:NO];
+  bridge.lineWidth = 6; bridge.lineCapStyle = kCGLineCapButt;
+  [bridge stroke];
+  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(2, 2, 13.5, 9) cornerRadius:3.6] fill];     // earpiece
+  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(17, 12.5, 9, 13.5) cornerRadius:3.6] fill]; // mouthpiece
+}
+
+// Top-half gloss of the classic glossy buttons: a gradient layer that scales with the button and fades to 0 (no seam).
+@interface WAGlossView : UIView
+@end
+@implementation WAGlossView
++ (Class)layerClass { return [CAGradientLayer class]; }
+- (id)initWithFrame:(CGRect)f {
+  self = [super initWithFrame:f];
+  if (self) {
+    CAGradientLayer *g = (CAGradientLayer *)self.layer;
+    g.colors = [NSArray arrayWithObjects:(id)[[UIColor colorWithRed:1 green:1 blue:1 alpha:0.32] CGColor], (id)[[UIColor colorWithRed:1 green:1 blue:1 alpha:0.0] CGColor], nil];
+    g.startPoint = CGPointMake(0.5, 0); g.endPoint = CGPointMake(0.5, 1);
+    g.cornerRadius = 8; g.masksToBounds = YES;
+    self.backgroundColor = [UIColor clearColor];
+  }
+  return self;
+}
+@end
+
+// ---- Localization -------------------------------------------------------------------------------------------
+// The source texts in the code are English or Italian. lang_xx.plist (xx = the iPhone language, English if unsupported)
+// maps each source text to its translation; a text with no entry is shown as written.
+NSString *WAT(NSString *s) {
+  static NSDictionary *tbl = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    NSArray *supported = [NSArray arrayWithObjects:@"en", @"it", @"es", @"fr", @"de", @"pt", @"ru", @"tr", nil];
+    NSString *lang = @"en";
+    for (NSString *p in [NSLocale preferredLanguages]) {
+      NSString *c = [[[p stringByReplacingOccurrencesOfString:@"_" withString:@"-"] componentsSeparatedByString:@"-"] objectAtIndex:0];
+      if ([supported containsObject:c]) { lang = c; break; }
+    }
+    NSString *path = [[NSBundle mainBundle] pathForResource:[@"lang_" stringByAppendingString:lang] ofType:@"plist"];
+    tbl = path ? [NSDictionary dictionaryWithContentsOfFile:path] : nil;
+  });
+  if (!s || !tbl) return s;
+  NSString *t = [tbl objectForKey:s];
+  return t ? t : s;
+}
+
+@implementation WAUI
+
++ (NSArray *)navColorNames { return [NSArray arrayWithObjects:WAT(@"Nero"), WAT(@"Blu classico"), WAT(@"Verde"), WAT(@"Viola"), WAT(@"Rosso"), WAT(@"Grigio"), nil]; }
++ (void)darkOverscrollFor:(UITableView *)tv {
+  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, -1200, tv.bounds.size.width, 1200)];
+  v.autoresizingMask = UIViewAutoresizingFlexibleWidth; v.backgroundColor = [UIColor colorWithWhite:0.16f alpha:1]; v.userInteractionEnabled = NO;
+  [tv insertSubview:v atIndex:0];
+}
++ (UIColor *)navTint {
+  static const int rgb[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70}, {104, 78, 140}, {160, 48, 48}, {92, 96, 104}};
+  NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:@"wa_navcolor"];
+  int i = n ? [n intValue] : 0; if (i < 0 || i > 5) i = 0;
+  return WA_RGB(rgb[i][0], rgb[i][1], rgb[i][2]);
+}
+
+static void ThemeWalk(UIViewController *vc, UIColor *tint, int depth) {
+  if (!vc || depth > 8) return;
+  if ([vc isKindOfClass:[UINavigationController class]]) { UINavigationController *n = (UINavigationController *)vc; n.navigationBar.tintColor = tint; for (UIViewController *c in n.viewControllers) ThemeWalk(c, tint, depth + 1); }
+  if ([vc isKindOfClass:[UITabBarController class]]) for (UIViewController *c in ((UITabBarController *)vc).viewControllers) ThemeWalk(c, tint, depth + 1);
+  if ([vc isKindOfClass:[UISplitViewController class]]) for (UIViewController *c in ((UISplitViewController *)vc).viewControllers) ThemeWalk(c, tint, depth + 1);
+  if (vc.presentedViewController) ThemeWalk(vc.presentedViewController, tint, depth + 1);
+}
++ (void)applyThemeEverywhere {
+  UIColor *tint = [self navTint];
+  [[UINavigationBar appearance] setTintColor:tint];
+  for (UIWindow *w in [UIApplication sharedApplication].windows) ThemeWalk(w.rootViewController, tint, 0);
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil];
+}
+
++ (UIColor *)patternBase:(UIColor *)base stripeAlpha:(CGFloat)a stripeWhite:(BOOL)white {
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(4, 4), YES, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  [base setFill];
+  CGContextFillRect(c, CGRectMake(0, 0, 4, 4));
+  [[UIColor colorWithRed:white ? 1 : 0 green:white ? 1 : 0 blue:white ? 1 : 0 alpha:a] setFill];
+  CGContextFillRect(c, CGRectMake(0, 0, 4, 1));
+  CGContextFillRect(c, CGRectMake(0, 0, 1, 4));
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return [UIColor colorWithPatternImage:img];
+}
+
++ (UIColor *)linen {
+  static UIColor *c = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{ c = [self patternBase:WA_RGB(217, 213, 205) stripeAlpha:0.07 stripeWhite:NO]; });
+  return c;
+}
++ (UIColor *)darkLinen {
+  static UIColor *c = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{ c = [self patternBase:WA_RGB(35, 38, 43) stripeAlpha:0.08 stripeWhite:YES]; });
+  return c;
+}
+
++ (void)fillRect:(CGRect)r top:(UIColor *)t bottom:(UIColor *)b {
+  CGFloat a[4] = {0, 0, 0, 1}, z[4] = {0, 0, 0, 1};
+  [t getRed:&a[0] green:&a[1] blue:&a[2] alpha:&a[3]];
+  [b getRed:&z[0] green:&z[1] blue:&z[2] alpha:&z[3]];
+  CGFloat comps[8] = {a[0], a[1], a[2], a[3], z[0], z[1], z[2], z[3]};
+  CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+  CGGradientRef g = CGGradientCreateWithColorComponents(cs, comps, NULL, 2);
+  CGContextDrawLinearGradient(UIGraphicsGetCurrentContext(), g,
+    CGPointMake(CGRectGetMinX(r), CGRectGetMinY(r)), CGPointMake(CGRectGetMinX(r), CGRectGetMaxY(r)), 0);
+  CGGradientRelease(g);
+  CGColorSpaceRelease(cs);
+}
+
++ (CGFloat)tailWidth { return 7; }
+
+// 50x40 point bubble with a pointer tail at the bottom corner. Tail side: right = outgoing, left = incoming.
+// Cap insets keep the rounded corners and the tail in the fixed (unstretched) regions.
++ (UIImage *)bubbleTop:(UIColor *)top bottom:(UIColor *)bot border:(UIColor *)border tailRight:(BOOL)right round:(BOOL)rnd {
+  CGFloat W = 50, H = 40, tw = [self tailWidth], r = rnd ? 15 : 4;   // classic iOS 6 look: almost square corners (or round)
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(W, H), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  if (!right) { CGContextTranslateCTM(c, W, 0); CGContextScaleCTM(c, -1, 1); }
+  CGFloat x0 = 1, x1 = W - 1 - tw, y0 = 1, y1 = H - 1;
+  UIBezierPath *p = [UIBezierPath bezierPath];
+  [p moveToPoint:CGPointMake(x0 + r, y0)];
+  [p addLineToPoint:CGPointMake(x1 - r, y0)];
+  [p addArcWithCenter:CGPointMake(x1 - r, y0 + r) radius:r startAngle:-M_PI_2 endAngle:0 clockwise:YES];
+  [p addLineToPoint:CGPointMake(x1, y1 - (rnd ? 16 : 14))];
+  [p addCurveToPoint:CGPointMake(W - 1, y1) controlPoint1:CGPointMake(x1, y1 - 5) controlPoint2:CGPointMake(x1 + 1.5, y1 - 1.5)];
+  [p addLineToPoint:CGPointMake(x0 + r, y1)];
+  [p addArcWithCenter:CGPointMake(x0 + r, y1 - r) radius:r startAngle:M_PI_2 endAngle:M_PI clockwise:YES];
+  [p addLineToPoint:CGPointMake(x0, y0 + r)];
+  [p addArcWithCenter:CGPointMake(x0 + r, y0 + r) radius:r startAngle:M_PI endAngle:M_PI * 1.5 clockwise:YES];
+  [p closePath];
+  CGContextSaveGState(c);
+  [p addClip];
+  [self fillRect:CGRectMake(0, 0, W, H) top:top bottom:bot];
+  CGContextRestoreGState(c);
+  [border setStroke];
+  p.lineWidth = 1;
+  [p stroke];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  UIEdgeInsets ins = rnd ? (right ? UIEdgeInsetsMake(16, 16, 17, 22) : UIEdgeInsetsMake(16, 22, 17, 16)) : (right ? UIEdgeInsetsMake(12, 10, 14, 18) : UIEdgeInsetsMake(12, 18, 14, 10));
+  return [img resizableImageWithCapInsets:ins resizingMode:UIImageResizingModeStretch];
+}
+
+// Aero bubble colours: {top, bottom, border} RGB. The gloss is a separate layer in the cell (a gloss baked into a stretchable image shows up as a white line).
+static const int kBub[10][9] = {
+  {228,250,200, 198,238,152, 139,181,99}, {214,236,255, 150,198,246, 96,146,200}, {208,248,244, 130,224,214, 76,170,162},
+  {234,220,255, 194,164,240, 140,112,190}, {255,222,238, 244,164,204, 196,110,152}, {255,232,200, 250,190,120, 200,140,70},
+  {255,250,200, 246,226,120, 196,176,70}, {255,212,208, 240,140,132, 190,88,80}, {240,242,245, 200,205,212, 150,156,166},
+  {255,255,255, 229,229,229, 184,184,184}};
++ (NSArray *)bubbleColorNames { return [NSArray arrayWithObjects:WAT(@"Verde"), WAT(@"Azzurro"), WAT(@"Turchese"), WAT(@"Viola"), WAT(@"Rosa"), WAT(@"Arancio"), WAT(@"Giallo"), WAT(@"Rosso"), WAT(@"Grigio"), WAT(@"Bianco"), nil]; }
+static int BubIdx(BOOL out) {
+  NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:out ? @"wa_bubout" : @"wa_bubin"];
+  int i = n ? [n intValue] : (out ? 0 : 9); return i < 0 || i > 9 ? (out ? 0 : 9) : i;
+}
++ (int)bubbleColorIndexOutgoing:(BOOL)out { return BubIdx(out); }
++ (void)setBubbleColorIndex:(int)i outgoing:(BOOL)out {
+  [[NSUserDefaults standardUserDefaults] setInteger:i forKey:out ? @"wa_bubout" : @"wa_bubin"]; [[NSUserDefaults standardUserDefaults] synchronize];
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"WABubbleColorChanged" object:nil];
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil];       // open chats redraw their bubbles right away
+}
+static NSString *sCurChat = nil;
++ (void)setCurrentChat:(NSString *)cid { sCurChat = [cid copy]; }
++ (int)chatBubbleIndex:(NSString *)cid outgoing:(BOOL)out {
+  if (![cid length]) return -1;
+  NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:[NSString stringWithFormat:@"wa_cb%@_%@", out ? @"o" : @"i", cid]];
+  int i = n ? [n intValue] : -1; return i < 0 || i > 9 ? -1 : i;
+}
++ (void)setChatBubbleIndex:(int)i outgoing:(BOOL)out forChat:(NSString *)cid {
+  if (![cid length]) return;
+  NSString *k = [NSString stringWithFormat:@"wa_cb%@_%@", out ? @"o" : @"i", cid];
+  if (i < 0) [[NSUserDefaults standardUserDefaults] removeObjectForKey:k]; else [[NSUserDefaults standardUserDefaults] setInteger:i forKey:k];
+  [[NSUserDefaults standardUserDefaults] synchronize];
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"WABubbleColorChanged" object:nil];
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil];
+}
++ (UIImage *)bubbleForOutgoing:(BOOL)out { int o = [self chatBubbleIndex:sCurChat outgoing:out]; return [self bubbleIndex:(o >= 0 ? o : BubIdx(out)) outgoing:out]; }
++ (UIImage *)trashIcon:(CGFloat)s color:(UIColor *)col {
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(s, s), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  [col setFill]; [col setStroke];
+  CGFloat u = s / 20.0;
+  CGContextFillRect(c, CGRectMake(3 * u, 4 * u, 14 * u, 2 * u));                      // lid
+  UIBezierPath *h = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(7.5 * u, 1.5 * u, 5 * u, 3 * u) cornerRadius:u]; h.lineWidth = 1.6 * u; [h stroke];   // handle
+  UIBezierPath *b = [UIBezierPath bezierPath];                                         // body
+  [b moveToPoint:CGPointMake(4.5 * u, 7.5 * u)]; [b addLineToPoint:CGPointMake(15.5 * u, 7.5 * u)];
+  [b addLineToPoint:CGPointMake(14.5 * u, 18 * u)]; [b addLineToPoint:CGPointMake(5.5 * u, 18 * u)]; [b closePath]; [b fill];
+  CGContextSetBlendMode(c, kCGBlendModeClear);
+  CGFloat xs[3] = {7.6 * u, 10 * u, 12.4 * u}; int i;
+  for (i = 0; i < 3; i++) CGContextFillRect(c, CGRectMake(xs[i] - 0.5 * u, 9.5 * u, 1.1 * u, 6.5 * u));
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  return img;
+}
++ (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out {
+  return [self bubbleIndex:i outgoing:out round:[[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"]];
+}
++ (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out round:(BOOL)round {
+  static UIImage *cache[2][2][10];
+  int rs = round ? 1 : 0;
+  if (i < 0 || i > 9) i = out ? 0 : 9;
+  if (!cache[rs][out ? 1 : 0][i]) {
+    const int *q = kBub[i];
+    cache[rs][out ? 1 : 0][i] = [self bubbleTop:WA_RGB(q[0], q[1], q[2]) bottom:WA_RGB(q[3], q[4], q[5]) border:WA_RGB(q[6], q[7], q[8]) tailRight:out round:round];
+  }
+  return cache[rs][out ? 1 : 0][i];
+}
++ (UIImage *)bubbleOutgoing { return [self bubbleForOutgoing:YES]; }
++ (UIImage *)bubbleIncoming { return [self bubbleForOutgoing:NO]; }
+
++ (UIImage *)sendButtonImage {
+  CGSize sz = CGSizeMake(44, 30);
+  UIGraphicsBeginImageContextWithOptions(sz, NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0.5, 0.5, 43, 29) cornerRadius:8];
+  CGContextSaveGState(c);
+  [p addClip];
+  [self fillRect:CGRectMake(0, 0, 44, 30) top:WA_RGB(140, 195, 245) bottom:WA_RGB(31, 111, 208)];
+  CGContextClipToRect(c, CGRectMake(0, 0, 44, 15));
+  [self fillRect:CGRectMake(0, 0, 44, 15) top:[UIColor colorWithRed:1 green:1 blue:1 alpha:0.45] bottom:[UIColor colorWithRed:1 green:1 blue:1 alpha:0.05]];
+  CGContextRestoreGState(c);
+  [WA_RGB(27, 79, 147) setStroke];
+  [p stroke];
+  [[UIColor whiteColor] setFill];
+  UIBezierPath *a = [UIBezierPath bezierPath];       // paper airplane
+  [a moveToPoint:CGPointMake(11, 15)]; [a addLineToPoint:CGPointMake(34, 6)];
+  [a addLineToPoint:CGPointMake(27, 24)]; [a addLineToPoint:CGPointMake(20, 18)]; [a closePath];
+  [a fill];
+  [WA_RGB(150, 190, 235) setFill];
+  UIBezierPath *f = [UIBezierPath bezierPath];       // fold shading
+  [f moveToPoint:CGPointMake(20, 18)]; [f addLineToPoint:CGPointMake(34, 6)]; [f addLineToPoint:CGPointMake(22, 24)]; [f closePath];
+  [f fill];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return img;
+}
+
++ (UIImage *)micImageActive:(BOOL)active {
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(28, 28), NO, 0);
+  UIColor *col = active ? WA_RGB(220, 40, 30) : WA_RGB(70, 86, 110);
+  [col setFill]; [col setStroke];
+  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(10, 2, 8, 15) cornerRadius:4] fill];
+  UIBezierPath *u = [UIBezierPath bezierPathWithArcCenter:CGPointMake(14, 12) radius:7.5 startAngle:0 endAngle:M_PI clockwise:YES];
+  u.lineWidth = 2; [u stroke];
+  [[UIBezierPath bezierPathWithRect:CGRectMake(13, 19.5, 2, 4)] fill];
+  [[UIBezierPath bezierPathWithRect:CGRectMake(9, 23.5, 10, 2)] fill];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return img;
+}
+
++ (UIView *)titleViewWithText:(NSString *)text {
+  UIFont *f = [UIFont boldSystemFontOfSize:19];
+  CGFloat tw = ceilf([text sizeWithFont:f].width);
+  if (tw > 150) tw = 150;                       // stays clear of the back button and the right-hand buttons
+  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, tw + 4, 30)];
+  UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, tw + 4, 30)];
+  l.textAlignment = NSTextAlignmentCenter; l.lineBreakMode = NSLineBreakByTruncatingTail;
+  l.text = text; l.font = f; l.textColor = [UIColor whiteColor]; l.backgroundColor = [UIColor clearColor];
+  l.shadowColor = [UIColor colorWithRed:0 green:0 blue:0 alpha:0.5]; l.shadowOffset = CGSizeMake(0, -1);
+  [v addSubview:l];
+  return v;
+}
+
++ (UIImage *)avatarForName:(NSString *)name size:(CGFloat)s {
+  static NSCache *cache = nil;
+  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = 120; }
+  NSString *key = [NSString stringWithFormat:@"%@|%.0f", name ? name : @"", s];
+  UIImage *hit = [cache objectForKey:key];
+  if (hit) return hit;
+  static const CGFloat pal[6][6] = {
+    {240,176,96, 224,144,58}, {124,199,133, 74,154,85}, {176,138,224, 138,95,192},
+    {224,120,144, 201,80,107}, {111,176,224, 63,143,196}, {168,184,96, 123,138,58}};
+  NSUInteger idx = [name length] ? ([name characterAtIndex:0] % 6) : 0;
+  const CGFloat *q = pal[idx];
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(s, s), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0.5, 0.5, s - 1, s - 1) cornerRadius:s * 0.12];
+  CGContextSaveGState(c);
+  [p addClip];
+  [self fillRect:CGRectMake(0, 0, s, s) top:WA_RGB(q[0], q[1], q[2]) bottom:WA_RGB(q[3], q[4], q[5])];
+  CGContextRestoreGState(c);
+  [[UIColor colorWithRed:0 green:0 blue:0 alpha:0.35] setStroke];
+  [p stroke];
+  NSString *ini = [name length] ? [[name substringToIndex:1] uppercaseString] : @"?";
+  [[UIColor whiteColor] set];
+  [ini drawInRect:CGRectMake(0, s * 0.2, s, s * 0.7) withFont:[UIFont boldSystemFontOfSize:s * 0.5]
+    lineBreakMode:NSLineBreakByClipping alignment:NSTextAlignmentCenter];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  if (img) [cache setObject:img forKey:key];
+  return img;
+}
+
++ (UIImage *)tabIcon:(int)w {
+  if (w == 4) {                                                       // the supplied handset artwork (alpha mask)
+    static UIImage *ci = nil;
+    if (!ci) { NSString *pp = [[NSBundle mainBundle] pathForResource:@"tab_calls" ofType:@"png"]; UIImage *raw = pp ? [UIImage imageWithContentsOfFile:pp] : nil; if (raw) ci = [UIImage imageWithCGImage:raw.CGImage scale:2 orientation:UIImageOrientationUp]; }
+    if (ci) return ci;
+  }
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(30, 30), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  [[UIColor blackColor] setFill];
+  [[UIColor blackColor] setStroke];
+  if (w == 0) {          // chat bubble
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(3, 5, 24, 17) cornerRadius:6] fill];
+    UIBezierPath *t = [UIBezierPath bezierPath];
+    [t moveToPoint:CGPointMake(9, 20)]; [t addLineToPoint:CGPointMake(8, 27)]; [t addLineToPoint:CGPointMake(16, 20)];
+    [t fill];
+  } else if (w == 1) {   // contacts
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10, 3, 10, 10)] fill];
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(5, 15, 20, 11) cornerRadius:5] fill];
+  } else if (w == 2) {   // gear: eight trapezoid teeth around a body with a centre hole
+    UIBezierPath *g = [UIBezierPath bezierPath]; int i;
+    for (i = 0; i < 8; i++) {
+      CGFloat a0 = i * M_PI / 4, tw = 0.20, bw = 0.31, ro = 14, ri = 10.2;
+      CGPoint p1 = CGPointMake(15 + ri * cos(a0 - bw), 15 + ri * sin(a0 - bw)), p2 = CGPointMake(15 + ro * cos(a0 - tw), 15 + ro * sin(a0 - tw));
+      CGPoint p3 = CGPointMake(15 + ro * cos(a0 + tw), 15 + ro * sin(a0 + tw)), p4 = CGPointMake(15 + ri * cos(a0 + bw), 15 + ri * sin(a0 + bw));
+      if (i == 0) [g moveToPoint:p1]; else [g addLineToPoint:p1];
+      [g addLineToPoint:p2]; [g addLineToPoint:p3]; [g addLineToPoint:p4];
+      [g addArcWithCenter:CGPointMake(15, 15) radius:ri startAngle:a0 + bw endAngle:a0 + M_PI / 4 - bw clockwise:YES];
+    }
+    [g closePath];
+    [g appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10.2, 10.2, 9.6, 9.6)]];
+    g.usesEvenOddFillRule = YES; [g fill];
+  } else if (w == 4) {   // calls: phone handset
+    CGContextTranslateCTM(c, 1, 1);
+    WADrawHandset();
+  } else if (w == 5) {   // status: ring made of three arcs around a solid dot
+    int i; for (i = 0; i < 3; i++) {
+      CGFloat a0 = -M_PI / 2 + i * 2 * M_PI / 3 + 0.22;
+      UIBezierPath *arc = [UIBezierPath bezierPathWithArcCenter:CGPointMake(15, 15) radius:11.5 startAngle:a0 endAngle:a0 + 2 * M_PI / 3 - 0.44 clockwise:YES];
+      arc.lineWidth = 3; arc.lineCapStyle = kCGLineCapRound; [arc stroke];
+    }
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(9.5, 9.5, 11, 11)] fill];
+  } else {               // profile: person inside a ring
+    UIBezierPath *ring = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(3, 3, 24, 24)];
+    ring.lineWidth = 2.2; [ring stroke];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10.5, 7.5, 9, 9)] fill];
+    CGContextSaveGState(c); [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(5, 5, 20, 20)] addClip];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(6.5, 18, 17, 14)] fill];
+    CGContextRestoreGState(c);
+  }
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return img;
+}
+
++ (UIImage *)scaled:(UIImage *)img max:(CGFloat)m {
+  CGSize s = img.size;
+  CGFloat sc = MIN(1.0, m / MAX(s.width, s.height));
+  if (sc >= 1.0) return img;
+  CGSize n = CGSizeMake(floorf(s.width * sc), floorf(s.height * sc));
+  UIGraphicsBeginImageContextWithOptions(n, NO, 1.0);
+  [img drawInRect:CGRectMake(0, 0, n.width, n.height)];
+  UIImage *o = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return o;
+}
+
++ (NSString *)clock:(NSDate *)d {
+  static NSDateFormatter *f = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{ f = [[NSDateFormatter alloc] init]; [f setDateStyle:NSDateFormatterNoStyle]; [f setTimeStyle:NSDateFormatterShortStyle]; });
+  return [f stringFromDate:d ? d : [NSDate date]];
+}
+
++ (void)alert:(NSString *)msg {
+  UIAlertView *a = [[UIAlertView alloc] initWithTitle:nil message:msg delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil];
+  [a show];
+}
+
+#pragma mark - Chat chrome (wallpaper, ticks, input bar, header icons)
+
++ (CGFloat)fs:(CGFloat)size {
+  return (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) ? floorf(size * 1.12f) : size;
+}
+
+// Original tiled doodle wallpaper (drawn in code, no third-party artwork): faint line icons on warm beige.
++ (UIColor *)chatWallpaper {
+  static UIColor *col = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    const CGFloat T = 150;
+    UIGraphicsBeginImageContextWithOptions(CGSizeMake(T, T), YES, 0);
+    CGContextRef g = UIGraphicsGetCurrentContext();
+    [WA_RGB(226, 219, 205) setFill];
+    CGContextFillRect(g, CGRectMake(0, 0, T, T));
+    UIColor *ink = [UIColor colorWithRed:0.42 green:0.37 blue:0.29 alpha:0.17];
+    [ink setStroke]; [ink setFill];
+    CGContextSetLineWidth(g, 1.4);
+    CGContextSetLineCap(g, kCGLineCapRound);
+    CGContextSetLineJoin(g, kCGLineJoinRound);
+    // type, x, y, size, rotation
+    static const CGFloat it[][5] = {
+      {1, 24, 26, 18, 0.3}, {0, 76, 20, 13, 0}, {2, 124, 30, 18, -0.3},
+      {4, 28, 76, 14, 0.4}, {3, 80, 72, 26, 0}, {5, 126, 88, 28, 0},
+      {7, 22, 126, 18, -0.5}, {6, 72, 126, 18, 0.4}, {8, 120, 128, 16, 0}, {0, 50, 104, 7, 0}
+    };
+    for (int i = 0; i < 10; i++) {
+      int type = (int)it[i][0]; CGFloat x = it[i][1], y = it[i][2], sz = it[i][3], rot = it[i][4];
+      CGContextSaveGState(g);
+      CGContextTranslateCTM(g, x, y);
+      CGContextRotateCTM(g, rot);
+      UIBezierPath *p = [UIBezierPath bezierPath];
+      p.lineWidth = 1.4; p.lineCapStyle = kCGLineCapRound; p.lineJoinStyle = kCGLineJoinRound;
+      CGFloat r = sz / 2;
+      switch (type) {
+        case 0: p = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(-r, -r, sz, sz)]; p.lineWidth = 1.4; [p stroke]; break;
+        case 1:
+          for (int k = 0; k < 5; k++) {
+            CGFloat a = -M_PI_2 + k * 4 * M_PI / 5;
+            CGPoint pt = CGPointMake(cosf(a) * r, sinf(a) * r);
+            if (k == 0) [p moveToPoint:pt]; else [p addLineToPoint:pt];
+          }
+          [p closePath]; [p stroke]; break;
+        case 2:
+          [p moveToPoint:CGPointMake(0, r * 0.9)];
+          [p addCurveToPoint:CGPointMake(0, -r * 0.35) controlPoint1:CGPointMake(-r * 1.5, r * 0.1) controlPoint2:CGPointMake(-r * 0.9, -r * 1.0)];
+          [p addCurveToPoint:CGPointMake(0, r * 0.9) controlPoint1:CGPointMake(r * 0.9, -r * 1.0) controlPoint2:CGPointMake(r * 1.5, r * 0.1)];
+          [p stroke]; break;
+        case 3:
+          p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(-r, -r * 0.7, sz, sz * 0.62) cornerRadius:5];
+          [p moveToPoint:CGPointMake(-r * 0.5, r * -0.08)]; [p addLineToPoint:CGPointMake(-r * 0.6, r * 0.5)]; [p addLineToPoint:CGPointMake(-r * 0.1, r * -0.08)];
+          p.lineWidth = 1.4; [p stroke]; break;
+        case 4:
+          [p moveToPoint:CGPointMake(-r, 0)]; [p addLineToPoint:CGPointMake(r, 0)];
+          [p moveToPoint:CGPointMake(0, -r)]; [p addLineToPoint:CGPointMake(0, r)]; [p stroke]; break;
+        case 5:
+          for (int k = 0; k <= 20; k++) {
+            CGPoint pt = CGPointMake(-r + sz * k / 20.0, sinf(k * 0.7) * 4);
+            if (k == 0) [p moveToPoint:pt]; else [p addLineToPoint:pt];
+          }
+          [p stroke]; break;
+        case 6:
+          [p moveToPoint:CGPointMake(0, -r)]; [p addLineToPoint:CGPointMake(r, r * 0.8)]; [p addLineToPoint:CGPointMake(-r, r * 0.8)];
+          [p closePath]; [p stroke]; break;
+        case 7:
+          [p addArcWithCenter:CGPointZero radius:r startAngle:M_PI * 0.25 endAngle:M_PI * 1.75 clockwise:YES];
+          [p addArcWithCenter:CGPointMake(r * 0.45, 0) radius:r * 0.78 startAngle:M_PI * 1.65 endAngle:M_PI * 0.35 clockwise:NO];
+          [p closePath]; [p stroke]; break;
+        default:
+          for (int k = 0; k < 3; k++) [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(-r + k * (r * 0.95), -2, 4, 4)] fill];
+      }
+      CGContextRestoreGState(g);
+    }
+    UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    col = [UIColor colorWithPatternImage:img];
+  });
+  return col;
+}
+
++ (UIImage *)ticksForState:(WAMsgState)st {
+  static UIImage *cache[4];
+  if (cache[st]) return cache[st];
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(20, 12), NO, 0);
+  UIColor *col = (st == WAMsgRead) ? WA_RGB(40, 150, 240) : WA_RGB(128, 134, 140);
+  [col setStroke];
+  if (st == WAMsgSending) {
+    UIBezierPath *c = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(10.5, 1.5, 9, 9)];
+    c.lineWidth = 1.2; [c stroke];
+    UIBezierPath *h = [UIBezierPath bezierPath];
+    [h moveToPoint:CGPointMake(15, 3.5)]; [h addLineToPoint:CGPointMake(15, 6)]; [h addLineToPoint:CGPointMake(17, 7)];
+    h.lineWidth = 1.2; [h stroke];
+  } else {
+    for (int k = (st == WAMsgSent ? 1 : 0); k < 2; k++) {
+      CGFloat ox = k * 4.5;
+      UIBezierPath *t = [UIBezierPath bezierPath];
+      [t moveToPoint:CGPointMake(1 + ox, 6.5)]; [t addLineToPoint:CGPointMake(4.4 + ox, 10)]; [t addLineToPoint:CGPointMake(10.8 + ox, 1.8)];
+      t.lineWidth = 1.8; t.lineCapStyle = kCGLineCapRound; t.lineJoinStyle = kCGLineJoinRound;
+      [t stroke];
+    }
+  }
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  cache[st] = img;
+  return img;
+}
+
++ (UIImage *)playBadge {
+  static UIImage *i = nil;
+  if (i) return i;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(44, 44), NO, 0);
+  UIBezierPath *c = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(1, 1, 42, 42)];
+  [[UIColor colorWithRed:0 green:0 blue:0 alpha:0.55] setFill]; [c fill];
+  [[UIColor whiteColor] setStroke]; c.lineWidth = 2; [c stroke];
+  UIBezierPath *t = [UIBezierPath bezierPath];
+  [t moveToPoint:CGPointMake(17, 12)]; [t addLineToPoint:CGPointMake(17, 32)]; [t addLineToPoint:CGPointMake(33, 22)]; [t closePath];
+  [[UIColor whiteColor] setFill]; [t fill];
+  i = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return i;
+}
+
++ (UIImage *)pillImage {
+  static UIImage *i = nil;
+  if (i) return i;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(30, 30), NO, 0);
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0.5, 0.5, 29, 29) cornerRadius:6];
+  [[UIColor whiteColor] setFill]; [p fill];
+  [WA_RGB(176, 180, 186) setStroke]; p.lineWidth = 1; [p stroke];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  i = [img resizableImageWithCapInsets:UIEdgeInsetsMake(8, 8, 8, 8) resizingMode:UIImageResizingModeStretch];
+  return i;
+}
+
++ (UIImage *)stickerButtonImage {
+  static UIImage *i = nil;
+  if (i) return i;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(32, 32), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, 30, 30) cornerRadius:7];
+  CGContextSaveGState(c); [p addClip];
+  [self fillRect:CGRectMake(0, 0, 32, 32) top:WA_RGB(172, 190, 214) bottom:WA_RGB(88, 112, 150)];
+  CGContextRestoreGState(c);
+  [WA_RGB(70, 90, 124) setStroke]; p.lineWidth = 1; [p stroke];
+  // white sticker with a peeled bottom-right corner
+  CGContextSaveGState(c);
+  CGContextSetShadowWithColor(c, CGSizeMake(0, 1), 1.5, [UIColor colorWithWhite:0 alpha:0.35].CGColor);
+  [[UIColor whiteColor] setFill];
+  UIBezierPath *s = [UIBezierPath bezierPath];
+  [s moveToPoint:CGPointMake(10, 6)]; [s addLineToPoint:CGPointMake(22, 6)]; [s addQuadCurveToPoint:CGPointMake(26, 10) controlPoint:CGPointMake(26, 6)];
+  [s addLineToPoint:CGPointMake(26, 18)]; [s addLineToPoint:CGPointMake(18, 26)]; [s addLineToPoint:CGPointMake(10, 26)];
+  [s addQuadCurveToPoint:CGPointMake(6, 22) controlPoint:CGPointMake(6, 26)]; [s addLineToPoint:CGPointMake(6, 10)]; [s addQuadCurveToPoint:CGPointMake(10, 6) controlPoint:CGPointMake(6, 6)];
+  [s closePath]; [s fill];
+  CGContextRestoreGState(c);
+  // folded corner
+  UIBezierPath *f = [UIBezierPath bezierPath];
+  [f moveToPoint:CGPointMake(26, 18)]; [f addLineToPoint:CGPointMake(18, 26)]; [f addLineToPoint:CGPointMake(18, 20.5)]; [f addQuadCurveToPoint:CGPointMake(20.5, 18) controlPoint:CGPointMake(18, 18)]; [f closePath];
+  [WA_RGB(196, 206, 222) setFill]; [f fill];
+  // face
+  [WA_RGB(70, 90, 124) setFill];
+  [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(11, 11.5, 3, 3.4)] fill];
+  [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(18, 11.5, 3, 3.4)] fill];
+  UIBezierPath *m = [UIBezierPath bezierPath]; m.lineWidth = 1.6; m.lineCapStyle = kCGLineCapRound;
+  [m moveToPoint:CGPointMake(11, 17.5)]; [m addQuadCurveToPoint:CGPointMake(21, 17.5) controlPoint:CGPointMake(16, 23)];
+  [WA_RGB(70, 90, 124) setStroke]; [m stroke];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  i = img;
+  return i;
+}
+
++ (UIImage *)attachButtonImage {
+  static UIImage *i = nil;
+  if (i) return i;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(32, 32), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, 30, 30) cornerRadius:7];
+  CGContextSaveGState(c);
+  [p addClip];
+  [self fillRect:CGRectMake(0, 0, 32, 32) top:WA_RGB(172, 190, 214) bottom:WA_RGB(88, 112, 150)];
+  CGContextRestoreGState(c);
+  [WA_RGB(70, 90, 124) setStroke]; p.lineWidth = 1; [p stroke];
+  [[UIColor whiteColor] setFill];
+  UIBezierPath *a = [UIBezierPath bezierPath];
+  [a moveToPoint:CGPointMake(16, 7)]; [a addLineToPoint:CGPointMake(24, 16)]; [a addLineToPoint:CGPointMake(19, 16)];
+  [a addLineToPoint:CGPointMake(19, 25)]; [a addLineToPoint:CGPointMake(13, 25)]; [a addLineToPoint:CGPointMake(13, 16)];
+  [a addLineToPoint:CGPointMake(8, 16)]; [a closePath];
+  [a fill];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  i = img;
+  return i;
+}
+
++ (UIImage *)navIcon:(int)which {
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(28, 28), NO, 0);
+  [[UIColor whiteColor] setFill]; [[UIColor whiteColor] setStroke];
+  if (which == 0) {            // handset
+    if (!WADrawHandsetArt(28, [UIColor whiteColor])) WADrawHandset();
+  } else if (which == 1) {     // video camera
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(2, 8, 16, 13) cornerRadius:3] fill];
+    UIBezierPath *t = [UIBezierPath bezierPath];
+    [t moveToPoint:CGPointMake(19.5, 12)]; [t addLineToPoint:CGPointMake(26, 8)]; [t addLineToPoint:CGPointMake(26, 21)]; [t addLineToPoint:CGPointMake(19.5, 17)];
+    [t closePath]; [t fill];
+  } else {                     // info
+    UIBezierPath *ring = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(3, 3, 22, 22)];
+    ring.lineWidth = 2; [ring stroke];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(12.4, 7.2, 3.4, 3.4)] fill];
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(12.5, 12, 3, 9) cornerRadius:1] fill];
+  }
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return img;
+}
+
++ (NSInteger)daysAgo:(NSDate *)d {
+  NSCalendar *cal = [NSCalendar currentCalendar];
+  unsigned u = NSYearCalendarUnit | NSMonthCalendarUnit | NSDayCalendarUnit;
+  NSDate *a = [cal dateFromComponents:[cal components:u fromDate:d]];
+  NSDate *b = [cal dateFromComponents:[cal components:u fromDate:[NSDate date]]];
+  if (!a || !b) return 99;
+  return (NSInteger)floor([b timeIntervalSinceDate:a] / 86400.0 + 0.5);
+}
+
++ (NSString *)listDate:(NSDate *)d {
+  if (!d) return @"";
+  NSInteger n = [self daysAgo:d];
+  static NSDateFormatter *wd = nil, *full = nil;
+  if (!wd) {
+    wd = [[NSDateFormatter alloc] init]; [wd setDateFormat:@"EEEE"];
+    full = [[NSDateFormatter alloc] init]; [full setDateFormat:@"dd/MM/yyyy"];
+  }
+  if (n <= 0) return [self clock:d];
+  if (n == 1) return WAT(@"Yesterday");
+  if (n < 7) return [wd stringFromDate:d];
+  return [full stringFromDate:d];
+}
+
++ (NSString *)lastSeen:(NSDate *)d {
+  if (!d) return @"";
+  NSInteger n = [self daysAgo:d];
+  static NSDateFormatter *f = nil;
+  if (!f) { f = [[NSDateFormatter alloc] init]; [f setDateFormat:@"dd/MM/yy"]; }
+  if (n <= 0) return [NSString stringWithFormat:WAT(@"visto alle %@"), [self clock:d]];
+  if (n == 1) return [NSString stringWithFormat:WAT(@"visto ieri %@"), [self clock:d]];
+  return [NSString stringWithFormat:WAT(@"visto %@ %@"), [f stringFromDate:d], [self clock:d]];
+}
+
+#pragma mark - Skeuomorphic helpers
+
+// Speech bubble with a white X, used for "message not compatible" bubbles.
++ (UIImage *)unsupportedIcon {
+  static UIImage *i = nil;
+  if (i) return i;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(34, 32), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, 32, 24) cornerRadius:4];
+  [p moveToPoint:CGPointMake(7, 25)]; [p addLineToPoint:CGPointMake(6, 31)]; [p addLineToPoint:CGPointMake(15, 25)];
+  CGContextSaveGState(c);
+  [p addClip];
+  [self fillRect:CGRectMake(0, 0, 34, 32) top:WA_RGB(104, 148, 204) bottom:WA_RGB(52, 100, 170)];
+  CGContextRestoreGState(c);
+  [WA_RGB(40, 80, 140) setStroke]; p.lineWidth = 1; [p stroke];
+  [[UIColor whiteColor] setStroke];
+  UIBezierPath *x = [UIBezierPath bezierPath];
+  [x moveToPoint:CGPointMake(11, 7)]; [x addLineToPoint:CGPointMake(23, 19)];
+  [x moveToPoint:CGPointMake(23, 7)]; [x addLineToPoint:CGPointMake(11, 19)];
+  x.lineWidth = 3.4; x.lineCapStyle = kCGLineCapRound; [x stroke];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  i = img;
+  return i;
+}
+
+// Glossy, stretchable rounded button background (green / red / blue / grey).
++ (UIImage *)glossyButtonTop:(UIColor *)top bottom:(UIColor *)bottom border:(UIColor *)border {
+  CGFloat W = 30, H = 44;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(W, H), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0.5, 0.5, W - 1, H - 1) cornerRadius:9];
+  CGContextSaveGState(c);
+  [p addClip];
+  [self fillRect:CGRectMake(0, 0, W, H) top:top bottom:bottom];
+  // No gloss baked into the stretchable image: a stretched gloss edge showed up as a white line. The gloss is a separate gradient layer (see glossyButton:).
+  CGContextRestoreGState(c);
+  [border setStroke]; p.lineWidth = 1; [p stroke];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return [img resizableImageWithCapInsets:UIEdgeInsetsMake(12, 12, 12, 12) resizingMode:UIImageResizingModeStretch];
+}
+
++ (UIButton *)glossyButton:(NSString *)title top:(UIColor *)top bottom:(UIColor *)bottom border:(UIColor *)border frame:(CGRect)f {
+  UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom];
+  b.frame = f;
+  [b setBackgroundImage:[self glossyButtonTop:top bottom:bottom border:border] forState:UIControlStateNormal];
+  [b setTitle:title forState:UIControlStateNormal];
+  b.titleLabel.font = [UIFont boldSystemFontOfSize:[self fs:17]];
+  b.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+  b.titleLabel.shadowOffset = CGSizeMake(0, -1);
+  [b setTitleShadowColor:[UIColor colorWithRed:0 green:0 blue:0 alpha:0.45] forState:UIControlStateNormal];
+  [b setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+  b.contentEdgeInsets = UIEdgeInsetsMake(0, 10, 0, 10);
+  WAGlossView *g = [[WAGlossView alloc] initWithFrame:CGRectMake(1, 1, f.size.width - 2, floorf((f.size.height - 2) / 2))];
+  g.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  g.userInteractionEnabled = NO;
+  [b insertSubview:g atIndex:0];
+  return b;
+}
+
+// Embossed "leather" panel used on the welcome / pairing screens.
++ (UIImage *)panelImage {
+  static UIImage *i = nil;
+  if (i) return i;
+  CGFloat W = 40, H = 40;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(W, H), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, W - 2, H - 2) cornerRadius:12];
+  CGContextSaveGState(c);
+  CGContextSetShadowWithColor(c, CGSizeMake(0, 2), 4, [[UIColor colorWithRed:0 green:0 blue:0 alpha:0.55] CGColor]);
+  [WA_RGB(244, 241, 232) setFill];
+  [p fill];
+  CGContextRestoreGState(c);
+  CGContextSaveGState(c);
+  [p addClip];
+  [self fillRect:CGRectMake(0, 0, W, H) top:WA_RGB(252, 250, 244) bottom:WA_RGB(226, 222, 210)];
+  CGContextRestoreGState(c);
+  [WA_RGB(120, 114, 100) setStroke]; p.lineWidth = 1; [p stroke];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  i = [img resizableImageWithCapInsets:UIEdgeInsetsMake(16, 16, 16, 16) resizingMode:UIImageResizingModeStretch];
+  return i;
+}
+
+// Placeholder map tile (grid + roads + pin) while the real MapKit preview loads or when it cannot.
++ (UIImage *)mapPlaceholderSize:(CGSize)sz {
+  UIGraphicsBeginImageContextWithOptions(sz, YES, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  [WA_RGB(232, 228, 216) setFill]; CGContextFillRect(c, CGRectMake(0, 0, sz.width, sz.height));
+  [WA_RGB(250, 248, 240) setStroke]; CGContextSetLineWidth(c, 6);
+  for (CGFloat x = 20; x < sz.width; x += 58) { CGContextMoveToPoint(c, x, 0); CGContextAddLineToPoint(c, x + 18, sz.height); }
+  for (CGFloat y = 24; y < sz.height; y += 44) { CGContextMoveToPoint(c, 0, y); CGContextAddLineToPoint(c, sz.width, y - 10); }
+  CGContextStrokePath(c);
+  CGFloat px = sz.width / 2, py = sz.height / 2;
+  [WA_RGB(210, 56, 48) setFill];
+  [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(px - 8, py - 26, 16, 16)] fill];
+  UIBezierPath *t = [UIBezierPath bezierPath];
+  [t moveToPoint:CGPointMake(px - 7, py - 14)]; [t addLineToPoint:CGPointMake(px, py)]; [t addLineToPoint:CGPointMake(px + 7, py - 14)];
+  [t fill];
+  [[UIColor whiteColor] setFill];
+  [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(px - 3, py - 21, 6, 6)] fill];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return img;
+}
+@end
+
+#pragma mark - Emoji newer than iOS 6
+
+BOOL gWARecording = NO;
+static BOOL EmojiOK(UTF32Char cp) {
+  if (cp >= 0x1F1E6 && cp <= 0x1F1FF) return YES;
+  static CTFontRef f = NULL; static NSMutableDictionary *seen = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{ f = CTFontCreateWithName(CFSTR("AppleColorEmoji"), 14, NULL); seen = [NSMutableDictionary dictionary]; });
+  NSNumber *k = [NSNumber numberWithUnsignedInt:cp]; NSNumber *hit = [seen objectForKey:k]; if (hit) return [hit boolValue];
+  UniChar ch[2]; CGGlyph g[2] = {0, 0};
+  ch[0] = (UniChar)(0xD800 + ((cp - 0x10000) >> 10)); ch[1] = (UniChar)(0xDC00 + ((cp - 0x10000) & 0x3FF));
+  BOOL ok = f ? (CTFontGetGlyphsForCharacters(f, ch, g, 2) && g[0] != 0) : YES;
+  [seen setObject:[NSNumber numberWithBool:ok] forKey:k];
+  return ok;
+}
+@implementation WAUI (Emoji)
++ (NSString *)emojiFix:(NSString *)s {
+  NSUInteger n = [s length]; if (n < 2) return s;
+  BOOL any = NO; NSUInteger i;
+  for (i = 0; i < n; i++) { unichar ch = [s characterAtIndex:i]; if (ch >= 0xD83C && ch <= 0xD83E) { any = YES; break; } }
+  if (!any) return s;
+  static NSCache *cache = nil; static NSDictionary *map = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    cache = [[NSCache alloc] init];
+    map = [NSDictionary dictionaryWithObjectsAndKeys:
+      @"\U0001F603", [NSNumber numberWithUnsignedInt:0x1F600], @"☺", [NSNumber numberWithUnsignedInt:0x1F642], @"\U0001F609", [NSNumber numberWithUnsignedInt:0x1F643],
+      @"\U0001F612", [NSNumber numberWithUnsignedInt:0x1F644], @"\U0001F61E", [NSNumber numberWithUnsignedInt:0x1F641], @"\U0001F602", [NSNumber numberWithUnsignedInt:0x1F923],
+      @"\U0001F60D", [NSNumber numberWithUnsignedInt:0x1F929], @"\U0001F60D", [NSNumber numberWithUnsignedInt:0x1F970], @"\U0001F622", [NSNumber numberWithUnsignedInt:0x1F972],
+      @"\U0001F622", [NSNumber numberWithUnsignedInt:0x1F979], @"\U0001F622", [NSNumber numberWithUnsignedInt:0x1F97A], @"\U0001F60A", [NSNumber numberWithUnsignedInt:0x1F917],
+      @"\U0001F610", [NSNumber numberWithUnsignedInt:0x1F914], @"\U0001F633", [NSNumber numberWithUnsignedInt:0x1F92D], @"\U0001F636", [NSNumber numberWithUnsignedInt:0x1F92B],
+      @"\U0001F612", [NSNumber numberWithUnsignedInt:0x1F928], @"\U0001F610", [NSNumber numberWithUnsignedInt:0x1F9D0], @"\U0001F389", [NSNumber numberWithUnsignedInt:0x1F973],
+      @"\U0001F635", [NSNumber numberWithUnsignedInt:0x1F974], @"\U0001F613", [NSNumber numberWithUnsignedInt:0x1F975], @"\U0001F628", [NSNumber numberWithUnsignedInt:0x1F976],
+      @"\U0001F631", [NSNumber numberWithUnsignedInt:0x1F92F], @"\U0001F637", [NSNumber numberWithUnsignedInt:0x1F927], @"\U0001F637", [NSNumber numberWithUnsignedInt:0x1F912],
+      @"\U0001F637", [NSNumber numberWithUnsignedInt:0x1F915], @"\U0001F60D", [NSNumber numberWithUnsignedInt:0x1F911], @"❤", [NSNumber numberWithUnsignedInt:0x1F90D],
+      @"❤", [NSNumber numberWithUnsignedInt:0x1F90E], @"\U0001F49B", [NSNumber numberWithUnsignedInt:0x1F9E1], @"✌", [NSNumber numberWithUnsignedInt:0x1F91E],
+      @"✌", [NSNumber numberWithUnsignedInt:0x1F91F], @"✌", [NSNumber numberWithUnsignedInt:0x1F918], @"\U0001F44D", [NSNumber numberWithUnsignedInt:0x1F919],
+      @"\U0001F44F", [NSNumber numberWithUnsignedInt:0x1F91D], @"\U0001F44A", [NSNumber numberWithUnsignedInt:0x1F90C], @"\U0001F44C", [NSNumber numberWithUnsignedInt:0x1F90F],
+      @"\U0001F605", [NSNumber numberWithUnsignedInt:0x1F972], @"\U0001F60F", [NSNumber numberWithUnsignedInt:0x1F978], @"\U0001F60E", [NSNumber numberWithUnsignedInt:0x1F920],
+      @"\U0001F4A9", [NSNumber numberWithUnsignedInt:0x1F921], @"\U0001F60B", [NSNumber numberWithUnsignedInt:0x1F924], @"\U0001F60C", [NSNumber numberWithUnsignedInt:0x1F971],
+      @"\U0001F40D", [NSNumber numberWithUnsignedInt:0x1F98E], @"\U0001F41B", [NSNumber numberWithUnsignedInt:0x1F997], @"\U0001F43A", [NSNumber numberWithUnsignedInt:0x1F98A],
+      @"\U0001F431", [NSNumber numberWithUnsignedInt:0x1F981], @"\U0001F437", [NSNumber numberWithUnsignedInt:0x1F993], @"\U0001F34E", [NSNumber numberWithUnsignedInt:0x1F95D],
+      @"\U0001F354", [NSNumber numberWithUnsignedInt:0x1F32F], @"\U0001F355", [NSNumber numberWithUnsignedInt:0x1F959], @"\U0001F37A", [NSNumber numberWithUnsignedInt:0x1F942],
+      @"\U0001F37A", [NSNumber numberWithUnsignedInt:0x1F943], @"⚽", [NSNumber numberWithUnsignedInt:0x1F945], @"\U0001F3C6", [NSNumber numberWithUnsignedInt:0x1F947],
+      @"\U0001F3C6", [NSNumber numberWithUnsignedInt:0x1F948], @"\U0001F3C6", [NSNumber numberWithUnsignedInt:0x1F949], @"\U0001F6AB", [NSNumber numberWithUnsignedInt:0x1F6D1],
+      @"\U0001F697", [NSNumber numberWithUnsignedInt:0x1F6FB], @"\U0001F4A9", [NSNumber numberWithUnsignedInt:0x1F9A0], @"\U0001F4A1", [NSNumber numberWithUnsignedInt:0x1F9E0],
+      nil];
+  });
+  NSString *hit = [cache objectForKey:s]; if (hit) return hit;
+  NSMutableString *out = [NSMutableString stringWithCapacity:n];
+  for (i = 0; i < n; i++) {
+    unichar ch = [s characterAtIndex:i];
+    if (ch >= 0xD83C && ch <= 0xD83E && i + 1 < n) {
+      unichar lo = [s characterAtIndex:i + 1];
+      if (lo >= 0xDC00 && lo <= 0xDFFF) {
+        UTF32Char cp = 0x10000 + (((UTF32Char)ch - 0xD800) << 10) + ((UTF32Char)lo - 0xDC00); i++;
+        if (cp >= 0x1F3FB && cp <= 0x1F3FF) continue;                       // skin tone modifiers show as squares: keep the base emoji only
+        if (EmojiOK(cp)) { [out appendFormat:@"%C%C", ch, lo]; continue; }
+        NSString *r = [map objectForKey:[NSNumber numberWithUnsignedInt:cp]];
+        [out appendString:r ? r : @"❔"];
+        continue;
+      }
+    }
+    if (ch == 0x200D) continue;                                             // joiner of combined emoji: show the parts instead of a square
+    [out appendFormat:@"%C", ch];
+  }
+  [cache setObject:out forKey:s];
+  return out;
+}
+@end
