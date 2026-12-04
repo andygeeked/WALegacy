@@ -1394,5 +1394,11 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>🚫 You deleted this message</string>
 	<key>🚫 Questo messaggio è stato eliminato</key>
 	<string>🚫 This message was deleted</string>
+	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
+	<string>On iOS 7 and later the app keeps the classic iOS 6 look with readable text</string>
+	<key>Versione 1.0.1</key>
+	<string>Version 1.0.1</string>
+	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
+	<string>On iOS 7 and later the text has the same size as on iOS 6 and stays inside its boxes</string>
 </dict>
 </plist>

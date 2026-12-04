@@ -53,6 +53,8 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 @end
 void WACheckForUpdate(BOOL force);              // asks the project site if a newer WALegacy build (or a new WhatsApp web version) exists; alerts the user
 void WASetRevision(int rev);                    // WhatsApp web revision announced by the site (fixes 405 without a new build)
+BOOL WAFlatUIKit(void);                         // YES on iOS 7+ when UIKit would use the flat look
+void WAInstallClassicLook(void);                // forces the classic iOS 6 bars/colours on iOS 7+ (no-op elsewhere)
 extern BOOL gWARecording;                                   // a voice note is being recorded: no incoming-message sounds
 @interface WAUI (Emoji)
 + (NSString *)emojiFix:(NSString *)s;     // emoji newer than iOS 6 -> the nearest one iOS 6 can draw (no more empty squares)

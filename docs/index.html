@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WALegacy &ndash; WhatsApp for iOS 6</title>
+<title>WALegacy &ndash; unofficial companion client for iOS 6</title>
 <meta name="description" content="WALegacy is an unofficial, native companion client for WhatsApp with the classic iOS 6 look, for jailbroken iPhone, iPod touch and iPad.">
 <link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
 <link rel="stylesheet" href="style.css">
 
 </head><body>
-<div id="gnav"><a href="#" title="WALegacy">&#128172;</a><a class="on" href="index.html">Home</a><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#download">Download</a><a href="#specs">Tech Specs</a><a href="https://github.com/andygeeked/WALegacy">GitHub</a></div>
+<div id="gnav"><a href="#" title="WALegacy">&#128172;</a><a class="on" href="index.html">Home</a><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#download">Download</a><a href="#fixes">Fixes</a><a href="#beta">Beta</a><a href="#specs">Tech Specs</a><a href="https://github.com/andygeeked/WALegacy">GitHub</a></div>
 <div class="wrap" id="lnav"><h2><img src="img/icon.png" alt="WALegacy app icon">WALegacy</h2>
 <nav><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#specs">Tech Specs</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a class="pill" href="#download">Download</a></nav></div>
 
@@ -37,7 +37,7 @@ for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0'
 </script>
 <div id="devices"><div class="wrap"><h3>Made for every iOS 6 device.</h3>
 <p class="sub">WALegacy adapts to the 3.5-inch and the 4-inch iPhone, to the iPod touch and to the iPad, in portrait and landscape. It speaks English, Italian, Spanish, French, German, Portuguese, Russian and Turkish and follows your device language.</p>
-<div class="dev"><div><img class="dv" src="img/dev-iphone4s.png" alt="iPhone 3GS, 4, 4S"><b>iPhone 3GS, 4, 4S</b><small>3.5-inch screen</small></div><div><img class="dv" src="img/dev-iphone5.png" alt="iPhone 5"><b>iPhone 5 and 5s</b><small>4-inch screen, full height</small><span class="soon">In progress</span></div><div><img class="dv" src="img/dev-ipod.png" alt="iPod touch (4th gen)"><b>iPod touch (4th gen)</b><small>3.5-inch Retina</small></div><div><img class="dv" src="img/dev-ipad.png" alt="iPad 2, 3, 4 and mini"><b>iPad 2, 3, 4 and mini</b><small>Two-column layout</small></div></div><p class="note">Main testing on iPhone 4S and iPad. The 4-inch iPhone 5 and 5s layout is in progress and still being tested. Other iOS 6 devices are supported by design; please report anything odd on GitHub.</p></div></div>
+<div class="dev"><div><img class="dv" src="img/dev-iphone4s.png" alt="iPhone 3GS, 4, 4S"><b>iPhone 3GS, 4, 4S</b><small>3.5-inch screen</small></div><div><img class="dv" src="img/dev-iphone5.png" alt="iPhone 5"><b>iPhone 5 and 5s</b><small>4-inch screen, full height</small></div><div><img class="dv" src="img/dev-ipod.png" alt="iPod touch (4th gen)"><b>iPod touch (4th gen)</b><small>3.5-inch Retina</small></div><div><img class="dv" src="img/dev-ipad.png" alt="iPad 2, 3, 4 and mini"><b>iPad 2, 3, 4 and mini</b><small>Two-column layout</small></div></div><p class="note">Main testing on iPhone 4S and iPad. The 4-inch iPhone 5 and 5s layout is ready too. Other iOS 6 devices are supported by design; please report anything odd on GitHub.</p></div></div>
 
 <div id="all"><div class="wrap"><h3>Everything it does.</h3><div class="cols">
 <div><h4>Chat</h4><ul><li>1:1 chats and groups</li><li>Reply with quote</li><li>Forward to many chats</li><li>Delete for me / for everyone</li><li>Edit within 15 minutes</li><li>Emoji reactions</li><li>Polls: create and vote</li><li>Starred messages</li><li>Search inside a chat</li><li>Link previews</li><li>View-once messages</li><li>Typing, online and read ticks</li><li>Archive, mute, block</li></ul></div>
@@ -50,6 +50,10 @@ for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0'
 <p>Free software under the GNU GPL v3 licence. Requires a jailbroken device running iOS 6. Download the latest build from GitHub, or add the repository to Cydia.</p>
 <div class="btns"><a class="pill big" href="https://github.com/andygeeked/WALegacy/releases">Download from GitHub</a><a class="pill big gray" href="cydia://url/https://cydia.saurik.com/api/share#?source=https://andygeeked.github.io/WALegacy/repo/">Add to Cydia</a><a class="pill big gray" href="https://github.com/andygeeked/WALegacy">View the source</a></div>
 <p class="note"><b>Unofficial.</b> WALegacy is an independent project. It is not made, endorsed or supported by WhatsApp LLC, Meta Platforms, Inc. or Apple Inc. Using an unofficial client may violate WhatsApp&rsquo;s terms and your account could be limited or banned. Use it at your own risk.</p></div></div>
+
+<div id="fixes"><div class="wrap"><h3>Bug fixes</h3><p>What changed after the first public beta. The same list is inside the app, in Settings &rsaquo; News and fixes.</p><div class="fixbox"><h4>Version 1.0.1</h4><ul><li>On iOS 7 and later the app keeps the classic iOS 6 design: dark bars, classic tab bar and your chosen colours, with readable text.</li><li>On iOS 7 and later the text now has the same size as on iOS 6 and no longer runs out of its boxes.</li></ul></div><div class="fixbox"><h4>Version 1.0 &ndash; first public beta</h4><ul><li>First release of WALegacy for iOS 6.</li></ul></div></div></div>
+
+<div id="beta"><div class="wrap"><h3>Join the beta. Send feedback.</h3><p>WALegacy is in beta. Tell me what works and what does not: it helps a lot. Both buttons open your email app with a short template. If nothing opens, write to <b>WALEGACY@proton.me</b>. Never include private chat content or WhatsApp codes.</p><div class="btns"><a class="pill big" href="mailto:WALEGACY@proton.me?subject=WALegacy%20beta%20request&amp;body=Hi!%20I%27d%20like%20to%20join%20the%20WALegacy%20beta.%0D%0A%0D%0ADevice%20%28for%20example%20iPhone%204S%29%3A%0D%0AiOS%20version%3A%0D%0A">Join the beta</a><a class="pill big gray" href="mailto:WALEGACY@proton.me?subject=WALegacy%20feedback&amp;body=What%20happened%3A%0D%0A%0D%0AWhat%20I%20expected%3A%0D%0A%0D%0ADevice%2C%20iOS%20version%20and%20app%20build%20%28Settings%20%3E%20About%29%3A%0D%0A">Send feedback</a><a class="pill big gray" href="https://github.com/andygeeked/WALegacy/issues">Report a bug on GitHub</a></div><p class="note">If you write, I receive your email address and your message. I use them only to reply. See <a href="privacy.html">Privacy</a>.</p></div></div>
 
 <div class="wrap" id="specs"><h3>Tech Specs</h3>
 <table class="sp">

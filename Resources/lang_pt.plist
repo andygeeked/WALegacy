@@ -1578,5 +1578,11 @@ Ao tocar em “Aceito” você declara ter lido e aceitado estes termos.</string
 	<string>🚫 Você apagou esta mensagem</string>
 	<key>🚫 Questo messaggio è stato eliminato</key>
 	<string>🚫 Esta mensagem foi apagada</string>
+	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
+	<string>No iOS 7 e posteriores o app mantém o visual clássico do iOS 6 com textos legíveis</string>
+	<key>Versione 1.0.1</key>
+	<string>Versão 1.0.1</string>
+	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
+	<string>No iOS 7 e posteriores os textos têm o mesmo tamanho do iOS 6 e ficam dentro das caixas</string>
 </dict>
 </plist>

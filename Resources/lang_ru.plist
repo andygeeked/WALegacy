@@ -1604,5 +1604,11 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>🚫 Вы удалили это сообщение</string>
 	<key>🚫 Questo messaggio è stato eliminato</key>
 	<string>🚫 Это сообщение было удалено</string>
+	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
+	<string>На iOS 7 и новее приложение сохраняет классический вид iOS 6 с читаемым текстом</string>
+	<key>Versione 1.0.1</key>
+	<string>Версия 1.0.1</string>
+	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
+	<string>На iOS 7 и новее текст имеет тот же размер, что и на iOS 6, и не выходит за рамки</string>
 </dict>
 </plist>

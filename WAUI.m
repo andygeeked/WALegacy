@@ -815,3 +815,73 @@ static BOOL EmojiOK(UTF32Char cp) {
   return out;
 }
 @end
+
+
+#pragma mark - Classic iOS 6 look on iOS 7 and later
+#import <objc/runtime.h>
+#import <dlfcn.h>
+
+// YES when UIKit would draw the flat iOS 7+ look for this app (the binary is declared as built with iOS 7+ SDK).
+BOOL WAFlatUIKit(void) {
+  static int r = -1;
+  if (r >= 0) return r == 1;
+  r = 0;
+  if ([[[UIDevice currentDevice] systemVersion] floatValue] >= 7.0f) {
+    typedef uint32_t (*SdkFn)(void);
+    SdkFn f = (SdkFn)dlsym(RTLD_DEFAULT, "dyld_get_program_sdk_version");
+    r = (!f || f() >= 0x00070000) ? 1 : 0;       // if the binary says "built with SDK 6.x", UIKit already keeps the iOS 6 look
+  }
+  return r == 1;
+}
+
+@interface UINavigationBar (WAClassic)
+- (void)wa_setTintColor:(UIColor *)c;
+@end
+@implementation UINavigationBar (WAClassic)
+// After the swap this is setTintColor:. The app always passed the bar colour (iOS 6 meaning): use it as bar colour and keep buttons/titles white.
+- (void)wa_setTintColor:(UIColor *)c {
+  [self wa_setTintColor:[UIColor whiteColor]];
+  if (c) self.barTintColor = c;
+  self.translucent = NO;
+}
+@end
+
+
+@interface UIFont (WAClassic)
++ (UIFont *)wa_systemFontOfSize:(CGFloat)s;
++ (UIFont *)wa_boldSystemFontOfSize:(CGFloat)s;
++ (UIFont *)wa_italicSystemFontOfSize:(CGFloat)s;
+@end
+@implementation UIFont (WAClassic)
+// iOS 7+ system font is Helvetica Neue (wider); iOS 6 used Helvetica. Use Helvetica so the layouts keep their iOS 6 widths.
++ (UIFont *)wa_systemFontOfSize:(CGFloat)s { UIFont *f = [UIFont fontWithName:@"Helvetica" size:s]; return f ? f : [self wa_systemFontOfSize:s]; }
++ (UIFont *)wa_boldSystemFontOfSize:(CGFloat)s { UIFont *f = [UIFont fontWithName:@"Helvetica-Bold" size:s]; return f ? f : [self wa_boldSystemFontOfSize:s]; }
++ (UIFont *)wa_italicSystemFontOfSize:(CGFloat)s { UIFont *f = [UIFont fontWithName:@"Helvetica-Oblique" size:s]; return f ? f : [self wa_italicSystemFontOfSize:s]; }
+@end
+
+static void WASwapClass(SEL a, SEL b) {
+  Method m1 = class_getClassMethod([UIFont class], a), m2 = class_getClassMethod([UIFont class], b);
+  if (m1 && m2) method_exchangeImplementations(m1, m2);
+}
+
+void WAInstallClassicLook(void) {
+  if ([[[UIDevice currentDevice] systemVersion] floatValue] >= 7.0f) {   // same text size as iOS 6
+    WASwapClass(@selector(systemFontOfSize:), @selector(wa_systemFontOfSize:));
+    WASwapClass(@selector(boldSystemFontOfSize:), @selector(wa_boldSystemFontOfSize:));
+    WASwapClass(@selector(italicSystemFontOfSize:), @selector(wa_italicSystemFontOfSize:));
+  }
+  if (!WAFlatUIKit()) return;
+  Method a = class_getInstanceMethod([UINavigationBar class], @selector(setTintColor:));
+  Method b = class_getInstanceMethod([UINavigationBar class], @selector(wa_setTintColor:));
+  if (a && b) method_exchangeImplementations(a, b);
+  UIColor *tint = [WAUI navTint];
+  UINavigationBar *nb = [UINavigationBar appearance];
+  [nb setBarTintColor:tint]; [nb setTranslucent:NO];
+  [nb setTitleTextAttributes:[NSDictionary dictionaryWithObject:[UIColor whiteColor] forKey:NSForegroundColorAttributeName]];
+  UIToolbar *tb = [UIToolbar appearance];
+  [tb setBarTintColor:tint]; [tb setTintColor:[UIColor whiteColor]]; [tb setTranslucent:NO];
+  [[UISearchBar appearance] setBarTintColor:tint];
+  UITabBar *tab = [UITabBar appearance];
+  [tab setBarTintColor:[UIColor colorWithWhite:0.1f alpha:1]]; [tab setTintColor:[UIColor colorWithRed:0.25f green:0.62f blue:1 alpha:1]]; [tab setTranslucent:NO];
+  [[UIApplication sharedApplication] setStatusBarStyle:UIStatusBarStyleLightContent];
+}

@@ -1592,5 +1592,11 @@ En touchant « J’accepte » vous déclarez avoir lu et accepté ces conditions
 	<string>🚫 Tu as supprimé ce message</string>
 	<key>🚫 Questo messaggio è stato eliminato</key>
 	<string>🚫 Ce message a été supprimé</string>
+	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
+	<string>Sur iOS 7 et plus récent, l’app garde l’apparence classique d’iOS 6 avec des textes lisibles</string>
+	<key>Versione 1.0.1</key>
+	<string>Version 1.0.1</string>
+	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
+	<string>Sur iOS 7 et plus récent, les textes ont la même taille que sous iOS 6 et restent dans leurs cadres</string>
 </dict>
 </plist>

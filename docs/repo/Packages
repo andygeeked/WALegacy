@@ -53,3 +53,22 @@ Author: AndyLegacySteak <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
 Name: WALegacy
 
+Package: com.andylabs.walegacy
+Version: 1.0.1
+Architecture: iphoneos-arm
+Maintainer: AndyOldTech <WALEGACY@proton.me>
+Installed-Size: 4424
+Depends: firmware (>= 6.0)
+Filename: debs/com.andylabs.walegacy_1.0.1_iphoneos-arm.deb
+Size: 1876924
+MD5sum: e4194723ae1221f277e5aa2f810b4874
+SHA1: 079a3e994778888dd7531f11e26556be2b78d393
+SHA256: 821e50dd6207556032534812ef90c731a17ba74faa5e221c4b41203efa32c9f5
+Section: Applications
+Homepage: https://andygeeked.github.io/WALegacy/
+Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
+Author: AndyOldTech <WALEGACY@proton.me>
+Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
+Icon: file:///Applications/WALegacy.app/Icon@2x.png
+Name: WALegacy
+

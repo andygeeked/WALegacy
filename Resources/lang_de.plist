@@ -1584,5 +1584,11 @@ Mit „Akzeptieren“ erklärst du, diese Bedingungen gelesen und akzeptiert zu 
 	<string>🚫 Du hast diese Nachricht gelöscht</string>
 	<key>🚫 Questo messaggio è stato eliminato</key>
 	<string>🚫 Diese Nachricht wurde gelöscht</string>
+	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
+	<string>Unter iOS 7 und neuer behält die App den klassischen iOS-6-Look mit gut lesbaren Texten</string>
+	<key>Versione 1.0.1</key>
+	<string>Version 1.0.1</string>
+	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
+	<string>Unter iOS 7 und neuer haben Texte dieselbe Größe wie unter iOS 6 und bleiben in ihren Feldern</string>
 </dict>
 </plist>

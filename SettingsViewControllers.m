@@ -411,6 +411,10 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.1"),
+      WAT(@"Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili"),
+      WAT(@"Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Chat e messaggi"),
       WAT(@"Chat e gruppi, archivio, silenzia e blocca contatti"),
       WAT(@"Controllo aggiornamenti: l'app ti avvisa quando esce una nuova versione"),
@@ -438,7 +442,7 @@ static NSArray *ChangelogData(void) {
 
 // Slide for the setup screens: the newest changelog entry (title + first items).
 NSArray *WALatestNewsSlide(void) {
-  NSArray *cl = ChangelogData(); NSArray *e = [cl count] ? [cl objectAtIndex:0] : nil; if ([e count] < 2) return nil;
+  NSArray *cl = ChangelogData(); NSArray *e = [cl count] > 1 ? [cl objectAtIndex:1] : nil; if ([e count] < 2) return nil;
   NSMutableString *b = [NSMutableString string]; NSUInteger k;
   for (k = 1; k < [e count] && k <= 3; k++) { if ([b length]) [b appendString:@"\n"]; [b appendFormat:@"\u2022 %@", [e objectAtIndex:k]]; }
   if ([b length] > 260) { [b deleteCharactersInRange:NSMakeRange(257, [b length] - 257)]; [b appendString:@"\u2026"]; }
@@ -706,7 +710,7 @@ NSArray *WALatestNewsSlide(void) {
   } else if (s == 1 && r == 2) {
     c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons rowIcon:14];
   } else if (s == 1 && r == 0) {
-    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0";
+    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.1";
   } else if (s == 1) {
     c.textLabel.text = WAT(@"About and licenses");
     { static UIImage *ai = nil; if (!ai) { UIImage *src = [UIImage imageNamed:@"Icon.png"]; UIGraphicsBeginImageContextWithOptions(CGSizeMake(29, 29), NO, 0);

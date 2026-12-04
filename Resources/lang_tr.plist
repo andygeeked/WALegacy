@@ -1602,5 +1602,11 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>🚫 Bu mesajı sildin</string>
 	<key>🚫 Questo messaggio è stato eliminato</key>
 	<string>🚫 Bu mesaj silindi</string>
+	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
+	<string>iOS 7 ve sonrasında uygulama okunaklı metinlerle klasik iOS 6 görünümünü korur</string>
+	<key>Versione 1.0.1</key>
+	<string>Sürüm 1.0.1</string>
+	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
+	<string>iOS 7 ve sonrasında metinler iOS 6 ile aynı boyutta olur ve kutularından taşmaz</string>
 </dict>
 </plist>
