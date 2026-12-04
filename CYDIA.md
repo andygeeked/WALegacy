@@ -14,7 +14,7 @@ Contact for the project: WALEGACY@proton.me
 ## 2. Website (GitHub Pages)
 The site is in `docs/`. Repository -> Settings -> Pages -> Source: *Deploy from a branch*, branch `main`, folder `/docs`.
 It goes live at `https://<your-user>.github.io/WALegacy/`.
-If your GitHub user is not `AndyLegacySteak`, search-and-replace `AndyLegacySteak` in `docs/index.html` (links to GitHub and to the Cydia source).
+If your GitHub user is not `andygeeked`, search-and-replace `andygeeked` in `docs/index.html` (links to GitHub and to the Cydia source).
 
 ## 3. Cydia / Sileo source (free, static)
 1. Run `tools/make_cydia_repo.sh` in WSL. It builds the `.deb` and creates `docs/repo/` (`Packages`, `Packages.bz2`, `Packages.gz`, `Release`, `debs/`).

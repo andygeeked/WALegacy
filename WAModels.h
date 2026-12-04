@@ -31,6 +31,7 @@ typedef enum { WAMsgSending = 0, WAMsgSent, WAMsgDelivered, WAMsgRead } WAMsgSta
 @property (nonatomic, copy) NSString *replyParticipant;    // digits of the quoted message author
 @property (nonatomic, assign) BOOL replyFromMe;
 @property (nonatomic, assign) BOOL starred;                // starred by the user ("Messaggi con stella")
+@property (nonatomic, assign) BOOL expanded;               // very long text shown in full (not saved)
 @property (nonatomic, assign) BOOL edited;                 // text was edited by the sender ("Modificato")
 @property (nonatomic, strong) NSMutableArray *readBy;      // group: phones that read it
 @property (nonatomic, strong) NSMutableArray *deliveredTo; // group: phones it was delivered to

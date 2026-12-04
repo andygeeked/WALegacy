@@ -42,6 +42,8 @@ static NSString *WAOwnName(void) {
   UILabel *_name, *_phone;
   UIView *_shade;
 }
+// The header listens for store changes: it must unregister itself, or a freed header gets the next notification (crash).
+- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 - (id)initWithFrame:(CGRect)f {
   self = [super initWithFrame:f];
   if (self) {
@@ -411,6 +413,12 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.2"),
+      WAT(@"Corretto un arresto improvviso durante la prima sincronizzazione"),
+      WAT(@"L'app si apre subito, senza schermata con il logo"),
+      WAT(@"Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi"),
+      WAT(@"I messaggi molto lunghi si accorciano con \u201cContinua a leggere\u201d e si espandono con un tocco"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.1"),
       WAT(@"Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili"),
       WAT(@"Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri"),
@@ -442,7 +450,7 @@ static NSArray *ChangelogData(void) {
 
 // Slide for the setup screens: the newest changelog entry (title + first items).
 NSArray *WALatestNewsSlide(void) {
-  NSArray *cl = ChangelogData(); NSArray *e = [cl count] > 1 ? [cl objectAtIndex:1] : nil; if ([e count] < 2) return nil;
+  NSArray *cl = ChangelogData(); NSArray *e = [cl count] > 4 ? [cl objectAtIndex:[cl count] - 4] : nil;     // the welcome list (newest version sections come first) if ([e count] < 2) return nil;
   NSMutableString *b = [NSMutableString string]; NSUInteger k;
   for (k = 1; k < [e count] && k <= 3; k++) { if ([b length]) [b appendString:@"\n"]; [b appendFormat:@"\u2022 %@", [e objectAtIndex:k]]; }
   if ([b length] > 260) { [b deleteCharactersInRange:NSMakeRange(257, [b length] - 257)]; [b appendString:@"\u2026"]; }
@@ -537,7 +545,7 @@ NSArray *WALatestNewsSlide(void) {
   UITextView *tv = [[UITextView alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
   tv.editable = NO; tv.font = [UIFont systemFontOfSize:14]; tv.backgroundColor = [UIColor whiteColor];
   tv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-  NSString *lic = @"WALegacy\nCopyright (C) 2026 AndyLegacySteak. Free software under the GNU General Public License v3 or later. This program comes with ABSOLUTELY NO WARRANTY. Modified versions must keep this notice and stay under the same licence.\n\nOPUS CODEC (voice notes)\nCopyright 2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo. BSD-style license (Opus is also covered by royalty-free patent licenses from Xiph.Org, Microsoft and Broadcom). Redistribution and use in source and binary forms, with or without modification, are permitted provided that the copyright notice, this list of conditions and the disclaimer are retained; the names of the copyright holders may not be used to endorse derived products. THIS SOFTWARE IS PROVIDED \"AS IS\" WITHOUT WARRANTY OF ANY KIND.\n\nQR CODE ENCODER\nBased on the QR Code generator library by Project Nayuki (MIT License). Copyright (c) Project Nayuki. Permission is hereby granted, free of charge, to any person obtaining a copy of the software to deal in it without restriction, subject to keeping this notice. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n\nCURVE25519 / ED25519\nDerived from the public-domain TweetNaCl reference implementation.\n\nWEBP DECODER AND SHA / NOISE PROTOCOL CODE\nWritten for WALegacy from the public specifications (RFC 6386, WebP lossless, FIPS 180, Noise Protocol Framework).\n\nWhatsApp is a trademark of its respective owner. WALegacy is not affiliated with it.";
+  NSString *lic = @"WALegacy\nCopyright (C) 2026 andygeeked (AndyOldTech). Free software under the GNU General Public License v3 or later. This program comes with ABSOLUTELY NO WARRANTY. Modified versions must keep this notice and stay under the same licence.\n\nOPUS CODEC (voice notes)\nCopyright 2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo. BSD-style license (Opus is also covered by royalty-free patent licenses from Xiph.Org, Microsoft and Broadcom). Redistribution and use in source and binary forms, with or without modification, are permitted provided that the copyright notice, this list of conditions and the disclaimer are retained; the names of the copyright holders may not be used to endorse derived products. THIS SOFTWARE IS PROVIDED \"AS IS\" WITHOUT WARRANTY OF ANY KIND.\n\nQR CODE ENCODER\nBased on the QR Code generator library by Project Nayuki (MIT License). Copyright (c) Project Nayuki. Permission is hereby granted, free of charge, to any person obtaining a copy of the software to deal in it without restriction, subject to keeping this notice. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n\nCURVE25519 / ED25519\nDerived from the public-domain TweetNaCl reference implementation.\n\nWEBP DECODER AND SHA / NOISE PROTOCOL CODE\nWritten for WALegacy from the public specifications (RFC 6386, WebP lossless, FIPS 180, Noise Protocol Framework).\n\nWhatsApp is a trademark of its respective owner. WALegacy is not affiliated with it.";
   tv.text = [NSString stringWithFormat:@"WALegacy %@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@",
     [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"],
     WAT(@"Made by AndyOldTech\n\nClient WhatsApp nativo per iOS 6."),
@@ -674,6 +682,8 @@ NSArray *WALatestNewsSlide(void) {
 }
 - (void)viewDidLoad {
   [super viewDidLoad];
+  [[NSNotificationCenter defaultCenter] removeObserver:self];             // viewDidLoad can run again after a memory warning (iOS 6 unloads views)
+  if (_header) [[NSNotificationCenter defaultCenter] removeObserver:_header];
   _header = [[WAMeHeader alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 164)];
   _header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
   self.tableView.tableHeaderView = _header;
@@ -710,7 +720,7 @@ NSArray *WALatestNewsSlide(void) {
   } else if (s == 1 && r == 2) {
     c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons rowIcon:14];
   } else if (s == 1 && r == 0) {
-    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.1";
+    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.2";
   } else if (s == 1) {
     c.textLabel.text = WAT(@"About and licenses");
     { static UIImage *ai = nil; if (!ai) { UIImage *src = [UIImage imageNamed:@"Icon.png"]; UIGraphicsBeginImageContextWithOptions(CGSizeMake(29, 29), NO, 0);

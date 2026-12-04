@@ -859,6 +859,25 @@ BOOL WAFlatUIKit(void) {
 + (UIFont *)wa_italicSystemFontOfSize:(CGFloat)s { UIFont *f = [UIFont fontWithName:@"Helvetica-Oblique" size:s]; return f ? f : [self wa_italicSystemFontOfSize:s]; }
 @end
 
+
+@interface UILabel (WAClassic)
+- (void)wa_setFont:(UIFont *)f;
+@end
+@implementation UILabel (WAClassic)
+// UIKit sets Helvetica Neue on its own labels (table cells, buttons): map it to Helvetica, same size and weight, as on iOS 6.
+- (void)wa_setFont:(UIFont *)f {
+  if (f) {
+    NSString *n = f.fontName;
+    if ([n hasPrefix:@"HelveticaNeue"] || [n hasPrefix:@".HelveticaNeue"] || [n hasPrefix:@".SFUI"] || [n hasPrefix:@"SFUI"]) {
+      BOOL b = [n rangeOfString:@"Bold" options:NSCaseInsensitiveSearch].location != NSNotFound;
+      UIFont *h = [UIFont fontWithName:(b ? @"Helvetica-Bold" : @"Helvetica") size:f.pointSize];
+      if (h) f = h;
+    }
+  }
+  [self wa_setFont:f];
+}
+@end
+
 static void WASwapClass(SEL a, SEL b) {
   Method m1 = class_getClassMethod([UIFont class], a), m2 = class_getClassMethod([UIFont class], b);
   if (m1 && m2) method_exchangeImplementations(m1, m2);
@@ -869,6 +888,7 @@ void WAInstallClassicLook(void) {
     WASwapClass(@selector(systemFontOfSize:), @selector(wa_systemFontOfSize:));
     WASwapClass(@selector(boldSystemFontOfSize:), @selector(wa_boldSystemFontOfSize:));
     WASwapClass(@selector(italicSystemFontOfSize:), @selector(wa_italicSystemFontOfSize:));
+    { Method l1 = class_getInstanceMethod([UILabel class], @selector(setFont:)), l2 = class_getInstanceMethod([UILabel class], @selector(wa_setFont:)); if (l1 && l2) method_exchangeImplementations(l1, l2); }
   }
   if (!WAFlatUIKit()) return;
   Method a = class_getInstanceMethod([UINavigationBar class], @selector(setTintColor:));

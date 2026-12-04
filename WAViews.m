@@ -486,6 +486,19 @@ static NSString *LPDecode(NSString *s) {
 }
 @end
 
+
+// Very long text messages are shown clipped with "Continua a leggere"; a tap on the bubble expands them.
+#define WA_LONG_TEXT 900
+BOOL WAIsClipped(WAMessage *m) { return m.kind == WAKindText && !m.expanded && [m.text length] > WA_LONG_TEXT; }
+NSString *WAClipText(WAMessage *m, NSString *t) {
+  if (!m || m.kind != WAKindText || m.expanded || [t length] <= WA_LONG_TEXT) return t;
+  NSUInteger cut = 700;
+  NSRange sp = [t rangeOfCharacterFromSet:[NSCharacterSet whitespaceAndNewlineCharacterSet] options:NSBackwardsSearch range:NSMakeRange(600, 100)];
+  if (sp.location != NSNotFound) cut = sp.location;
+  cut = NSMaxRange([t rangeOfComposedCharacterSequenceAtIndex:cut > 0 ? cut - 1 : 0]);
+  return [[t substringToIndex:cut] stringByAppendingFormat:@"\u2026\n\n%@", WAT(@"Continua a leggere")];
+}
+
 @implementation WAMessageCell {
   UIView *_lpCard; UIImageView *_lpImg; UILabel *_lpTitle, *_lpHost;
   UIImageView *_bubble, *_pic, *_check, *_icon;
@@ -598,6 +611,7 @@ static NSString *LPDecode(NSString *s) {
     r = CGSizeMake(MAX(ceilf(s.width) + 44, 150), MAX(ceilf(s.height), 34));
   } else {
     NSString *t = m.text ? [WAUI emojiFix:m.text] : @"";
+    t = WAClipText(m, t);
     CGFloat ex = m.mediaTag > 0 ? 24 : 0;                 // room for the classic media icon in front of the label
     CGSize s = [t sizeWithFont:[self textFont] constrainedToSize:CGSizeMake(MAX(60, maxW - 28 - ex), 4000) lineBreakMode:NSLineBreakByWordWrapping];
     r = CGSizeMake(MAX(ceilf(s.width) + ex, m.edited ? 118 : (m.starred ? 92 : 70)), MAX(ceilf(s.height), 20));
@@ -616,6 +630,7 @@ static NSString *LPDecode(NSString *s) {
   static NSCache *hc = nil; if (!hc) { hc = [[NSCache alloc] init]; hc.countLimit = 4000; }
   NSString *key = [NSString stringWithFormat:@"%p|%d|%lu|%d|%.0f|%lu|%d|%lu", m, (int)w, (unsigned long)[m.text length], (int)m.kind,
                    m.image ? m.image.size.width + m.image.size.height : 0.0, (unsigned long)[m.reactions count], (int)m.viewOnce + 2 * (int)m.edited + 4 * (int)m.starred, (unsigned long)([m.replyText length] + ([m.senderName length] && m.showSender ? 1000 : 0)) + (m.kind == WAKindText && [WALinkPreview heightForText:m.text] > 0 ? 100000UL : 0UL)];
+  if (m.expanded) key = [key stringByAppendingString:@"|x"];
   NSNumber *hit = [hc objectForKey:key]; if (hit) return (CGFloat)[hit floatValue];
   CGSize c = [self contentSize:m width:w];
   CGFloat hh = c.height + [self quoteHeight:m] + 16 + 14 + 8 + ([m.reactions count] ? 24 : 0);
@@ -839,12 +854,12 @@ static NSString *LPDecode(NSString *s) {
     _audioHolder.frame = CGRectMake(cx, cy, c.width, c.height);
     [_audioHolder addSubview:av];
   } else {
-    _text.hidden = NO; _text.text = [WAUI emojiFix:m.text];
+    _text.hidden = NO; _text.text = WAClipText(m, [WAUI emojiFix:m.text]);
     _text.font = [WAMessageCell textFont];
     _text.textColor = [UIColor blackColor];
     _text.frame = CGRectMake(cx, cy, c.width, c.height);
     if (m.kind == WAKindText && [m.text length] > 5 && [m.text rangeOfString:@"."].location != NSNotFound) {
-      NSString *shown = [WAUI emojiFix:m.text]; NSArray *rs = [WALinkPreview linkResults:shown];
+      NSString *shown = WAClipText(m, [WAUI emojiFix:m.text]); NSArray *rs = [WALinkPreview linkResults:shown];
       if ([rs count]) {                                                          // links look highlighted with a blue marker
         NSMutableAttributedString *as = [[NSMutableAttributedString alloc] initWithString:shown attributes:[NSDictionary dictionaryWithObjectsAndKeys:[WAMessageCell textFont], NSFontAttributeName, [UIColor blackColor], NSForegroundColorAttributeName, nil]];
         for (NSTextCheckingResult *r in rs) [as addAttributes:[NSDictionary dictionaryWithObjectsAndKeys:[UIColor colorWithRed:0.02 green:0.28 blue:0.78 alpha:1], NSForegroundColorAttributeName, [UIColor colorWithRed:0.25 green:0.55 blue:1.0 alpha:0.25], NSBackgroundColorAttributeName, nil] range:r.range];

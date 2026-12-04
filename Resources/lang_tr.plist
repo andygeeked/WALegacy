@@ -1608,5 +1608,17 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Sürüm 1.0.1</string>
 	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
 	<string>iOS 7 ve sonrasında metinler iOS 6 ile aynı boyutta olur ve kutularından taşmaz</string>
+	<key>Continua a leggere</key>
+	<string>Devamını oku</string>
+	<key>Versione 1.0.2</key>
+	<string>Sürüm 1.0.2</string>
+	<key>Corretto un arresto improvviso durante la prima sincronizzazione</key>
+	<string>İlk eşitleme sırasındaki ani kapanma düzeltildi</string>
+	<key>L'app si apre subito, senza schermata con il logo</key>
+	<string>Uygulama logo ekranı olmadan anında açılır</string>
+	<key>I messaggi molto lunghi si accorciano con “Continua a leggere” e si espandono con un tocco</key>
+	<string>Çok uzun mesajlar “Devamını oku” ile kısaltılır ve dokununca açılır</string>
+	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
+	<string>Eşitleme: sohbetler geldikçe kaydedilir, uygulama durursa kaybolmaz</string>
 </dict>
 </plist>

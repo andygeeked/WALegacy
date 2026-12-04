@@ -11,6 +11,9 @@
 + (void)stopCurrent;                                     // stops whatever voice note is playing (before recording a new one)
 @end
 
+BOOL WAIsClipped(WAMessage *m);                  // long text still collapsed ("Continua a leggere")
+NSString *WAClipText(WAMessage *m, NSString *t);
+
 @interface WAMessageCell : UITableViewCell
 + (CGFloat)heightForMessage:(WAMessage *)m width:(CGFloat)w;
 - (void)configure:(WAMessage *)m width:(CGFloat)w;

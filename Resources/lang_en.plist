@@ -1400,5 +1400,17 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>Version 1.0.1</string>
 	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
 	<string>On iOS 7 and later the text has the same size as on iOS 6 and stays inside its boxes</string>
+	<key>Continua a leggere</key>
+	<string>Continue reading</string>
+	<key>Versione 1.0.2</key>
+	<string>Version 1.0.2</string>
+	<key>Corretto un arresto improvviso durante la prima sincronizzazione</key>
+	<string>Fixed a sudden crash during the first sync</string>
+	<key>L'app si apre subito, senza schermata con il logo</key>
+	<string>The app now opens instantly, without a logo screen</string>
+	<key>I messaggi molto lunghi si accorciano con “Continua a leggere” e si espandono con un tocco</key>
+	<string>Very long messages are shortened with “Continue reading” and expand with a tap</string>
+	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
+	<string>Sync: chats are saved as they arrive, so you do not lose them if the app stops</string>
 </dict>
 </plist>

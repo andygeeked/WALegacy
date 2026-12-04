@@ -62,7 +62,7 @@ static void WAHandleSignal(int sig) {
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 95;
+static const int kWAAppBuild = 97;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {
@@ -202,6 +202,7 @@ void WACheckForUpdate(BOOL force) {
   }];
 }
 - (void)applicationWillTerminate:(UIApplication *)app { [[WAStore shared] saveNow]; }
+- (void)applicationDidReceiveMemoryWarning:(UIApplication *)app { [WAPairing appendLog:@"avviso di memoria: salvo le chat"]; [[WAStore shared] saveNow]; }
 
 - (void)toggleFullScreenChat {
   if (!self.split) return;

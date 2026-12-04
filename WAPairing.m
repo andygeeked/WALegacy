@@ -753,7 +753,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #95");
+  LiveLog(@"build #97");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
@@ -2448,10 +2448,12 @@ static NSDictionary *EncAttrs(NSString *type, NSString *mediatype) {
 
 - (void)pumpOutbox {
   if (_syncStart) {
+    { static NSTimeInterval lastCk = 0; NSTimeInterval nt = [[NSDate date] timeIntervalSince1970];        // checkpoint: during a long history import the chats are saved every 25 s, so a freeze or a kill does not lose them
+      if (nt - lastCk > 25) { lastCk = nt; dispatch_async(dispatch_get_main_queue(), ^{ WAStore *cs = [WAStore shared]; if (cs.syncing && [cs.chats count]) [cs saveNow]; }); } }
     NSTimeInterval since = -[(_lastHist ? _lastHist : _syncStart) timeIntervalSinceNow], total = -[_syncStart timeIntervalSinceNow];
     if ((_lastHist && since > 12) || (!_lastHist && since > 25) || total > 150) {
       _syncStart = nil;
-      dispatch_async(dispatch_get_main_queue(), ^{ WAStore *st = [WAStore shared]; st.syncing = NO; st.hideWhileSync = NO; st.syncText = nil; [st mergeAliasChats]; [st saveNow]; [st scheduleSave]; [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil]; });
+      dispatch_async(dispatch_get_main_queue(), ^{ WAStore *st = [WAStore shared]; LiveLog(@"fine sincronizzazione: salvo le chat"); [st saveNow]; st.syncing = NO; st.hideWhileSync = NO; st.syncText = nil; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [st mergeAliasChats]; LiveLog(@"fine sincronizzazione: chat unite"); }); [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil]; });
       LiveLog(@"sincronizzazione completata");
     }
   }

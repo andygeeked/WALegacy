@@ -1610,5 +1610,17 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Версия 1.0.1</string>
 	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
 	<string>На iOS 7 и новее текст имеет тот же размер, что и на iOS 6, и не выходит за рамки</string>
+	<key>Continua a leggere</key>
+	<string>Читать далее</string>
+	<key>Versione 1.0.2</key>
+	<string>Версия 1.0.2</string>
+	<key>Corretto un arresto improvviso durante la prima sincronizzazione</key>
+	<string>Исправлен внезапный сбой при первой синхронизации</string>
+	<key>L'app si apre subito, senza schermata con il logo</key>
+	<string>Приложение открывается мгновенно, без экрана с логотипом</string>
+	<key>I messaggi molto lunghi si accorciano con “Continua a leggere” e si espandono con un tocco</key>
+	<string>Очень длинные сообщения сокращаются с «Читать далее» и раскрываются касанием</string>
+	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
+	<string>Синхронизация: чаты сохраняются по мере поступления и не пропадают, если приложение остановится</string>
 </dict>
 </plist>

@@ -1132,6 +1132,12 @@ static BOOL Owned(WAChat *c, WAMessage *m) { return m.kind == WAKindAlbum ? ([m.
 - (void)openMessage:(WAMessage *)m {
   if (m.kind == WAKindAlbum) { if (Owned(_chat, m)) [self openAlbum:m]; return; }
   if (![_chat.messages containsObject:m]) return;
+  if (WAIsClipped(m)) {                                             // "Continua a leggere": expand the long text in place
+    m.expanded = YES;
+    NSIndexPath *eip = [_table indexPathForRowAtPoint:_lastTap];
+    if (eip) [_table reloadRowsAtIndexPaths:[NSArray arrayWithObject:eip] withRowAnimation:UITableViewRowAnimationNone]; else [_table reloadData];
+    return;
+  }
   { NSIndexPath *rip = [_table indexPathForRowAtPoint:_lastTap]; WAMessageCell *rc = rip ? (WAMessageCell *)[_table cellForRowAtIndexPath:rip] : nil;
     if ([m.reactions count] && [rc respondsToSelector:@selector(reactionHitAtPoint:inView:)] && [rc reactionHitAtPoint:_lastTap inView:_table]) { [self showReactionsOf:m]; return; } }
   if (m.kind == WAKindText && [LinksIn(m.text) count]) { [self openLinksOf:m]; return; }
