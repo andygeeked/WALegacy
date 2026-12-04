@@ -7,6 +7,9 @@ It links to your account like WhatsApp Web / "Linked devices" (scan a QR code wi
 > WhatsApp is a trademark of its owners. Using unofficial apps may go against the WhatsApp Terms of Service and your
 > account could be limited. **Use at your own risk.**
 
+# Website of WALegacy https://andygeeked.github.io/WALegacy/
+If you find any bugs leave me a feedback :D
+
 ## Features
 - Chats and groups, replies, reactions, polls (create and vote), photos, videos, voice notes, location, contacts
 - Search inside a chat, starred messages, edit sent messages (15 min), quick reply from the in-app banner
