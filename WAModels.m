@@ -111,7 +111,11 @@ static UIImage *PhotoPlaceholder(NSString *fp) {          // flat grey image tha
     case WAKindDocument: return [WAT(@"Documento: ") stringByAppendingString:m.docName ? m.docName : @""];
     case WAKindUnsupported: return WAT(@"Unsupported message");
     case WAKindAudio: return [m.audioTitle length] ? m.audioTitle : WAT(@"Messaggio vocale");
-    default: return m.text ? [WAUI emojiFix:m.text] : @"";
+    default: {
+      NSString *t = m.text; if (!t) return @"";
+      if ([t length] > 160) { NSRange r = [t rangeOfComposedCharacterSequencesForRange:NSMakeRange(0, 160)]; t = [t substringToIndex:NSMaxRange(r)]; }     // the list shows one line: never process a huge message for it
+      return [WAUI emojiFix:t];
+    }
   }
 }
 @end
@@ -119,6 +123,7 @@ static UIImage *PhotoPlaceholder(NSString *fp) {          // flat grey image tha
 NSString *const WAStoreChanged = @"WAStoreChanged";
 NSString *const WATypingChanged = @"WATypingChanged";
 
+static dispatch_queue_t WAPhotoIOQueue(void) { static dispatch_queue_t q; static dispatch_once_t o; dispatch_once(&o, ^{ q = dispatch_queue_create("walegacy.photoio", DISPATCH_QUEUE_SERIAL); }); return q; }
 @implementation WAStore
 + (WAStore *)shared {
   static WAStore *s = nil;
@@ -209,6 +214,7 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
   if ([lazyList count]) {                                                    // newest photos first, one at a time, low priority
     static dispatch_queue_t lq = NULL; if (!lq) { lq = dispatch_queue_create("walegacy.photos", DISPATCH_QUEUE_SERIAL); dispatch_set_target_queue(lq, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0)); }
     NSArray *todo = [[lazyList reverseObjectEnumerator] allObjects];
+    if ([todo count] > 24) todo = [todo subarrayWithRange:NSMakeRange(0, 24)];     // only the newest photos are prefetched (decoding all of them used hundreds of MB); the rest load when their chat is opened
     for (WAMessage *lm in todo) {
       NSString *lp = lm.lazyImagePath;
       dispatch_async(lq, ^{
@@ -222,6 +228,19 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
         });
         [NSThread sleepForTimeInterval:0.03];
       });
+    }
+  }
+}
+// Low memory / app goes to the background: photos of chats that are not open go back to their tiny placeholder (reloaded on demand).
+- (void)trimMemory {
+  NSString *open = self.openChatId;
+  for (WAChat *c in self.chats) {
+    if (open && [c.chatId isEqualToString:open]) continue;
+    for (WAMessage *m in c.messages) {
+      if (m.kind != WAKindImage || ![m.mediaFile length] || [m.videoPath length] || [m.lazyImagePath length] || !m.image) continue;
+      NSString *fp = [[WASettings documentsPath] stringByAppendingPathComponent:m.mediaFile];
+      UIImage *ph = PhotoPlaceholder(fp); if (!ph) continue;
+      m.image = ph; m.lazyImagePath = fp;
     }
   }
 }
@@ -371,9 +390,10 @@ static NSString *PersonPath(NSString *d) { return [[WASettings documentsPath] st
 + (void)setPersonPhoto:(UIImage *)img forPhone:(NSString *)digits {
   if (!img || ![digits length]) return;
   if (!gPeople) gPeople = [NSMutableDictionary dictionary];
-  UIImage *sc = [WAUI scaled:img max:160]; if (!sc) sc = img;
+  UIImage *sc = (img.size.width <= 160 && img.size.height <= 160) ? img : [WAUI scaled:img max:160]; if (!sc) sc = img;
   [gPeople setObject:sc forKey:digits];
-  [UIImageJPEGRepresentation(sc, 0.8) writeToFile:PersonPath(digits) atomically:YES];
+  NSString *pp = PersonPath(digits);
+  dispatch_async(WAPhotoIOQueue(), ^{ @autoreleasepool { [UIImageJPEGRepresentation(sc, 0.8) writeToFile:pp atomically:YES]; } });     // encoding + writing on the main thread made the app stutter after a sync
 }
 - (void)clearPhotoForPhone:(NSString *)digits {
   if (![digits length]) return;
@@ -398,9 +418,9 @@ static NSString *PersonPath(NSString *d) { return [[WASettings documentsPath] st
 }
 - (void)setPhoto:(UIImage *)img forChat:(WAChat *)c {
   if (!img || !c) return;
-  UIImage *sc = [WAUI scaled:img max:160]; if (!sc) sc = img;
+  UIImage *sc = (img.size.width <= 160 && img.size.height <= 160) ? img : [WAUI scaled:img max:160]; if (!sc) sc = img;
   c.groupPhoto = sc;
-  NSString *p = PicPath(c); if (p) [UIImageJPEGRepresentation(sc, 0.8) writeToFile:p atomically:YES];
+  NSString *p = PicPath(c); if (p) dispatch_async(WAPhotoIOQueue(), ^{ @autoreleasepool { [UIImageJPEGRepresentation(sc, 0.8) writeToFile:p atomically:YES]; } });
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:c];
 }
 - (BOOL)mergeDuplicateChats {            // the same person can show up twice (phone number vs LID address, or the same saved name): fold the copies into one chat

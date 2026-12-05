@@ -7,6 +7,7 @@
 #import "MediaViewControllers.h"
 #import "ListViewControllers.h"
 #import "WAPairing.h"
+#import "WASignal.h"
 #import "AppDelegate.h"
 
 #pragma mark - Contact info
@@ -436,13 +437,28 @@ static UIImage *StatusFrame34(UIImage *im) {
   return self;
 }
 
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(rebuildStatuses) name:WAStoreChanged object:nil];   // new statuses show up while the screen is open
+}
+- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 - (void)viewWillAppear:(BOOL)animated {
   [super viewWillAppear:animated];
+  [self rebuildStatuses];
+}
+- (void)rebuildStatuses {
   [[WAStatusStore shared] purgeExpired];
   NSMutableArray *a = [NSMutableArray array], *b = [NSMutableArray array];
   NSMutableDictionary *by = [NSMutableDictionary dictionary];
   for (WAStatus *s in [WAStatusStore shared].items) {          // items are newest first
     if (s.mine) { [a insertObject:s atIndex:0]; continue; }     // mine: oldest first for playback
+    if ([s.name hasPrefix:@"+"]) {                              // saved under a raw LID number: show the real name now that we may know it
+      NSString *d = [s.name substringFromIndex:1], *real = [[WASignal shared] userForLid:d]; if ([real length]) d = real;
+      NSString *cn = [WAContacts nameForPhone:d];
+      if (![cn length]) { NSString *pn = [WAContacts pushNameForPhone:d]; if ([pn length]) cn = [pn hasPrefix:@"~"] ? pn : [@"~" stringByAppendingString:pn]; }
+      if ([cn length]) s.name = cn; else if ([real length]) s.name = [@"+" stringByAppendingString:real];
+      if (![s.phone length] && [real length]) s.phone = real;
+    }
     NSString *k = s.name ? s.name : @"?";
     NSMutableArray *g = [by objectForKey:k];
     if (!g) { g = [NSMutableArray array]; [by setObject:g forKey:k]; [b addObject:g]; }   // groups ordered by newest status

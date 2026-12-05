@@ -1,10 +1,12 @@
 #import "ListViewControllers.h"
 #import "WAUI.h"
+#import "WASignal.h"
 #import "WASyncScreen.h"
 #import "WAIcons.h"
 #import "AppDelegate.h"
 #import <QuartzCore/QuartzCore.h>
 #import "MediaViewControllers.h"
+#import <objc/runtime.h>
 
 #pragma mark - Chat list cell
 
@@ -12,6 +14,16 @@
 - (void)configureWithChat:(WAChat *)ch;
 @end
 
+// Profile pictures can be huge: scale them once to the size shown (kept with the image), so scrolling never rescales a big bitmap and RAM stays low.
+static const char kWAThumbKey;
+static UIImage *WAThumb(UIImage *im, CGFloat pt) {
+  if (!im || MAX(im.size.width, im.size.height) <= pt * 2.2) return im;
+  UIImage *t = objc_getAssociatedObject(im, &kWAThumbKey); if (t) return t;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(pt, pt), NO, [UIScreen mainScreen].scale);
+  [im drawInRect:CGRectMake(0, 0, pt, pt)]; t = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  if (t) objc_setAssociatedObject(im, &kWAThumbKey, t, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  return t ? t : im;
+}
 @implementation WAChatCell {
   UIImageView *_avatar, *_tick;
   UILabel *_name, *_preview, *_date, *_badge, *_mute;
@@ -43,7 +55,7 @@
 
 - (void)configureWithChat:(WAChat *)ch {
   WAMessage *last = [ch lastMessage];
-  _avatar.image = ch.groupPhoto ? ch.groupPhoto : [WAUI avatarForName:ch.name size:52];
+  _avatar.image = ch.groupPhoto ? WAThumb(ch.groupPhoto, 52) : [WAUI avatarForName:ch.name size:52];
   _name.text = [[ch.name stringByReplacingOccurrencesOfString:@"\n" withString:@" "] stringByReplacingOccurrencesOfString:@"\r" withString:@" "];
   _preview.text = [[[ch preview] stringByReplacingOccurrencesOfString:@"\n" withString:@" "] stringByReplacingOccurrencesOfString:@"\r" withString:@" "];
   _name.numberOfLines = 1; _preview.numberOfLines = 1;
@@ -232,10 +244,9 @@
       if (show) { _syncScreen.frame = host.bounds; [_syncScreen setDetail:[[WAStore shared].syncText length] ? [WAStore shared].syncText : WAT(@"Mi collego a WhatsApp\u2026")]; [host bringSubviewToFront:_syncScreen]; }
     }
   }
-  if (!_skelInit) { _skelInit = YES; _skelUntil = [NSDate timeIntervalSinceReferenceDate] + 0.8; [self performSelector:@selector(reload) withObject:nil afterDelay:0.85]; }     // app just opened: show the skeleton preview for a moment
   {
     BOOL empty = ![[WAStore shared].chats count] && !_archive && ![_query length];
-    BOOL want = !_archive && ![WAStore shared].hideWhileSync && ([NSDate timeIntervalSinceReferenceDate] < _skelUntil || (empty && [WAStore shared].syncing));
+    BOOL want = !_archive && ![WAStore shared].hideWhileSync && empty && [WAStore shared].syncing && UI_USER_INTERFACE_IDIOM() != UIUserInterfaceIdiomPad;   // grey placeholders only while the list is really empty and syncing (never on every launch, never on iPad)
     if (want && !_skel) {
       CGFloat top = self.tableView.tableHeaderView ? self.tableView.tableHeaderView.frame.size.height : 0;
       _skel = [[WASkeletonView alloc] initWithFrame:CGRectMake(0, top, self.tableView.bounds.size.width, MAX(self.tableView.bounds.size.height, 700))];
@@ -876,9 +887,21 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
   NSArray *a = ip.section == 0 ? _read : _deliv;
   if (![a count]) { c.textLabel.text = WAT(@"Nessuno"); c.textLabel.textColor = [UIColor grayColor]; c.imageView.image = nil; return c; }
   NSString *ph = [a objectAtIndex:ip.row];
-  NSString *n = [WAContacts nameForPhone:ph]; if (![n length]) n = [@"+" stringByAppendingString:ph];
+  { NSString *real = [[WASignal shared] userForLid:ph]; if ([real length]) ph = real; }          // LID -> phone number
+  NSString *n = [WAContacts nameForPhone:ph];
+  if (![n length]) { NSString *pn = [WAContacts pushNameForPhone:ph]; if ([pn length]) n = [pn hasPrefix:@"~"] ? pn : [@"~" stringByAppendingString:pn]; }
+  if (![n length]) n = [@"+" stringByAppendingString:ph];
   c.textLabel.textColor = [UIColor blackColor]; c.textLabel.text = n;
-  UIImage *pi = [WAStore personPhotoForPhone:ph]; c.imageView.image = AvatarWithBadge(pi ? pi : [WAUI avatarForName:n size:48], nil);
+  UIImage *pi = [WAStore personPhotoForPhone:ph]; UIImage *src = pi ? pi : [WAUI avatarForName:n size:40];
+  const CGFloat S = 40;                                              // square, centred in the row (44 pt)
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(S, S), NO, 0);
+  CGContextSaveGState(UIGraphicsGetCurrentContext());
+  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, S, S) cornerRadius:6] addClip];
+  CGSize is = src.size; CGFloat sc = MAX(S / MAX(is.width, 1), S / MAX(is.height, 1));   // aspect-fill, centred
+  [src drawInRect:CGRectMake((S - is.width * sc) / 2, (S - is.height * sc) / 2, is.width * sc, is.height * sc)];
+  CGContextRestoreGState(UIGraphicsGetCurrentContext());
+  c.imageView.image = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  c.imageView.contentMode = UIViewContentModeCenter;
   return c;
 }
 @end

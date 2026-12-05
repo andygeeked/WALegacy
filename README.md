@@ -7,9 +7,6 @@ It links to your account like WhatsApp Web / "Linked devices" (scan a QR code wi
 > WhatsApp is a trademark of its owners. Using unofficial apps may go against the WhatsApp Terms of Service and your
 > account could be limited. **Use at your own risk.**
 
-# Website of WALegacy https://andygeeked.github.io/WALegacy/
-If you find any bugs leave me a feedback :D
-
 ## Features
 - Chats and groups, replies, reactions, polls (create and vote), photos, videos, voice notes, location, contacts
 - Search inside a chat, starred messages, edit sent messages (15 min), quick reply from the in-app banner
@@ -21,6 +18,11 @@ If you find any bugs leave me a feedback :D
 ## Privacy
 Messages and encryption keys stay on the device (Keychain + app Documents) and are only sent to WhatsApp's servers.
 Nothing is sent to any other server. The "Connection log" (Settings) stays on the device unless you copy and share it.
+
+## Build (Ubuntu / WSL, Theos)
+    cd WALegacyNative
+    make package           # .deb in packages/, app in .theos/_/Applications
+    # IPA:  mkdir Payload && cp -r .theos/_/Applications/*.app Payload/ && zip -r WALegacy.ipa Payload
 
 Optional background service (jailbreak only): see `_daemon/README.txt`.
 
@@ -46,4 +48,4 @@ Le chiamate suonano ma non hanno audio. I dati restano sul dispositivo e vanno s
 WALEGACY@proton.me · Website: see the `docs/` folder (GitHub Pages).
 
 ## Credits
-Created by **AndyOldTech**. Built with **Claude** (Anthropic's AI assistant), which designed and wrote the project. Special thanks to **Gabriele N.**, who tested the app on his own iPhone 4S.
+Created by **AndyOldTech**. Developed with the assistance of **Claude**, an AI assistant by Anthropic, which helped design and write the code. Special thanks to **Gabriele N.**, who tested the app on his own iPhone 4S, and sincere thanks to everyone who is testing WALegacy and sharing feedback.

@@ -1620,5 +1620,53 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Çok uzun mesajlar “Devamını oku” ile kısaltılır ve dokununca açılır</string>
 	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
 	<string>Eşitleme: sohbetler geldikçe kaydedilir, uygulama durursa kaybolmaz</string>
+	<key>Resta attiva in background</key>
+	<string>Arka planda etkin kal</string>
+	<key>Mantiene l’app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po’ più di batteria.</key>
+	<string>Ekran kapalıyken veya Home'a bastıktan sonra bile mesaj ve aramaları almak için uygulamayı bağlı tutar. Biraz daha fazla pil kullanır.</string>
+	<key>Messaggi e chiamate in background: l'app resta collegata per ore (interruttore in Impostazioni › Chats)</key>
+	<string>Arka planda mesaj ve aramalar: uygulama saatlerce bağlı kalır (Ayarlar › Sohbetler içinde düğme)</string>
+	<key>Corretti l'arresto e il blocco dopo la sincronizzazione con molte chat, gruppi e messaggi: ora usa molta meno memoria</key>
+	<string>Çok sayıda sohbet, grup ve mesajla senkronizasyondan sonraki çökme ve donma düzeltildi: artık çok daha az bellek kullanıyor</string>
+	<key>Niente più forme grigie di caricamento a ogni apertura; schermate di avvio corrette su iPad</key>
+	<string>Her açılışta gri yükleme şekilleri yok; iPad'de doğru açılış ekranları</string>
+	<key>“Continua a leggere” è ora in grassetto e sottolineato</key>
+	<string>“Devamını oku” artık kalın ve altı çizili</string>
+	<key>Su iOS 7 e successivi sistemati gli spazi tra icone, testi e frecce nelle impostazioni</key>
+	<string>iOS 7 ve üzerinde ayarlardaki simge, metin ve ok boşlukları düzeltildi</string>
+	<key>Personalizza durante la sincronizzazione è più fluido e il telefono è disegnato a contorno</key>
+	<string>Senkronizasyon sırasında Özelleştir daha akıcı ve telefon çerçeve olarak çizildi</string>
+	<key>App più veloce e leggera: meno memoria con tante foto e liste più scorrevoli</key>
+	<string>Daha hızlı ve hafif uygulama: çok fotoraf varken daha az bellek, daha akıcı listeler</string>
+	<key>Notifiche su iOS 8 e successivi: l'app ora chiede il permesso per mostrarle</key>
+	<string>iOS 8 ve üzerinde bildirimler: uygulama artık göstermek için izin istiyor</string>
+	<key>Gruppi e stati: corretto il caso in cui i messaggi dei gruppi e gli stati dei contatti smettevano di arrivare (la chiave del mittente non veniva ritrovata)</key>
+	<string>Gruplar ve durumlar: gelmeyi bırakan grup mesajları ve kişi durumları düzeltildi (gönderenin anahtarı bulunamıyordu)</string>
+	<key>Elenchi delle Impostazioni: i titoli ora si leggono per intero (niente più "A…")</key>
+	<string>Ayar listeleri: başlıklar yeniden tam görünüyor (artık “A…” yok)</string>
+	<key>Chat: corretta la sovrapposizione tra video, foto e messaggi vocali</key>
+	<string>Sohbet: video, fotoğraf ve sesli mesajların üst üste binmesi düzeltildi</string>
+	<key>Messaggi modificati da un amico: ora vedi il testo modificato invece di "messaggio non compatibile"</key>
+	<string>Arkadaşın düzenlediği mesajlar: artık “uyumlu değil” yerine düzenlenmiş metni görürsün</string>
+	<key>Stati dei contatti: vengono importati anche quelli già pubblicati e la schermata si aggiorna da sola</key>
+	<string>Kişi durumları: önceden yayınlananlar da alınır ve ekran kendiliğinden güncellenir</string>
+	<key>Info messaggio: foto profilo quadrate e centrate, e il nome del contatto al posto del numero</key>
+	<string>Mesaj bilgisi: kare ve ortalanmış profil fotoğrafları, numara yerine kişi adı</string>
+	<key>Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti</key>
+	<string>Senkronize düğmesi artık gerçekten çalışıyor: hemen yeniden bağlanır ve kaçırılan tüm mesajları indirir</string>
+	<key>Ricevo i messaggi in sospeso...</key>
+	<string>Bekleyen mesajlar alınıyor...</string>
+	<key>Nuovi messaggi: %lu</key>
+	<string>Yeni mesajlar: %lu</string>
+	<key>Il server non risponde</key>
+	<string>Sunucu yanıt vermiyor</string>
+	<key>Riprova tra poco: l'app continuerà a ricollegarsi da sola.</key>
+	<string>Birazdan tekrar dene: uygulama kendiliğinden yeniden bağlanmaya devam eder.</string>
+	<key>Stati: al posto di numeri casuali ora vedi il nome del contatto</key>
+	<string>Durumlar: rastgele numaralar yerine artık kişinin adı görünür</string>
+	<key>Corretti i rallentamenti dopo la sincronizzazione e i blocchi casuali dell'app</key>
+	<string>Senkronizasyon sonrası yavaşlama ve rastgele donmalar düzeltildi</string>
+	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
+	<string>Yuvarlatılmış köşeli uygulama simgesi ve gerçek arayüzle aynı açılış ekranı</string>
 </dict>
 </plist>

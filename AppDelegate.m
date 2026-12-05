@@ -8,6 +8,7 @@
 #import "QRPairingViewController.h"
 #import "WAReachability.h"
 #import "WAPairing.h"
+#import "WAKeepAlive.h"
 #import <AVFoundation/AVFoundation.h>
 
 // Writes the last uncaught exception to Documents/last_crash.txt so a crash can be diagnosed from the device.
@@ -62,7 +63,7 @@ static void WAHandleSignal(int sig) {
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 97;
+static const int kWAAppBuild = 102;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {
@@ -137,6 +138,10 @@ void WACheckForUpdate(BOOL force) {
     }
   }
   [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback error:nil];
+  if ([a respondsToSelector:@selector(registerUserNotificationSettings:)]) {          // iOS 8+: notifications (messages, calls) need this permission
+    UIUserNotificationSettings *uns = [UIUserNotificationSettings settingsForTypes:(UIUserNotificationTypeAlert | UIUserNotificationTypeBadge | UIUserNotificationTypeSound) categories:nil];
+    [a registerUserNotificationSettings:uns];
+  }
   WAInstallClassicLook();
   UIColor *tint = [WAUI navTint];
   [[UINavigationBar appearance] setTintColor:tint];
@@ -192,17 +197,25 @@ void WACheckForUpdate(BOOL force) {
 - (void)applicationWillResignActive:(UIApplication *)app { [[WAStore shared] saveNow]; }
 - (void)applicationDidEnterBackground:(UIApplication *)app {
   [[WAStore shared] saveNow];
-  // Background: finish what is running, and ask iOS to wake the app every 10 minutes (VoIP keep-alive) so it reconnects and fetches new messages.
+  // Keep the connection alive: (1) silent audio keeps the app running for hours (Settings > Chats > "Resta attiva in background");
+  // (2) in any case ask iOS to wake the app every 10 minutes (VoIP keep-alive), so it reconnects and fetches what is waiting.
+  [[WAStore shared] trimMemory];
+  [WAKeepAlive start];
   __block UIBackgroundTaskIdentifier bg = [app beginBackgroundTaskWithExpirationHandler:^{ [app endBackgroundTask:bg]; bg = UIBackgroundTaskInvalid; }];
+  [self armKeepAlive];
+}
+- (void)armKeepAlive {
+  UIApplication *app = [UIApplication sharedApplication];
   [app setKeepAliveTimeout:600 handler:^{
-    // iOS woke us (VoIP keep-alive): reconnect, fetch what is waiting, save it, then let iOS suspend us again
     __block UIBackgroundTaskIdentifier t = [app beginBackgroundTaskWithExpirationHandler:^{ [[WAStore shared] saveNow]; [app endBackgroundTask:t]; t = UIBackgroundTaskInvalid; }];
+    [WAPairing appendLog:@"background: risveglio di iOS, controllo i messaggi"];
     [[WAPairing live] kick];
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [[WAStore shared] saveNow]; if (t != UIBackgroundTaskInvalid) { [app endBackgroundTask:t]; t = UIBackgroundTaskInvalid; } });
+    [self armKeepAlive];                                                   // the handler must be installed again each time on newer iOS
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(40 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [[WAStore shared] saveNow]; if (t != UIBackgroundTaskInvalid) { [app endBackgroundTask:t]; t = UIBackgroundTaskInvalid; } });
   }];
 }
 - (void)applicationWillTerminate:(UIApplication *)app { [[WAStore shared] saveNow]; }
-- (void)applicationDidReceiveMemoryWarning:(UIApplication *)app { [WAPairing appendLog:@"avviso di memoria: salvo le chat"]; [[WAStore shared] saveNow]; }
+- (void)applicationDidReceiveMemoryWarning:(UIApplication *)app { [WAPairing appendLog:@"avviso di memoria: salvo le chat"]; [[WAStore shared] saveNow]; [[WAStore shared] trimMemory]; }
 
 - (void)toggleFullScreenChat {
   if (!self.split) return;
@@ -255,7 +268,7 @@ void WACheckForUpdate(BOOL force) {
   app.applicationIconBadgeNumber = 0; [[WAPairing live] kick]; [self presentPairingIfNeeded];
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];         // show what arrived in the background right away
 }
-- (void)applicationWillEnterForeground:(UIApplication *)app { [[WAPairing live] kick]; }
+- (void)applicationWillEnterForeground:(UIApplication *)app { [WAKeepAlive stop]; [[WAPairing live] kick]; }
 
 - (void)application:(UIApplication *)app didReceiveLocalNotification:(UILocalNotification *)n {
   NSString *cid = [n.userInfo objectForKey:@"chatId"];

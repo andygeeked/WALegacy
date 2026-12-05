@@ -83,6 +83,8 @@ static NSRecursiveLock *WASigLk(void) { static NSRecursiveLock *l; static dispat
 static void WAUnlockCleanup(NSRecursiveLock *__strong *p) { [*p unlock]; }
 #define WA_LOCKED NSRecursiveLock *__strong _wal __attribute__((cleanup(WAUnlockCleanup))) = WASigLk(); [_wal lock];
 
+static NSMutableDictionary *sAFwd, *sARev; static NSObject *sAMu;
+static NSObject *AMu(void) { static dispatch_once_t o; dispatch_once(&o, ^{ sAMu = [[NSObject alloc] init]; }); return sAMu; }
 @implementation WASignal {
   NSData *_idPriv, *_idPub, *_spkPriv, *_spkPub;
   uint32_t _regId;
@@ -168,6 +170,7 @@ static NSMutableDictionary *ParseStore(NSData *b) {
 }}
 
 - (void)wipe { { WA_LOCKED
+  @synchronized (AMu()) { sAFwd = nil; sARev = nil; }
   [self load];
   NSNumber *keepId = [_root objectForKey:@"nextId"];
   [_root removeAllObjects];
@@ -341,12 +344,27 @@ static void PutVar(NSMutableData *d, uint64_t v) { while (v >= 0x80) { uint8_t b
 static void PutBytes(NSMutableData *d, uint32_t field, NSData *v) { PutVar(d, (field << 3) | 2); PutVar(d, [v length]); [d appendData:v]; }
 static void PutUInt(NSMutableData *d, uint32_t field, uint64_t v) { PutVar(d, field << 3); PutVar(d, v); }
 
-- (NSString *)userForLid:(NSString *)lid { { WA_LOCKED
-  [self load]; NSDictionary *a = [_root objectForKey:@"alias"];
-  for (NSString *k in a) if ([[a objectForKey:k] isEqualToString:lid]) return k;
-  return nil;
-}}
-- (NSString *)lidAliasForUser:(NSString *)u { { WA_LOCKED [self load]; return [[_root objectForKey:@"alias"] objectForKey:u]; } }
+// LID <-> phone number lookups are asked all the time from the main thread (every message, every chat). They must never wait for the big store lock
+// (held while the whole Signal store is serialised and written to disk) nor scan the whole table: two small dictionaries guarded by their own mutex.
+- (void)primeAliases {
+  @synchronized (AMu()) { if (sAFwd) return; }
+  NSDictionary *a; { WA_LOCKED [self load]; a = [[_root objectForKey:@"alias"] copy]; }
+  @synchronized (AMu()) {
+    if (sAFwd) return;
+    sAFwd = [NSMutableDictionary dictionary]; sARev = [NSMutableDictionary dictionary];
+    for (NSString *k in a) { NSString *v = [a objectForKey:k]; [sAFwd setObject:v forKey:k]; [sARev setObject:k forKey:v]; }
+  }
+}
+- (NSString *)userForLid:(NSString *)lid {
+  if (![lid length]) return nil;
+  [self primeAliases];
+  @synchronized (AMu()) { return [sARev objectForKey:lid]; }
+}
+- (NSString *)lidAliasForUser:(NSString *)u {
+  if (![u length]) return nil;
+  [self primeAliases];
+  @synchronized (AMu()) { return [sAFwd objectForKey:u]; }
+}
 - (void)setLidAlias:(NSString *)lid forUser:(NSString *)u { { WA_LOCKED
   if (![lid length] || ![u length]) return;
   [self load];
@@ -354,6 +372,8 @@ static void PutUInt(NSMutableData *d, uint32_t field, uint64_t v) { PutVar(d, fi
   if (!a) { a = [NSMutableDictionary dictionary]; [_root setObject:a forKey:@"alias"]; }
   if ([[a objectForKey:u] isEqualToString:lid]) return;
   [a setObject:lid forKey:u]; [self save];
+  [self primeAliases];
+  @synchronized (AMu()) { NSString *old = [sAFwd objectForKey:u]; if (old) [sARev removeObjectForKey:old]; [sAFwd setObject:lid forKey:u]; [sARev setObject:u forKey:lid]; }
   dispatch_async(dispatch_get_main_queue(), ^{ [[NSNotificationCenter defaultCenter] postNotificationName:@"WALidLearned" object:nil]; });       // chats created under the LID number can now get their real number / name
 }}
 
@@ -446,6 +466,33 @@ static NSData *SKStep(NSData *ck, uint8_t b) { return HMAC(ck, Raw(&b, 1)); }
 
 - (NSMutableDictionary *)skStore { { WA_LOCKED [self load]; NSMutableDictionary *d = [_root objectForKey:@"sk"]; if (!d) { d = [NSMutableDictionary dictionary]; [_root setObject:d forKey:@"sk"]; } return d; } }
 
+// The same group member can show up under different addresses: "39333:12@s.whatsapp.net" (phone) in the pairwise message that carries
+// the sender key, "1234:12@lid" (LID) in the group message itself. Keys are stored under ONE canonical name (phone user if known + device),
+// otherwise a group message could never find the key it was just given ("stops receiving group messages, sync does not help").
+- (NSString *)skAddr:(NSString *)addr { { WA_LOCKED
+  if (![addr length]) return @"";
+  NSRange at = [addr rangeOfString:@"@"];
+  NSString *left = at.location != NSNotFound ? [addr substringToIndex:at.location] : addr;
+  NSString *dom = at.location != NSNotFound ? [addr substringFromIndex:at.location + 1] : @"";
+  NSString *user = left, *dev = @"0";
+  NSRange co = [left rangeOfString:@":"]; if (co.location != NSNotFound) { user = [left substringToIndex:co.location]; dev = [left substringFromIndex:co.location + 1]; }
+  NSRange us = [user rangeOfString:@"_"]; if (us.location != NSNotFound) user = [user substringToIndex:us.location];
+  if ([dom hasPrefix:@"lid"]) { NSString *pn = [self userForLid:user]; if ([pn length]) user = pn; }
+  return [NSString stringWithFormat:@"%@:%@", user, dev];
+}}
+// Finds the stored sender key of (group, member): canonical name first, then the old exact name, then any key of that group whose address means the same member.
+- (NSString *)skKeyFor:(NSString *)gid addr:(NSString *)addr { { WA_LOCKED
+  NSMutableDictionary *store = [self skStore]; NSString *canon = [self skAddr:addr];
+  NSString *k1 = [NSString stringWithFormat:@"%@|%@", gid, canon]; if ([store objectForKey:k1]) return k1;
+  NSString *k2 = [NSString stringWithFormat:@"%@|%@", gid, addr]; if ([store objectForKey:k2]) return k2;
+  NSString *pre = [gid stringByAppendingString:@"|"];
+  for (NSString *k in [store allKeys]) {
+    if (![k hasPrefix:pre] || [k hasSuffix:@"|ME"]) continue;
+    if ([[self skAddr:[k substringFromIndex:[pre length]]] isEqualToString:canon]) return k;
+  }
+  return nil;
+}}
+
 - (BOOL)processSenderKeyDistribution:(NSData *)skdm group:(NSString *)gid sender:(NSString *)addr { { WA_LOCKED
   if ([skdm length] < 10 || !gid || !addr) return NO;
   NSData *proto = [skdm subdataWithRange:NSMakeRange(1, [skdm length] - 1)];
@@ -454,7 +501,7 @@ static NSData *SKStep(NSData *ck, uint8_t b) { return HMAC(ck, Raw(&b, 1)); }
   SBUInt(proto, 2, &it);
   if ([ck length] != 32 || [sg length] < 32) return NO;
   NSMutableDictionary *st = [NSMutableDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithUnsignedLongLong:kid], @"id", [NSNumber numberWithUnsignedLongLong:it], @"iter", ck, @"ck", Strip(sg), @"sign", [NSMutableDictionary dictionary], @"skipped", nil];
-  [[self skStore] setObject:st forKey:[NSString stringWithFormat:@"%@|%@", gid, addr]];
+  { NSString *old = [self skKeyFor:gid addr:addr]; NSString *nk = [NSString stringWithFormat:@"%@|%@", gid, [self skAddr:addr]]; if (old && ![old isEqualToString:nk]) [[self skStore] removeObjectForKey:old]; [[self skStore] setObject:st forKey:nk]; }
   [self save];
   return YES;
 }}
@@ -463,9 +510,10 @@ static NSData *SKDerive(NSData *seed) { return HKDF(seed, Zeros(32), "WhisperGro
 
 - (NSData *)groupDecrypt:(NSData *)data group:(NSString *)gid sender:(NSString *)addr error:(NSString **)error { { WA_LOCKED
   __autoreleasing NSString *dummy = nil; if (!error) error = &dummy;
-  NSString *key = [NSString stringWithFormat:@"%@|%@", gid, addr];
-  NSDictionary *orig = [[self skStore] objectForKey:key];
-  if (!orig) { *error = @"nessuna sender key per questo gruppo/mittente"; return nil; }
+  NSString *key = [self skKeyFor:gid addr:addr];
+  NSDictionary *orig = key ? [[self skStore] objectForKey:key] : nil;
+  if (!orig) { *error = [NSString stringWithFormat:@"nessuna sender key per questo gruppo/mittente (%@)", [self skAddr:addr]]; return nil; }
+  { NSString *nk = [NSString stringWithFormat:@"%@|%@", gid, [self skAddr:addr]]; if (![nk isEqualToString:key]) { [[self skStore] removeObjectForKey:key]; [[self skStore] setObject:orig forKey:nk]; key = nk; } }      // move an old-style key to the canonical name
   if ([data length] < 70) { *error = @"skmsg troppo corto"; return nil; }
   NSData *proto = [data subdataWithRange:NSMakeRange(1, [data length] - 65)];
   NSData *ct = SBBytes(proto, 3); uint64_t kid = 0, it = 0; SBUInt(proto, 1, &kid); SBUInt(proto, 2, &it);
@@ -481,7 +529,7 @@ static NSData *SKDerive(NSData *seed) { return HKDF(seed, Zeros(32), "WhisperGro
     if (!seed) { *error = @"messaggio di gruppo già usato"; return nil; }
     [skipped removeObjectForKey:k];
   } else {
-    if (it - cur > 2000) { *error = @"troppi messaggi di gruppo saltati"; return nil; }
+    if (it - cur > 6000) { *error = @"troppi messaggi di gruppo saltati"; return nil; }
     while (cur < it) { [skipped setObject:SKStep(ck, 1) forKey:[NSString stringWithFormat:@"%llu", cur]]; ck = SKStep(ck, 2); cur++; }
     seed = SKStep(ck, 1); ck = SKStep(ck, 2); cur++;
     [st setObject:ck forKey:@"ck"]; [st setObject:[NSNumber numberWithUnsignedLongLong:cur] forKey:@"iter"];

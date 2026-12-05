@@ -203,11 +203,24 @@ static UIColor *WABubbleSample(UIImage *im) {
   CGFloat a = px[3] > 0 ? px[3] / 255.0 : 1;
   return [UIColor colorWithRed:px[0] / 255.0 / a green:px[1] / 255.0 / a blue:px[2] / 255.0 / a alpha:1];
 }
+// Colour dots are sampled from the bubble images: do it once (and one bubble per run-loop turn in advance), not every time the screen opens.
+static UIColor *sDotCol[2][10];
+static UIColor *WADotColor(int i, BOOL out) {
+  if (i < 0 || i > 9) i = 0;
+  if (!sDotCol[out ? 1 : 0][i]) sDotCol[out ? 1 : 0][i] = WABubbleSample([WAUI bubbleIndex:i outgoing:out round:NO]);
+  return sDotCol[out ? 1 : 0][i];
+}
+static void WACustomizePrewarm(int k) {
+  if (k >= 20) return;
+  WADotColor(k % 10, k < 10);
+  dispatch_async(dispatch_get_main_queue(), ^{ WACustomizePrewarm(k + 1); });
+}
+void WACustomizeWarmUp(void) { static BOOL once = NO; if (once) return; once = YES; dispatch_async(dispatch_get_main_queue(), ^{ WACustomizePrewarm(0); }); }
 static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70}, {104, 78, 140}, {160, 48, 48}, {92, 96, 104}};
 
 @implementation WACustomizeViewController {
   UIScrollView *_sv; UIView *_pv, *_fakeBar; UILabel *_fakeTitle; UIImageView *_b1, *_b2, *_b3; UILabel *_t1, *_t2, *_t3;
-  NSMutableArray *_nav, *_out, *_in; NSMutableArray *_heads; UIButton *_tile[2]; UILabel *_tileLbl[2]; BOOL _round;
+  NSMutableArray *_nav, *_out, *_in; NSMutableArray *_heads; UIButton *_tile[2]; UILabel *_tileLbl[2]; BOOL _round, _navDirty;
 }
 - (id)init { self = [super init]; if (self) { self.title = WAT(@"Personalizza"); _round = [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"]; } return self; }
 - (UILabel *)head:(NSString *)t {
@@ -216,7 +229,7 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
 }
 - (UIButton *)dot:(int)i color:(UIColor *)col action:(SEL)sel {
   UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.tag = i; b.backgroundColor = col; b.layer.masksToBounds = NO;
-  b.layer.shadowColor = [UIColor blackColor].CGColor; b.layer.shadowOpacity = 0.35; b.layer.shadowRadius = 2; b.layer.shadowOffset = CGSizeMake(0, 1);
+  b.layer.shadowColor = [UIColor blackColor].CGColor; b.layer.shadowOpacity = 0.35; b.layer.shadowRadius = 2; b.layer.shadowOffset = CGSizeMake(0, 1); b.layer.shouldRasterize = YES; b.layer.rasterizationScale = [UIScreen mainScreen].scale;
   UILabel *ck = [[UILabel alloc] init]; ck.tag = 77; ck.text = @"✓"; ck.textAlignment = NSTextAlignmentCenter; ck.font = [UIFont boldSystemFontOfSize:20];
   ck.textColor = [UIColor whiteColor]; ck.shadowColor = [UIColor colorWithWhite:0 alpha:0.6]; ck.shadowOffset = CGSizeMake(0, 1); ck.backgroundColor = [UIColor clearColor]; ck.userInteractionEnabled = NO; ck.hidden = YES; [b addSubview:ck];
   [b addTarget:self action:sel forControlEvents:UIControlEventTouchUpInside]; [_sv addSubview:b]; return b;
@@ -237,9 +250,9 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   [self head:WAT(@"Barra")]; int i;
   for (i = 0; i < 6; i++) [_nav addObject:[self dot:i color:WA_RGB(kCustNav[i][0], kCustNav[i][1], kCustNav[i][2]) action:@selector(pickNav:)]];
   [self head:WAT(@"Mie bolle")];
-  for (i = 0; i < 10; i++) [_out addObject:[self dot:i color:WABubbleSample([WAUI bubbleIndex:i outgoing:YES round:NO]) action:@selector(pickOut:)]];
+  for (i = 0; i < 10; i++) [_out addObject:[self dot:i color:WADotColor(i, YES) action:@selector(pickOut:)]];
   [self head:WAT(@"Bolle ricevute")];
-  for (i = 0; i < 10; i++) [_in addObject:[self dot:i color:WABubbleSample([WAUI bubbleIndex:i outgoing:NO round:NO]) action:@selector(pickIn:)]];
+  for (i = 0; i < 10; i++) [_in addObject:[self dot:i color:WADotColor(i, NO) action:@selector(pickIn:)]];
   [self head:WAT(@"Stile bolle")];
   NSArray *names = [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Rotonde"), nil];
   for (i = 0; i < 2; i++) {
@@ -273,7 +286,7 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   _sv.contentSize = CGSizeMake(W, y);
 }
 - (void)place:(UIButton *)b x:(CGFloat)x y:(CGFloat)y d:(CGFloat)d {
-  b.frame = CGRectMake(x, y, d, d); b.layer.cornerRadius = d / 2; UILabel *ck = (UILabel *)[b viewWithTag:77]; ck.frame = b.bounds;
+  b.frame = CGRectMake(x, y, d, d); b.layer.cornerRadius = d / 2; b.layer.shadowPath = [UIBezierPath bezierPathWithOvalInRect:b.bounds].CGPath; UILabel *ck = (UILabel *)[b viewWithTag:77]; ck.frame = b.bounds;
 }
 - (void)mark:(NSArray *)a sel:(int)sel {
   int i; for (i = 0; i < (int)[a count]; i++) { UIButton *b = [a objectAtIndex:i]; BOOL on = (i == sel); b.layer.borderWidth = on ? 3 : 1; b.layer.borderColor = on ? [UIColor whiteColor].CGColor : [UIColor colorWithWhite:0 alpha:0.18].CGColor; [b viewWithTag:77].hidden = !on; }
@@ -286,15 +299,26 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   [self mark:_nav sel:nv]; [self mark:_out sel:o]; [self mark:_in sel:inI];
   int i; for (i = 0; i < 2; i++) { BOOL on = (i == 1) == _round; [_tile[i] setBackgroundImage:[WAUI bubbleIndex:o outgoing:YES round:i == 1] forState:UIControlStateNormal]; _tile[i].alpha = on ? 1 : 0.6; _tile[i].transform = on ? CGAffineTransformMakeScale(1.12, 1.12) : CGAffineTransformIdentity; }
 }
-- (void)pickNav:(UIButton *)b { [[NSUserDefaults standardUserDefaults] setInteger:b.tag forKey:@"wa_navcolor"]; [[NSUserDefaults standardUserDefaults] synchronize]; [WAUI applyThemeEverywhere]; [self refresh]; }
-- (void)pickOut:(UIButton *)b { [WAUI setBubbleColorIndex:(int)b.tag outgoing:YES]; [self refresh]; }
-- (void)pickIn:(UIButton *)b { [WAUI setBubbleColorIndex:(int)b.tag outgoing:NO]; [self refresh]; }
-- (void)pickStyle:(UIButton *)b {
-  _round = (b.tag == 1); [[NSUserDefaults standardUserDefaults] setBool:_round forKey:@"wa_bubround"]; [[NSUserDefaults standardUserDefaults] synchronize];
-  [[NSNotificationCenter defaultCenter] postNotificationName:@"WABubbleColorChanged" object:nil]; [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil];
-  [UIView animateWithDuration:0.15 animations:^{ [self refresh]; }];
+// Taps update the preview at once; the app-wide refresh (bars, open chats, lists) is merged and runs a moment later, so fast tapping stays smooth.
+- (void)scheduleApply {
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(applyNow) object:nil];
+  [self performSelector:@selector(applyNow) withObject:nil afterDelay:0.35];
 }
-- (void)done { [self dismissViewControllerAnimated:YES completion:nil]; }
+- (void)applyNow {
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(applyNow) object:nil];
+  [[NSUserDefaults standardUserDefaults] synchronize];
+  if (_navDirty) { _navDirty = NO; [WAUI applyThemeEverywhere]; }
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"WABubbleColorChanged" object:nil]; [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil];
+}
+- (void)pickNav:(UIButton *)b { [[NSUserDefaults standardUserDefaults] setInteger:b.tag forKey:@"wa_navcolor"]; _navDirty = YES; [self refresh]; [self scheduleApply]; }
+- (void)pickOut:(UIButton *)b { [[NSUserDefaults standardUserDefaults] setInteger:b.tag forKey:@"wa_bubout"]; [self refresh]; [self scheduleApply]; }
+- (void)pickIn:(UIButton *)b { [[NSUserDefaults standardUserDefaults] setInteger:b.tag forKey:@"wa_bubin"]; [self refresh]; [self scheduleApply]; }
+- (void)pickStyle:(UIButton *)b {
+  _round = (b.tag == 1); [[NSUserDefaults standardUserDefaults] setBool:_round forKey:@"wa_bubround"];
+  [UIView animateWithDuration:0.15 animations:^{ [self refresh]; }];
+  [self scheduleApply];
+}
+- (void)done { [self applyNow]; [self dismissViewControllerAnimated:YES completion:^{ [[NSNotificationCenter defaultCenter] postNotificationName:@"WACustomizeClosed" object:nil]; }]; }
 @end
 
 @interface WAChatSettingsViewController : UITableViewController <UIActionSheetDelegate>
@@ -306,11 +330,11 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
 - (id)initAppearance { self = [self init]; if (self) { _look = YES; self.title = WAT(@"Aspetto"); } return self; }
 - (void)viewWillAppear:(BOOL)animated { [super viewWillAppear:animated]; [self.tableView reloadData]; }
 - (id)init { self = [super initWithStyle:UITableViewStyleGrouped]; if (self) self.title = WAT(@"Chats"); return self; }
-static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPreview", @"inAppSounds", @"autoWifi", @"autoCell", @"optimized", nil]; }
+static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPreview", @"inAppSounds", @"autoWifi", @"autoCell", @"optimized", @"keepAlive", nil]; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return _look ? 1 : 3; }
-- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {2, 3, 2, 5}; return n[[self realSec:s]]; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {3, 3, 2, 5}; return n[[self realSec:s]]; }
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { s = [self realSec:s]; return s == 0 ? WAT(@"Notifiche") : (s == 1 ? WAT(@"Cloud e media") : (s == 3 ? WAT(@"Aspetto") : nil)); }
-- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { s = [self realSec:s]; return s == 1 ? WAT(@"I download ottimizzati riducono la qualità dei media su reti lente.") : nil; }
+- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { s = [self realSec:s]; return s == 1 ? WAT(@"I download ottimizzati riducono la qualità dei media su reti lente.") : (s == 0 ? WAT(@"Mantiene l\u2019app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po\u2019 pi\u00f9 di batteria.") : nil); }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
   NSInteger sec = [self realSec:ip.section];
   if (sec < 2) {
@@ -320,8 +344,8 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
       c.selectionStyle = UITableViewCellSelectionStyleNone;
       UISwitch *sw = [[UISwitch alloc] init]; [sw addTarget:self action:@selector(flip:) forControlEvents:UIControlEventValueChanged]; c.accessoryView = sw;
     }
-    NSInteger tag = (sec == 0 ? 0 : 2) + ip.row;
-    NSArray *titles = [NSArray arrayWithObjects:WAT(@"Mostra anteprima"), WAT(@"Suoni in-app"), WAT(@"Download automatico (Wi-Fi)"), WAT(@"Download automatico (cellulare)"), WAT(@"Download ottimizzati"), nil];
+    NSInteger tag = sec == 0 ? (ip.row == 2 ? 5 : ip.row) : 2 + ip.row;
+    NSArray *titles = [NSArray arrayWithObjects:WAT(@"Mostra anteprima"), WAT(@"Suoni in-app"), WAT(@"Download automatico (Wi-Fi)"), WAT(@"Download automatico (cellulare)"), WAT(@"Download ottimizzati"), WAT(@"Resta attiva in background"), nil];
     c.textLabel.text = [titles objectAtIndex:tag]; c.textLabel.font = [UIFont boldSystemFontOfSize:15];
     UISwitch *sw = (UISwitch *)c.accessoryView; sw.tag = tag; sw.on = [WASettings flag:[SwitchKeys() objectAtIndex:tag] def:(tag != 3)];
     return c;
@@ -413,6 +437,26 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.3"),
+      WAT(@"Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti"),
+      WAT(@"Stati: al posto di numeri casuali ora vedi il nome del contatto"),
+      WAT(@"Corretti i rallentamenti dopo la sincronizzazione e i blocchi casuali dell'app"),
+      WAT(@"Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale"),
+      WAT(@"Messaggi e chiamate in background: l'app resta collegata per ore (interruttore in Impostazioni \u203a Chats)"),
+      WAT(@"Corretti l'arresto e il blocco dopo la sincronizzazione con molte chat, gruppi e messaggi: ora usa molta meno memoria"),
+      WAT(@"Niente pi\u00f9 forme grigie di caricamento a ogni apertura; schermate di avvio corrette su iPad"),
+      WAT(@"\u201cContinua a leggere\u201d \u00e8 ora in grassetto e sottolineato"),
+      WAT(@"Su iOS 7 e successivi sistemati gli spazi tra icone, testi e frecce nelle impostazioni"),
+      WAT(@"Personalizza durante la sincronizzazione \u00e8 pi\u00f9 fluido e il telefono \u00e8 disegnato a contorno"),
+      WAT(@"App pi\u00f9 veloce e leggera: meno memoria con tante foto e liste pi\u00f9 scorrevoli"),
+      WAT(@"Notifiche su iOS 8 e successivi: l'app ora chiede il permesso per mostrarle"),
+      WAT(@"Gruppi e stati: corretto il caso in cui i messaggi dei gruppi e gli stati dei contatti smettevano di arrivare (la chiave del mittente non veniva ritrovata)"),
+      WAT(@"Elenchi delle Impostazioni: i titoli ora si leggono per intero (niente pi\u00f9 \"A\u2026\")"),
+      WAT(@"Chat: corretta la sovrapposizione tra video, foto e messaggi vocali"),
+      WAT(@"Messaggi modificati da un amico: ora vedi il testo modificato invece di \"messaggio non compatibile\""),
+      WAT(@"Stati dei contatti: vengono importati anche quelli gi\u00e0 pubblicati e la schermata si aggiorna da sola"),
+      WAT(@"Info messaggio: foto profilo quadrate e centrate, e il nome del contatto al posto del numero"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.2"),
       WAT(@"Corretto un arresto improvviso durante la prima sincronizzazione"),
       WAT(@"L'app si apre subito, senza schermata con il logo"),
@@ -720,7 +764,7 @@ NSArray *WALatestNewsSlide(void) {
   } else if (s == 1 && r == 2) {
     c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons rowIcon:14];
   } else if (s == 1 && r == 0) {
-    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.2";
+    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.3";
   } else if (s == 1) {
     c.textLabel.text = WAT(@"About and licenses");
     { static UIImage *ai = nil; if (!ai) { UIImage *src = [UIImage imageNamed:@"Icon.png"]; UIGraphicsBeginImageContextWithOptions(CGSizeMake(29, 29), NO, 0);

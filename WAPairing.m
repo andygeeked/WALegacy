@@ -137,6 +137,46 @@ static BOOL HasUnknownContent(NSData *pt) {
   return NO;
 }
 
+// Field numbers present at the top level of a message (for the log when something arrives that we do not understand).
+static NSString *TopFields(NSData *pt) {
+  NSMutableString *s = [NSMutableString string];
+  const uint8_t *p = [pt bytes]; size_t n = [pt length], pos = 0;
+  while (pos < n && [s length] < 120) {
+    uint64_t key; if (!PBVarint(p, n, &pos, &key)) break;
+    uint32_t f = (uint32_t)(key >> 3), wt = (uint32_t)(key & 7);
+    [s appendFormat:@"%u ", f];
+    if (wt == 0) { uint64_t d; if (!PBVarint(p, n, &pos, &d)) break; }
+    else if (wt == 2) { uint64_t l; if (!PBVarint(p, n, &pos, &l) || l > n - pos) break; pos += (size_t)l; }
+    else if (wt == 1) { if (n - pos < 8) break; pos += 8; }
+    else if (wt == 5) { if (n - pos < 4) break; pos += 4; }
+    else break;
+  }
+  return s;
+}
+// A ProtocolMessage of type MESSAGE_EDIT (14) can sit inside any wrapper WhatsApp invents: look for it at any depth.
+static NSData *FindEditPM(NSData *m, int depth) {
+  if (!m || depth > 5) return nil;
+  const uint8_t *p = [m bytes]; size_t n = [m length], pos = 0;
+  while (pos < n) {
+    uint64_t key; if (!PBVarint(p, n, &pos, &key)) return nil;
+    uint32_t f = (uint32_t)(key >> 3), wt = (uint32_t)(key & 7);
+    if (wt == 0) { uint64_t d; if (!PBVarint(p, n, &pos, &d)) return nil; }
+    else if (wt == 2) {
+      uint64_t l; if (!PBVarint(p, n, &pos, &l) || l > n - pos) return nil;
+      if (l > 8 && l < 60000) {
+        NSData *d = [NSData dataWithBytes:p + pos length:(NSUInteger)l];
+        if (f == 12) { NSData *rk = PBGetBytes(d, 1); uint64_t ty = 0; PBGetUInt(d, 2, &ty); if (ty == 14 && rk && [PBGetBytes(rk, 3) length] && PBGetBytes(d, 14)) return d; }
+        NSData *r = FindEditPM(d, depth + 1); if (r) return r;
+      }
+      pos += (size_t)l;
+    }
+    else if (wt == 1) { if (n - pos < 8) return nil; pos += 8; }
+    else if (wt == 5) { if (n - pos < 4) return nil; pos += 4; }
+    else return nil;
+  }
+  return nil;
+}
+
 #pragma mark - TLS / WebSocket plumbing (blocking, runs on a private queue)
 
 static OSStatus WAReadCb(SSLConnectionRef c, void *data, size_t *len) {
@@ -232,6 +272,9 @@ static NSString *sCurIid;     // id of the stanza being processed (stamped on th
   // live connection
   BOOL _loggedIn, _authRejected;
   volatile BOOL _kick;
+  volatile BOOL _forceReconnect;   // sync button: drop the connection and log in again at once
+  volatile BOOL _offlineDone;      // the server finished delivering the messages queued while we were away
+  NSDate *_loginAt;
   volatile BOOL _probe;   // app came back to the foreground: check at once that the connection still answers
   unsigned _iqCounter, _bootTag;
   NSMutableDictionary *_pending;     // iq id -> kind
@@ -300,6 +343,13 @@ static NSString *sCurIid;     // id of the stanza being processed (stamped on th
   return [[a subarrayWithRange:NSMakeRange(from, [a count] - from)] componentsJoinedByString:@"\n"];
 }
 - (BOOL)isConnected { return _loggedIn; }
+- (void)resyncNow {                                           // sync button: reconnect now; the server then delivers everything we missed
+  _offlineDone = NO; _loginAt = nil;
+  LiveLog(@"sincronizzazione manuale richiesta");
+  if (_running) { if (_loggedIn) _forceReconnect = YES; else _kick = YES; }
+  else if ([WAPairing hasStoredLogin]) [self start];
+}
+- (BOOL)resyncDone { return _loggedIn && (_offlineDone || (_loginAt && [[NSDate date] timeIntervalSinceDate:_loginAt] > 10)); }
 - (void)kick { if (_running) { _kick = YES; if (_loggedIn) _probe = YES; } else if ([WAPairing hasStoredLogin]) [self start]; }
 
 - (id)init { if ((self = [super init])) { _q = dispatch_queue_create("walegacy.pairing", DISPATCH_QUEUE_SERIAL); _fd = -1; _lock = [[NSLock alloc] init]; _refs = [NSMutableArray array]; _pending = [NSMutableDictionary dictionary]; _retried = [NSMutableSet set]; _outbox = [NSMutableArray array]; _outLock = [[NSLock alloc] init]; _jobs = [NSMutableDictionary dictionary]; _groupParts = [NSMutableDictionary dictionary]; _groupAsked = [NSMutableSet set]; _tasks = [NSMutableArray array]; _sent = [NSMutableDictionary dictionary]; _calls = [NSMutableDictionary dictionary]; _picQueue = [NSMutableArray array]; _bootTag = arc4random(); } return self; }
@@ -570,6 +620,7 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
     [self closeSocket];
     if (_stop) return;
     if (why == nil) return;                           // finished normally
+    if ([why isEqualToString:@"RESYNC"]) { LiveLog(@"riconnessione richiesta dall'utente"); backoff = 2; continue; }
     if ([why isEqualToString:@"RESTART"]) { _loginMode = YES; LiveLog(@"riconnessione dopo il pairing"); [self say:@"Account collegato. Riconnessione in corso…"]; backoff = 2; continue; }
     LiveLog([NSString stringWithFormat:@"sessione terminata: %@", why]);
     if (!_loginMode || _authRejected) { [self fail:why]; return; }
@@ -615,6 +666,7 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
   BOOL gotFirstQR = NO; int idle = 0, probeAt = 0;
   while (!_stop) {
     sTick = CFAbsoluteTimeGetCurrent();
+    if (_forceReconnect) { _forceReconnect = NO; return @"RESYNC"; }
     NSData *f = [self nextFrame:&st];
     if (!f) {
       if (st < 0) return gotFirstQR || _loginMode ? WAT(@"Connessione chiusa dal server.") : WAT(@"Connessione chiusa dal server prima del QR.");
@@ -642,7 +694,7 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
     }
     NSString *tag = [node objectForKey:@"tag"]; NSDictionary *attrs = [node objectForKey:@"attrs"];
     if ([tag isEqualToString:@"success"]) {
-      _loggedIn = YES; _loginAttrs = attrs;
+      _loggedIn = YES; _loginAttrs = attrs; _loginAt = [NSDate date]; _forceReconnect = NO;
       LiveLog([NSString stringWithFormat:@"login accettato (%@)", [attrs objectForKey:@"lid"] ? @"lid" : @"ok"]);
       NSDictionary *info = [NSDictionary dictionaryWithObjectsAndKeys:(_jid ? _jid : @""), @"jid", nil];
       [self ui:^(id<WAPairingDelegate> d) { [d pairing:self loggedIn:info]; }];
@@ -753,7 +805,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #97");
+  LiveLog(@"build #102");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
@@ -928,7 +980,7 @@ static void ProbeRelays(NSArray *eps) {
     [self sendAckFor:node];
     return;
   }
-  if ([tag isEqualToString:@"ib"]) { NSArray *cs = [WABinary children:node tag:nil]; NSDictionary *c = [cs count] ? [cs objectAtIndex:0] : nil; if (c) LiveLog([NSString stringWithFormat:@"ib/%@", [c objectForKey:@"tag"]]); }
+  if ([tag isEqualToString:@"ib"]) { NSArray *cs = [WABinary children:node tag:nil]; NSDictionary *c = [cs count] ? [cs objectAtIndex:0] : nil; if (c) { LiveLog([NSString stringWithFormat:@"ib/%@", [c objectForKey:@"tag"]]); if ([[c objectForKey:@"tag"] isEqualToString:@"offline"]) _offlineDone = YES; } }
 }
 
 // Text of a decoded WAProto Message (nil = nothing to show: protocol / reaction / key distribution).
@@ -1011,6 +1063,11 @@ static NSString *ErrHint(NSString *e) {
   BOOL isStatus = [from isEqualToString:@"status@broadcast"];
   int got = 0, failed = 0;
   NSArray *encs = [WABinary children:node tag:@"enc"];
+  if ([encs count] > 1) {                                                          // the personal message that carries the group key must be read before the group message itself
+    NSMutableArray *ord = [NSMutableArray array], *late = [NSMutableArray array];
+    for (NSDictionary *e0 in encs) { if ([Attr(e0, @"type") isEqualToString:@"skmsg"]) [late addObject:e0]; else [ord addObject:e0]; }
+    [ord addObjectsFromArray:late]; encs = ord;
+  }
   if (![encs count]) LiveLog([NSString stringWithFormat:@"messaggio %@ senza <enc> (type=%@ from=%@)", iid ? iid : @"?", Attr(node, @"type") ? Attr(node, @"type") : @"-", from ? from : @"?"]);
   for (NSDictionary *enc in encs) {
     NSString *type = Attr(enc, @"type"); id cnt = [enc objectForKey:@"content"];
@@ -1055,7 +1112,7 @@ static NSString *ErrHint(NSString *e) {
     LiveLog([NSString stringWithFormat:@"OK %@ da %@ (%lu byte) — totale ok %d / errori %d", type, fromUser, (unsigned long)[pt length], _statOK, _statFail]);
     BOOL unsup = NO;
     if (!text) {
-      if (!mine && HasUnknownContent(pt)) { text = HasViewOnceWrapper(pt, 0) ? WAT(@"Hai ricevuto un messaggio da visualizzare una volta. Per maggiore privacy, puoi aprirlo solo sul telefono.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; LiveLog(@"messaggio di tipo non supportato"); }
+      if (!mine && HasUnknownContent(pt)) { LiveLog([@"messaggio non riconosciuto, campi: " stringByAppendingString:TopFields(pt)]); text = HasViewOnceWrapper(pt, 0) ? WAT(@"Hai ricevuto un messaggio da visualizzare una volta. Per maggiore privacy, puoi aprirlo solo sul telefono.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; LiveLog(@"messaggio di tipo non supportato"); }
       else { LiveLog(@"contenuto non testuale (protocollo/reazione): ignorato"); continue; }
     }
     NSString *chatUser = peer;
@@ -1100,6 +1157,23 @@ static NSArray *PBAll(NSData *msg, uint32_t want) {
   }
   return out;
 }
+// Zero-copy protobuf walking (history sync is tens of MB: copying every sub-message exhausted the RAM of old devices).
+static void PBEach(NSData *msg, uint32_t want, BOOL (^blk)(const uint8_t *q, size_t l)) {
+  const uint8_t *p = [msg bytes]; size_t n = [msg length], pos = 0;
+  while (pos < n) {
+    uint64_t key; if (!PBVarint(p, n, &pos, &key)) break;
+    uint32_t f = (uint32_t)(key >> 3), wt = (uint32_t)(key & 7);
+    if (wt == 0) { uint64_t d; if (!PBVarint(p, n, &pos, &d)) break; }
+    else if (wt == 2) { uint64_t l; if (!PBVarint(p, n, &pos, &l) || l > n - pos) break; if (f == want && !blk(p + pos, (size_t)l)) return; pos += (size_t)l; }
+    else if (wt == 1) { if (n - pos < 8) break; pos += 8; }
+    else if (wt == 5) { if (n - pos < 4) break; pos += 4; }
+    else break;
+  }
+}
+static NSData *PBView(const uint8_t *q, size_t l) { return [NSData dataWithBytesNoCopy:(void *)q length:(NSUInteger)l freeWhenDone:NO]; }
+static NSData *PBGetView(NSData *msg, uint32_t want) { __block NSData *r = nil; PBEach(msg, want, ^BOOL(const uint8_t *q, size_t l) { r = PBView(q, l); return NO; }); return r; }
+typedef struct { const uint8_t *p; size_t l; uint64_t ts; } WAHistRef;
+static int WAHistRefCmp(const void *x, const void *y) { uint64_t a = ((const WAHistRef *)x)->ts, b = ((const WAHistRef *)y)->ts; return a < b ? -1 : (a > b ? 1 : 0); }
 static BOOL PBGetDouble(NSData *msg, uint32_t want, double *out) {
   const uint8_t *p = [msg bytes]; size_t n = [msg length], pos = 0;
   while (pos < n) {
@@ -1372,7 +1446,7 @@ static NSDictionary *ParseQuote(NSData *pt) {
   if (![_groupParts objectForKey:gid] && ![_groupAsked containsObject:gid]) [self fetchGroupInfo:gid for:nil];
   BOOL unsup = NO;
   if (!text) {
-    if (!mine && HasUnknownContent(pt)) { text = HasViewOnceWrapper(pt, 0) ? WAT(@"Hai ricevuto un messaggio da visualizzare una volta. Per maggiore privacy, puoi aprirlo solo sul telefono.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; }
+    if (!mine && HasUnknownContent(pt)) { LiveLog([@"messaggio non riconosciuto, campi: " stringByAppendingString:TopFields(pt)]); text = HasViewOnceWrapper(pt, 0) ? WAT(@"Hai ricevuto un messaggio da visualizzare una volta. Per maggiore privacy, puoi aprirlo solo sul telefono.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; }
     else { LiveLog(@"gruppo: contenuto non testuale (chiave/protocollo): ignorato"); return; }
   }
   NSString *pn = Attr(node, @"participant_pn"); if (!pn) pn = Attr(node, @"sender_pn");
@@ -1799,6 +1873,7 @@ static NSString *NodeDump(NSDictionary *n, int d) {
   NSDate *when = ts > 1000000000 ? [NSDate dateWithTimeIntervalSince1970:ts] : [NSDate date];
   NSDictionary *media = ParseMedia(pt, 0);
   NSString *sid = Attr(node, @"id"), *sph = own ? nil : ResolvePhone(addr, pn);
+  if (!own) LiveLog([NSString stringWithFormat:@"stato ricevuto da %@ (%@)", who, media ? [media objectForKey:@"kind"] : @"testo"]);
   if ([[media objectForKey:@"kind"] isEqualToString:@"image"]) {
     NSString *cap = [media objectForKey:@"caption"];
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -1849,8 +1924,18 @@ static NSData *Inflate(NSData *in) {
 
 // Returns YES when the plaintext is a protocolMessage (handled or ignored here, never shown as a chat message).
 - (BOOL)handleProtocolMessage:(NSData *)pt node:(NSDictionary *)node {
-  { NSData *ew = PBGetBytes(pt, 58); NSData *in = ew ? PBGetBytes(ew, 1) : nil; if (in) pt = in; }     // editedMessage wrapper
-  NSData *pm = PBGetBytes(pt, 12); if (!pm) return NO;
+  NSData *pm = nil;
+  for (int depth = 0; depth < 5 && !pm; depth++) {                       // edits can come wrapped (editedMessage, ephemeral, view-once, device-sent...)
+    if ((pm = PBGetBytes(pt, 12))) break;
+    NSData *in = nil, *w;
+    uint32_t wf[6] = {58, 40, 37, 53, 55, 59}; int k;
+    for (k = 0; k < 6 && !in; k++) if ((w = PBGetBytes(pt, wf[k]))) in = PBGetBytes(w, 1);
+    if (!in && (w = PBGetBytes(pt, 31))) in = PBGetBytes(w, 2);          // deviceSentMessage
+    if (!in) break;
+    pt = in;
+  }
+  if (!pm && HasUnknownContent(pt)) { pm = FindEditPM(pt, 0); if (pm) LiveLog(@"modifica trovata in un contenitore sconosciuto"); }
+  if (!pm) return NO;
   NSData *hs = PBGetBytes(pm, 6);
   if (!hs) {
     NSData *rk = PBGetBytes(pm, 1); uint64_t ty = 0; PBGetUInt(pm, 2, &ty);
@@ -1873,14 +1958,14 @@ static NSData *Inflate(NSData *in) {
   LiveLog([NSString stringWithFormat:@"cronologia: notifica di sincronizzazione (tipo %llu)", st]);
   NSString *iid = Attr(node, @"id"), *from = Attr(node, @"from");
   if (iid && from) [self sendNode:[WABinary node:@"receipt" attrs:[NSDictionary dictionaryWithObjectsAndKeys:iid, @"id", @"hist_sync", @"type", from, @"to", nil] content:nil]];
-  if (st == 1) return YES;                                   // status-v3 chunk: not needed
+  BOOL statusChunk = (st == 1);                              // status-v3 chunk: the statuses already published by the contacts
   NSData *inl = PBGetBytes(hs, 11);
   void (^process)(NSData *) = ^(NSData *comp) {
     static dispatch_queue_t hq; static dispatch_once_t ho; dispatch_once(&ho, ^{ hq = dispatch_queue_create("walegacy.history", DISPATCH_QUEUE_SERIAL); });
     dispatch_async(hq, ^{
       NSData *raw = Inflate(comp);
       if (!raw) { LiveLog(@"cronologia: decompressione fallita"); return; }
-      [self importHistory:raw];
+      if (statusChunk) [self importStatusHistory:raw]; else [self importHistory:raw];
     });
   };
   if ([inl length]) { process(inl); return YES; }
@@ -1896,8 +1981,38 @@ static NSData *Inflate(NSData *in) {
   return YES;
 }
 
+- (void)importStatusHistory:(NSData *)raw {
+  __block int n = 0;
+  { for (NSData *mp in PBAll(raw, 15)) {                                              // phone <-> LID table first: statuses are addressed by LID
+      NSString *x = Str(PBGetBytes(mp, 1)), *y = Str(PBGetBytes(mp, 2)); if (![x length] || ![y length]) continue;
+      BOOL xl = [x rangeOfString:@"@lid"].location != NSNotFound;
+      NSString *pn = xl ? y : x, *ld = xl ? x : y;
+      if ([pn rangeOfString:@"@s.whatsapp.net"].location == NSNotFound || [ld rangeOfString:@"@lid"].location == NSNotFound) continue;
+      [[WASignal shared] setLidAlias:UserOf(ld) forUser:UserOf(pn)]; } }
+  PBEach(raw, 3, ^BOOL(const uint8_t *q, size_t l) { @autoreleasepool {            // HistorySync.statusV3Messages = WebMessageInfo
+    if (n >= 60) return NO;
+    NSData *wm = PBView(q, l); NSData *key = PBGetBytes(wm, 1), *msg = PBGetBytes(wm, 2);
+    if (!msg || !key) return YES;
+    uint64_t fromMe = 0; PBGetUInt(key, 2, &fromMe); if (fromMe) return YES;
+    NSString *part = Str(PBGetBytes(key, 4)); if (![part length]) part = Str(PBGetBytes(wm, 5));
+    if (![part length]) return YES;
+    uint64_t ts = 0; PBGetUInt(wm, 3, &ts);
+    { uint32_t t32 = (uint32_t)ts, now32 = (uint32_t)[[NSDate date] timeIntervalSince1970]; if (t32 > 1000000000 && now32 > t32 && now32 - t32 > 86400) return YES; }     // older than 24 h
+    NSMutableDictionary *at = [NSMutableDictionary dictionaryWithObjectsAndKeys:[NSString stringWithFormat:@"%u", (unsigned)ts], @"t", nil];
+    NSString *mid = Str(PBGetBytes(key, 3)); if ([mid length]) [at setObject:mid forKey:@"id"];
+    NSString *pu = Str(PBGetBytes(wm, 19)); if ([pu length]) [at setObject:pu forKey:@"notify"];
+    { NSString *pu0 = UserOf(part), *real = pu0;
+      if ([part rangeOfString:@"@lid"].location != NSNotFound) real = [[WASignal shared] userForLid:pu0];
+      if ([real length] && [part rangeOfString:@"@lid"].location != NSNotFound) [at setObject:[real stringByAppendingString:@"@s.whatsapp.net"] forKey:@"participant_pn"];
+      if ([real length] && [pu length]) { NSString *rr = real, *pp = pu; dispatch_async(dispatch_get_main_queue(), ^{ [WAContacts setPushName:pp forPhone:rr]; }); } }
+    NSDictionary *nd = [WABinary node:@"message" attrs:at content:nil];
+    [self deliverStatusPlain:[NSData dataWithData:msg] node:nd sender:part];
+    n++;
+    return YES; } });
+  LiveLog([NSString stringWithFormat:@"cronologia: %d status dei contatti importati", n]);
+}
 - (void)importHistory:(NSData *)raw {
-  NSMutableArray *convs = [NSMutableArray array]; int total = 0, skipped = 0;
+  NSMutableArray *convs = [NSMutableArray array]; __block int total = 0, skipped = 0;
   { // push names (field 7: id=1, pushname=2)
     NSMutableDictionary *pnames = [NSMutableDictionary dictionary];
     for (NSData *pnb in PBAll(raw, 7)) {
@@ -1918,10 +2033,11 @@ static NSData *Inflate(NSData *in) {
       if ([pn rangeOfString:@"@s.whatsapp.net"].location == NSNotFound || [ld rangeOfString:@"@lid"].location == NSNotFound) continue;
       [[WASignal shared] setLidAlias:UserOf(ld) forUser:UserOf(pn)]; nm++; }
     if (nm) LiveLog([NSString stringWithFormat:@"cronologia: %d corrispondenze numero/LID", nm]); }
-  for (NSData *cv in PBAll(raw, 2)) {
-    if ([convs count] >= 150) break;
+  PBEach(raw, 2, ^BOOL(const uint8_t *cq, size_t cl) { @autoreleasepool {
+    if ([convs count] >= 150) return NO;
+    NSData *cv = PBView(cq, cl);
     NSString *jid = Str(PBGetBytes(cv, 1)), *name = Str(PBGetBytes(cv, 13));
-    if (![jid length] || [jid isEqualToString:@"status@broadcast"] || [jid rangeOfString:@"@broadcast"].location != NSNotFound) continue;
+    if (![jid length] || [jid isEqualToString:@"status@broadcast"] || [jid rangeOfString:@"@broadcast"].location != NSNotFound) return YES;
     BOOL grp = [jid rangeOfString:@"@g.us"].location != NSNotFound;
     if (!grp && [jid rangeOfString:@"@lid"].location != NSNotFound) {          // chat addressed by LID: find the phone number
       NSString *pnj = Str(PBGetBytes(cv, 39)); NSString *real = nil;
@@ -1931,9 +2047,18 @@ static NSData *Inflate(NSData *in) {
       if (!real) { skipped++; real = UserOf(jid); }
       jid = [real stringByAppendingString:@"@s.whatsapp.net"];
     }
-    if (!grp && [jid rangeOfString:@"@s.whatsapp.net"].location == NSNotFound) continue;
+    if (!grp && [jid rangeOfString:@"@s.whatsapp.net"].location == NSNotFound) return YES;
     NSMutableArray *msgs = [NSMutableArray array];
-    for (NSData *hm in PBAll(cv, 2)) {
+    // cheap first pass: only the timestamps; then decode just the newest ones (a chat can hold thousands of messages)
+    NSMutableData *refs = [NSMutableData data];
+    PBEach(cv, 2, ^BOOL(const uint8_t *mq, size_t ml) {
+      NSData *wv = PBGetView(PBView(mq, ml), 1); uint64_t t0 = 0; if (wv) PBGetUInt(wv, 3, &t0);
+      WAHistRef r; r.p = mq; r.l = ml; r.ts = t0; [refs appendBytes:&r length:sizeof r]; return YES; });
+    NSUInteger nrefs = [refs length] / sizeof(WAHistRef), ri;
+    qsort([refs mutableBytes], nrefs, sizeof(WAHistRef), WAHistRefCmp);
+    for (ri = (nrefs > 70 ? nrefs - 70 : 0); ri < nrefs; ri++) {
+      WAHistRef *rf = (WAHistRef *)[refs mutableBytes] + ri;
+      NSData *hm = PBView(rf->p, rf->l);
       NSData *wmi = PBGetBytes(hm, 1); if (!wmi) continue;
       NSData *key = PBGetBytes(wmi, 1), *body = PBGetBytes(wmi, 2); if (!body) continue;
       uint64_t fm = 0, ts = 0; if (key) PBGetUInt(key, 2, &fm); PBGetUInt(wmi, 3, &ts);
@@ -1960,10 +2085,14 @@ static NSData *Inflate(NSData *in) {
     if ([msgs count] > 40) [msgs removeObjectsInRange:NSMakeRange(0, [msgs count] - 40)];
     total += (int)[msgs count];
     [convs addObject:[NSDictionary dictionaryWithObjectsAndKeys:jid, @"jid", (name ? name : @""), @"name", msgs, @"msgs", nil]];
-  }
+  } return YES; });
   LiveLog([NSString stringWithFormat:@"cronologia: %lu chat, %d messaggi da importare (%d senza numero)", (unsigned long)[convs count], total, skipped]);
-  dispatch_async(dispatch_get_main_queue(), ^{
-    for (NSDictionary *cv in convs) {
+  dispatch_async(dispatch_get_main_queue(), ^{ [self applyHistConvs:convs from:0 total:total]; });
+}
+
+// Main thread: a few chats per run-loop turn, so the screen never freezes while a big history is merged in.
+- (void)applyHistConv:(NSDictionary *)cv {
+  @autoreleasepool {
       NSString *jid = [cv objectForKey:@"jid"]; BOOL grp = [jid rangeOfString:@"@g.us"].location != NSNotFound;
       WAChat *c = grp ? [[WAStore shared] chatForGroupJid:jid create:YES] : [[WAStore shared] chatForPhone:UserOf(jid) create:YES];
       if (grp && [[cv objectForKey:@"name"] length]) c.name = [cv objectForKey:@"name"];
@@ -1996,17 +2125,23 @@ static NSData *Inflate(NSData *in) {
         [c.messages addObject:m]; added = YES;
       }
       if (added) [c.messages sortUsingComparator:^NSComparisonResult(WAMessage *a, WAMessage *b) { return [a.date compare:b.date]; }];
-    }
+      }
+}
+- (void)applyHistConvs:(NSArray *)convs from:(NSUInteger)from total:(int)total {
+  NSUInteger k, end = MIN([convs count], from + 5);
+  for (k = from; k < end; k++) [self applyHistConv:[convs objectAtIndex:k]];
+  _lastHist = [NSDate date];
+  if (end < [convs count]) { dispatch_async(dispatch_get_main_queue(), ^{ [self applyHistConvs:convs from:end total:total]; }); return; }
+  {
     { static int sC = 0, sM = 0; sC += (int)[convs count]; sM += total;
       [WAStore shared].syncText = [NSString stringWithFormat:WAT(@"Importo le chat e i messaggi\n%d chat \u00B7 %d messaggi"), sC, sM]; }
     [[WAStore shared] mergeAliasChats];
     [[WAStore shared].chats sortUsingComparator:^NSComparisonResult(WAChat *a, WAChat *b) { return [[b lastDate] compare:[a lastDate]]; }];
     [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
-    _lastHist = [NSDate date];
     [[WAStore shared] refreshNames];
     LiveLog(@"cronologia importata");
     [self queueMissingPictures];
-  });
+  }
 }
 
 #pragma mark group management
@@ -2133,8 +2268,10 @@ static NSData *Inflate(NSData *in) {
       if (n < 3) { [self onConn:^{ [tries setObject:[NSNumber numberWithInt:n + 1] forKey:jid]; if (![_picQueue containsObject:jid]) [_picQueue addObject:jid]; }]; }
       return;
     }
+    UIImage *im160 = (im.size.width <= 160 && im.size.height <= 160) ? im : [WAUI scaled:im max:160]; if (!im160) im160 = im;     // scale off the main thread
     dispatch_async(dispatch_get_main_queue(), ^{
       BOOL grp = [jid rangeOfString:@"@g.us"].location != NSNotFound;
+      UIImage *im = im160;
       if (!grp) [WAStore setPersonPhoto:im forPhone:UserOf(jid)];
       WAChat *c = grp ? [[WAStore shared] chatForGroupJid:jid create:NO] : [[WAStore shared] chatForPhone:UserOf(jid) create:NO];
       if (c) [[WAStore shared] setPhoto:im forChat:c]; else [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];

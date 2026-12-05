@@ -1596,5 +1596,53 @@ Ao tocar em “Aceito” você declara ter lido e aceitado estes termos.</string
 	<string>Mensagens muito longas são encurtadas com “Continuar a ler” e expandem com um toque</string>
 	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
 	<string>Sincronização: as conversas são guardadas à medida que chegam e não se perdem se o app parar</string>
+	<key>Resta attiva in background</key>
+	<string>Manter ativa em segundo plano</string>
+	<key>Mantiene l’app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po’ più di batteria.</key>
+	<string>Mantém o app conectado para receber mensagens e chamadas com a tela apagada ou depois de pressionar Home. Usa um pouco mais de bateria.</string>
+	<key>Messaggi e chiamate in background: l'app resta collegata per ore (interruttore in Impostazioni › Chats)</key>
+	<string>Mensagens e chamadas em segundo plano: o app continua conectado por horas (opção em Ajustes › Chats)</string>
+	<key>Corretti l'arresto e il blocco dopo la sincronizzazione con molte chat, gruppi e messaggi: ora usa molta meno memoria</key>
+	<string>Corrigidos o fechamento e o travamento após sincronizar com muitas conversas, grupos e mensagens: agora usa muito menos memória</string>
+	<key>Niente più forme grigie di caricamento a ogni apertura; schermate di avvio corrette su iPad</key>
+	<string>Sem formas cinzentas de carregamento a cada abertura; telas de abertura corretas no iPad</string>
+	<key>“Continua a leggere” è ora in grassetto e sottolineato</key>
+	<string>“Continuar a ler” agora está em negrito e sublinhado</string>
+	<key>Su iOS 7 e successivi sistemati gli spazi tra icone, testi e frecce nelle impostazioni</key>
+	<string>No iOS 7 e posteriores foram corrigidos os espaços entre ícones, textos e setas nos ajustes</string>
+	<key>Personalizza durante la sincronizzazione è più fluido e il telefono è disegnato a contorno</key>
+	<string>Personalizar durante a sincronização está mais fluido e o telefone é desenhado em contorno</string>
+	<key>App più veloce e leggera: meno memoria con tante foto e liste più scorrevoli</key>
+	<string>App mais rápido e leve: menos memória com muitas fotos e listas mais fluidas</string>
+	<key>Notifiche su iOS 8 e successivi: l'app ora chiede il permesso per mostrarle</key>
+	<string>Notificações no iOS 8 e posteriores: o app agora pede permissão para mostrá-las</string>
+	<key>Gruppi e stati: corretto il caso in cui i messaggi dei gruppi e gli stati dei contatti smettevano di arrivare (la chiave del mittente non veniva ritrovata)</key>
+	<string>Grupos e status: corrigidas as mensagens de grupo e os status de contatos que deixavam de chegar (a chave do remetente não era encontrada)</string>
+	<key>Elenchi delle Impostazioni: i titoli ora si leggono per intero (niente più "A…")</key>
+	<string>Listas dos Ajustes: os títulos aparecem completos (sem mais “A…”)</string>
+	<key>Chat: corretta la sovrapposizione tra video, foto e messaggi vocali</key>
+	<string>Conversa: corrigida a sobreposição entre vídeos, fotos e mensagens de voz</string>
+	<key>Messaggi modificati da un amico: ora vedi il testo modificato invece di "messaggio non compatibile"</key>
+	<string>Mensagens editadas por um amigo: agora vês o texto editado em vez de “mensagem não compatível”</string>
+	<key>Stati dei contatti: vengono importati anche quelli già pubblicati e la schermata si aggiorna da sola</key>
+	<string>Estados dos contactos: os já publicados também são importados e o ecrã atualiza sozinho</string>
+	<key>Info messaggio: foto profilo quadrate e centrate, e il nome del contatto al posto del numero</key>
+	<string>Info da mensagem: fotos de perfil quadradas e centradas, e o nome do contacto em vez do número</string>
+	<key>Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti</key>
+	<string>O botão Sincronizar agora funciona mesmo: religa-se logo e descarrega todas as mensagens em falta</string>
+	<key>Ricevo i messaggi in sospeso...</key>
+	<string>A receber mensagens pendentes...</string>
+	<key>Nuovi messaggi: %lu</key>
+	<string>Novas mensagens: %lu</string>
+	<key>Il server non risponde</key>
+	<string>O servidor não responde</string>
+	<key>Riprova tra poco: l'app continuerà a ricollegarsi da sola.</key>
+	<string>Tenta de novo daqui a pouco: a app continua a religar-se sozinha.</string>
+	<key>Stati: al posto di numeri casuali ora vedi il nome del contatto</key>
+	<string>Estados: agora vês o nome do contacto em vez de números aleatórios</string>
+	<key>Corretti i rallentamenti dopo la sincronizzazione e i blocchi casuali dell'app</key>
+	<string>Corrigidas as lentidões após a sincronização e os bloqueios aleatórios da app</string>
+	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
+	<string>Ícone da app com cantos arredondados e ecrã de arranque igual à interface real</string>
 </dict>
 </plist>

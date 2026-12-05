@@ -1622,5 +1622,53 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Очень длинные сообщения сокращаются с «Читать далее» и раскрываются касанием</string>
 	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
 	<string>Синхронизация: чаты сохраняются по мере поступления и не пропадают, если приложение остановится</string>
+	<key>Resta attiva in background</key>
+	<string>Работать в фоне</string>
+	<key>Mantiene l’app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po’ più di batteria.</key>
+	<string>Держит приложение на связи, чтобы сообщения и звонки приходили с выключенным экраном или после нажатия Home. Немного больше расходует батарею.</string>
+	<key>Messaggi e chiamate in background: l'app resta collegata per ore (interruttore in Impostazioni › Chats)</key>
+	<string>Сообщения и звонки в фоне: приложение остаётся на связи несколько часов (переключатель в Настройки › Чаты)</string>
+	<key>Corretti l'arresto e il blocco dopo la sincronizzazione con molte chat, gruppi e messaggi: ora usa molta meno memoria</key>
+	<string>Исправлены вылет и зависание после синхронизации с большим числом чатов, групп и сообщений: теперь нужно гораздо меньше памяти</string>
+	<key>Niente più forme grigie di caricamento a ogni apertura; schermate di avvio corrette su iPad</key>
+	<string>Больше нет серых форм загрузки при каждом запуске; правильные экраны запуска на iPad</string>
+	<key>“Continua a leggere” è ora in grassetto e sottolineato</key>
+	<string>«Читать дальше» теперь жирным шрифтом и с подчёркиванием</string>
+	<key>Su iOS 7 e successivi sistemati gli spazi tra icone, testi e frecce nelle impostazioni</key>
+	<string>На iOS 7 и новее исправлены отступы между значками, текстом и стрелками в настройках</string>
+	<key>Personalizza durante la sincronizzazione è più fluido e il telefono è disegnato a contorno</key>
+	<string>Настройка во время синхронизации работает плавнее, а телефон нарисован контуром</string>
+	<key>App più veloce e leggera: meno memoria con tante foto e liste più scorrevoli</key>
+	<string>Более быстрое и лёгкое приложение: меньше памяти при многих фото и плавнее списки</string>
+	<key>Notifiche su iOS 8 e successivi: l'app ora chiede il permesso per mostrarle</key>
+	<string>Уведомления на iOS 8 и новее: теперь приложение запрашивает разрешение на их показ</string>
+	<key>Gruppi e stati: corretto il caso in cui i messaggi dei gruppi e gli stati dei contatti smettevano di arrivare (la chiave del mittente non veniva ritrovata)</key>
+	<string>Группы и статусы: исправлены групповые сообщения и статусы контактов, которые перестали приходить (ключ отправителя не находился)</string>
+	<key>Elenchi delle Impostazioni: i titoli ora si leggono per intero (niente più "A…")</key>
+	<string>Списки настроек: заголовки снова показываются полностью (без «A…»)</string>
+	<key>Chat: corretta la sovrapposizione tra video, foto e messaggi vocali</key>
+	<string>Чат: исправлено наложение видео, фото и голосовых сообщений</string>
+	<key>Messaggi modificati da un amico: ora vedi il testo modificato invece di "messaggio non compatibile"</key>
+	<string>Сообщения, изменённые другом: теперь виден новый текст вместо «сообщение не поддерживается»</string>
+	<key>Stati dei contatti: vengono importati anche quelli già pubblicati e la schermata si aggiorna da sola</key>
+	<string>Статусы контактов: уже опубликованные тоже импортируются, экран обновляется сам</string>
+	<key>Info messaggio: foto profilo quadrate e centrate, e il nome del contatto al posto del numero</key>
+	<string>Инфо о сообщении: квадратные центрированные фото профиля и имя контакта вместо номера</string>
+	<key>Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti</key>
+	<string>Кнопка синхронизации теперь действительно работает: сразу переподключается и загружает все пропущенные сообщения</string>
+	<key>Ricevo i messaggi in sospeso...</key>
+	<string>Получаю ожидающие сообщения...</string>
+	<key>Nuovi messaggi: %lu</key>
+	<string>Новые сообщения: %lu</string>
+	<key>Il server non risponde</key>
+	<string>Сервер не отвечает</string>
+	<key>Riprova tra poco: l'app continuerà a ricollegarsi da sola.</key>
+	<string>Повторите чуть позже: приложение продолжает переподключаться само.</string>
+	<key>Stati: al posto di numeri casuali ora vedi il nome del contatto</key>
+	<string>Статусы: теперь вместо случайных номеров показывается имя контакта</string>
+	<key>Corretti i rallentamenti dopo la sincronizzazione e i blocchi casuali dell'app</key>
+	<string>Исправлены тормоза после синхронизации и случайные зависания приложения</string>
+	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
+	<string>Значок приложения со скруглёнными углами и экран запуска, совпадающий с реальным интерфейсом</string>
 </dict>
 </plist>

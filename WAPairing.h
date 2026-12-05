@@ -22,6 +22,8 @@
 - (BOOL)advanceQR;      // show the next QR ref (call when the current one expires); NO = none left
 - (void)kick;                                                       // reconnect now (network back / app active)
 - (BOOL)isConnected;
+- (void)resyncNow;                                                   // reconnect immediately and fetch everything missed
+- (BOOL)resyncDone;                                                  // connected and the queued messages have all arrived
 - (BOOL)sendMedia:(NSDictionary *)media toUser:(NSString *)user group:(NSString *)gjid msgId:(NSString *)mid;   // media: kind (image/audio), data, mime, seconds, width, height, thumb
 - (BOOL)publishStatusImage:(NSData *)jpg width:(int)w height:(int)h caption:(NSString *)cap msgId:(NSString *)mid recipients:(NSArray *)phones;   // real status (status@broadcast)
 - (void)fetchLinkedDevices:(void (^)(NSArray *devs, NSString *err))cb;   // each: {id:NSNumber, me:BOOL}

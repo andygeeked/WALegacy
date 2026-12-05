@@ -7,43 +7,49 @@
 #pragma mark - animated phone -> cloud icons
 
 @interface WASyncIcons : UIView
+@property (nonatomic, assign) BOOL paused;       // stops redrawing (while the "Personalizza" screen covers this one)
 @end
 @implementation WASyncIcons {
-  NSTimer *_t; CFTimeInterval _t0;
+  NSTimer *_t; CFTimeInterval _t0; UIImage *_cloudImg;
 }
+@synthesize paused;
 - (void)didMoveToWindow {
   [super didMoveToWindow];
   [_t invalidate]; _t = nil;
-  if (self.window && !self.hidden) { _t0 = CACurrentMediaTime(); _t = [NSTimer timerWithTimeInterval:1.0 / 15.0 target:self selector:@selector(tick) userInfo:nil repeats:YES]; [[NSRunLoop mainRunLoop] addTimer:_t forMode:NSRunLoopCommonModes]; }
+  if (self.window && !self.hidden) { _t0 = CACurrentMediaTime(); _t = [NSTimer timerWithTimeInterval:1.0 / 12.0 target:self selector:@selector(tick) userInfo:nil repeats:YES]; [[NSRunLoop mainRunLoop] addTimer:_t forMode:NSRunLoopCommonModes]; }
 }
 - (void)setHidden:(BOOL)h { [super setHidden:h]; if (h) { [_t invalidate]; _t = nil; } else [self didMoveToWindow]; }
-- (void)tick { [self setNeedsDisplay]; }
+- (void)setPaused:(BOOL)p { paused = p; if (!p) [self setNeedsDisplay]; }
+- (void)tick { if (!paused) [self setNeedsDisplay]; }
 - (void)dealloc { [_t invalidate]; }
+// The cloud never changes: it is drawn once into an image, then only scaled a little each frame (cheap on old devices).
+- (UIImage *)cloudImage {
+  if (_cloudImg) return _cloudImg;
+  CGFloat ox = 0, oy = 0;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(150, 92), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *cl = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(ox + 4, oy + 44, 124, 38) cornerRadius:19];
+  [cl appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(ox + 22, oy + 18, 52, 52)]];
+  [cl appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(ox + 48, oy + 4, 64, 64)]];
+  [cl appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(ox + 80, oy + 24, 44, 44)]];
+  CGContextSaveGState(c); [cl addClip];
+  [WAUI fillRect:CGRectMake(0, 0, 150, 92) top:[UIColor colorWithRed:0.90 green:0.95 blue:0.99 alpha:1] bottom:[UIColor colorWithRed:0.66 green:0.78 blue:0.88 alpha:1]];
+  CGContextRestoreGState(c);
+  _cloudImg = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  return _cloudImg;
+}
 - (void)drawRect:(CGRect)r {
   CGContextRef c = UIGraphicsGetCurrentContext();
   CFTimeInterval now = CACurrentMediaTime() - _t0;
   CGFloat k = self.bounds.size.width / 300.0;
   CGContextScaleCTM(c, k, k);
   CGContextTranslateCTM(c, 8, 0);           // visual centre of phone+cloud group
-  // classic iPhone 4S: black glass front, silver band, earpiece + camera, blue screen with app icons, home button
-  UIBezierPath *body = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(14, 8, 74, 134) cornerRadius:12];
-  CGContextSaveGState(c); [body addClip];
-  [WAUI fillRect:CGRectMake(14, 8, 74, 134) top:[UIColor colorWithWhite:0.30 alpha:1] bottom:[UIColor colorWithWhite:0.10 alpha:1]];
-  CGContextRestoreGState(c);
-  [[UIColor colorWithRed:0.80 green:0.82 blue:0.85 alpha:1] setStroke]; body.lineWidth = 2; [body stroke];
-  [[UIColor blackColor] setFill];
-  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(17, 11, 68, 128) cornerRadius:10] fill];
-  CGRect scr = CGRectMake(20, 29, 62, 92);
-  CGContextSaveGState(c); [[UIBezierPath bezierPathWithRect:scr] addClip];
-  [WAUI fillRect:scr top:[UIColor colorWithRed:0.36 green:0.58 blue:0.88 alpha:1] bottom:[UIColor colorWithRed:0.10 green:0.26 blue:0.56 alpha:1]];
-  [[UIColor colorWithWhite:1 alpha:0.12] setFill]; [[UIBezierPath bezierPathWithRect:CGRectMake(scr.origin.x, scr.origin.y, scr.size.width, 36)] fill];
-  CGContextRestoreGState(c);
-  { int rx, ry; for (ry = 0; ry < 4; ry++) for (rx = 0; rx < 3; rx++) { [[UIColor colorWithWhite:1 alpha:0.55] setFill]; [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(24 + rx * 19, 36 + ry * 20, 14, 14) cornerRadius:3.5] fill]; } }
-  [[UIColor colorWithWhite:0.45 alpha:1] setFill]; [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(43, 18, 16, 3.5) cornerRadius:1.75] fill];
-  [[UIColor colorWithWhite:0.30 alpha:1] setFill]; [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(63, 16.5, 4, 4)] fill];
-  [[UIColor colorWithWhite:0.55 alpha:1] setStroke];
-  UIBezierPath *hb = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(43.5, 123.5, 15, 15)]; hb.lineWidth = 1.5; [hb stroke];
-  UIBezierPath *hs = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(48, 128, 6, 6) cornerRadius:1.5]; hs.lineWidth = 1.2; [hs stroke];
+  // phone: clean outline (like the WhatsApp "link a device" artwork): rounded body, earpiece slot, home ring
+  UIColor *line = [UIColor colorWithRed:0.86 green:0.92 blue:0.97 alpha:1];
+  [line setStroke];
+  UIBezierPath *body = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(16, 10, 70, 130) cornerRadius:15]; body.lineWidth = 3.4; [body stroke];
+  UIBezierPath *ear = [UIBezierPath bezierPath]; [ear moveToPoint:CGPointMake(41, 24)]; [ear addLineToPoint:CGPointMake(61, 24)]; ear.lineWidth = 3; ear.lineCapStyle = kCGLineCapRound; [ear stroke];
+  UIBezierPath *home = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(44, 122, 14, 14)]; home.lineWidth = 2.6; [home stroke];
   // signal: dot + two arcs lighting up one after the other
   CGFloat ph0 = fmod(now * 1.1, 1.0);
   CGPoint o = CGPointMake(116, 75);
@@ -55,20 +61,11 @@
     arc.lineWidth = 4; arc.lineCapStyle = kCGLineCapRound;
     [[UIColor colorWithRed:0.76 green:0.84 blue:0.90 alpha:a] setStroke]; [arc stroke];
   }
-  // cloud: union of circles + base, filled with a soft gradient (no outline, so no inner lines)
-  CGContextSaveGState(c);
+  // cloud (cached image, gentle breathing)
   CGFloat br = 1.0 + 0.025 * sin(now * 2.6);
+  CGContextSaveGState(c);
   CGContextTranslateCTM(c, 214, 78); CGContextScaleCTM(c, br, br); CGContextTranslateCTM(c, -214, -78);
-  CGFloat ox = 140, oy = 20;
-  UIBezierPath *cl = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(ox + 4, oy + 62, 124, 38) cornerRadius:19];
-  [cl appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(ox + 22, oy + 36, 52, 52)]];
-  [cl appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(ox + 48, oy + 22, 64, 64)]];
-  [cl appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(ox + 80, oy + 42, 44, 44)]];
-  cl.usesEvenOddFillRule = NO;
-  UIColor *top = [UIColor colorWithRed:0.90 green:0.95 blue:0.99 alpha:1], *bot = [UIColor colorWithRed:0.66 green:0.78 blue:0.88 alpha:1];
-  CGContextSaveGState(c); [cl addClip];
-  [WAUI fillRect:CGRectMake(ox - 4, oy + 18, 144, 90) top:top bottom:bot];
-  CGContextRestoreGState(c);
+  [[self cloudImage] drawInRect:CGRectMake(140, 38, 150, 92)];
   CGContextRestoreGState(c);
 }
 @end
@@ -140,14 +137,20 @@ static UILabel *L(CGFloat sz, BOOL bold, UIColor *col) {
 
 #pragma mark mini setup: one button opens the "Personalizza" screen (live preview, colours, bubble style)
 
+void WACustomizeWarmUp(void);
 - (void)buildSetup {
+  WACustomizeWarmUp();
   _setup = [UIButton buttonWithType:UIButtonTypeCustom]; _setup.backgroundColor = [UIColor colorWithWhite:1 alpha:0.14];
   _setup.layer.cornerRadius = 10; _setup.layer.borderWidth = 1; _setup.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.55].CGColor;
   _setup.titleLabel.font = [UIFont boldSystemFontOfSize:16]; [_setup setTitle:WAT(@"Personalizza intanto i colori \u203a") forState:UIControlStateNormal];
   [_setup setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal]; [_setup setTitleColor:[UIColor colorWithWhite:1 alpha:0.6] forState:UIControlStateHighlighted];
   [_setup addTarget:self action:@selector(openCustomize) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_setup];
 }
+- (void)customizeClosed { _icons.paused = NO; [[NSNotificationCenter defaultCenter] removeObserver:self name:@"WACustomizeClosed" object:nil]; }
 - (void)openCustomize {
+  _icons.paused = YES;                                          // nothing animates behind the modal screen: the transition and the colour taps stay smooth
+  [[NSNotificationCenter defaultCenter] removeObserver:self name:@"WACustomizeClosed" object:nil];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(customizeClosed) name:@"WACustomizeClosed" object:nil];
   UIViewController *top = [UIApplication sharedApplication].keyWindow.rootViewController;
   while (top.presentedViewController) top = top.presentedViewController;
   UINavigationController *nc = [[UINavigationController alloc] initWithRootViewController:[[WACustomizeViewController alloc] init]];
@@ -172,6 +175,7 @@ static UILabel *L(CGFloat sz, BOOL bold, UIColor *col) {
 }
 - (void)setShowsTitleBar:(BOOL)s { showsTitleBar = s; _title.hidden = !s; [self setNeedsDisplay]; [self setNeedsLayout]; }
 - (void)setDetail:(NSString *)t { _detail.text = t; [self setNeedsLayout]; }
+- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 - (void)setHidden:(BOOL)h { [super setHidden:h]; if (h) { [_spin stopAnimating]; [_fTimer invalidate]; _fTimer = nil; } else { [_spin startAnimating]; [self didMoveToWindow]; } }
 
 - (void)layoutSubviews {

@@ -1412,5 +1412,53 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>Very long messages are shortened with “Continue reading” and expand with a tap</string>
 	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
 	<string>Sync: chats are saved as they arrive, so you do not lose them if the app stops</string>
+	<key>Resta attiva in background</key>
+	<string>Stay active in background</string>
+	<key>Mantiene l’app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po’ più di batteria.</key>
+	<string>Keeps the app connected so you receive messages and calls even with the screen off or after pressing Home. Uses a little more battery.</string>
+	<key>Messaggi e chiamate in background: l'app resta collegata per ore (interruttore in Impostazioni › Chats)</key>
+	<string>Messages and calls in the background: the app stays connected for hours (switch in Settings › Chats)</string>
+	<key>Corretti l'arresto e il blocco dopo la sincronizzazione con molte chat, gruppi e messaggi: ora usa molta meno memoria</key>
+	<string>Fixed the crash and freeze after syncing with many chats, groups and messages: it now uses far less memory</string>
+	<key>Niente più forme grigie di caricamento a ogni apertura; schermate di avvio corrette su iPad</key>
+	<string>No more grey loading shapes at every launch; correct launch screens on iPad</string>
+	<key>“Continua a leggere” è ora in grassetto e sottolineato</key>
+	<string>“Continue reading” is now bold and underlined</string>
+	<key>Su iOS 7 e successivi sistemati gli spazi tra icone, testi e frecce nelle impostazioni</key>
+	<string>On iOS 7 and later fixed the spacing between icons, texts and arrows in settings</string>
+	<key>Personalizza durante la sincronizzazione è più fluido e il telefono è disegnato a contorno</key>
+	<string>Customise during sync is smoother and the phone is drawn as an outline</string>
+	<key>App più veloce e leggera: meno memoria con tante foto e liste più scorrevoli</key>
+	<string>Faster, lighter app: less memory with many photos and smoother lists</string>
+	<key>Notifiche su iOS 8 e successivi: l'app ora chiede il permesso per mostrarle</key>
+	<string>Notifications on iOS 8 and later: the app now asks for permission to show them</string>
+	<key>Gruppi e stati: corretto il caso in cui i messaggi dei gruppi e gli stati dei contatti smettevano di arrivare (la chiave del mittente non veniva ritrovata)</key>
+	<string>Groups and statuses: fixed group messages and contact statuses that stopped arriving (the sender's key was not found again)</string>
+	<key>Elenchi delle Impostazioni: i titoli ora si leggono per intero (niente più "A…")</key>
+	<string>Settings lists: titles are shown in full again (no more "A…")</string>
+	<key>Chat: corretta la sovrapposizione tra video, foto e messaggi vocali</key>
+	<string>Chat: fixed videos, photos and voice notes overlapping each other</string>
+	<key>Messaggi modificati da un amico: ora vedi il testo modificato invece di "messaggio non compatibile"</key>
+	<string>Messages edited by a friend: you now see the edited text instead of "message not compatible"</string>
+	<key>Stati dei contatti: vengono importati anche quelli già pubblicati e la schermata si aggiorna da sola</key>
+	<string>Contact statuses: those already published are imported too, and the screen updates by itself</string>
+	<key>Info messaggio: foto profilo quadrate e centrate, e il nome del contatto al posto del numero</key>
+	<string>Message info: square, centred profile photos and the contact's name instead of the phone number</string>
+	<key>Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti</key>
+	<string>The Sync button now really works: it reconnects at once and downloads every missed message</string>
+	<key>Ricevo i messaggi in sospeso...</key>
+	<string>Receiving pending messages...</string>
+	<key>Nuovi messaggi: %lu</key>
+	<string>New messages: %lu</string>
+	<key>Il server non risponde</key>
+	<string>The server is not responding</string>
+	<key>Riprova tra poco: l'app continuerà a ricollegarsi da sola.</key>
+	<string>Try again shortly: the app keeps reconnecting by itself.</string>
+	<key>Stati: al posto di numeri casuali ora vedi il nome del contatto</key>
+	<string>Statuses: you now see the contact's name instead of random numbers</string>
+	<key>Corretti i rallentamenti dopo la sincronizzazione e i blocchi casuali dell'app</key>
+	<string>Fixed the slowdowns after syncing and the random app freezes</string>
+	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
+	<string>App icon with rounded corners, and a launch screen that matches the real interface</string>
 </dict>
 </plist>

@@ -113,6 +113,7 @@ extern NSString *const WATypingChanged;   // object: WAChat, userInfo: typing (N
 - (void)applyPollVote:(NSArray *)idxs voter:(NSString *)key name:(NSString *)name toMessageId:(NSString *)mid;
 - (WAMessage *)pollMessageWithId:(NSString *)mid;
 - (void)applyReaction:(NSString *)emoji toMessageId:(NSString *)mid who:(NSString *)who;   // incoming reaction (empty emoji = removed)
+- (void)trimMemory;                                  // drop decoded photos of chats that are not open
 - (void)mergeAliasChats;                              // fold chats keyed by a LID into the chat of the real number
 + (WAStore *)shared;
 - (WAChat *)chatNamed:(NSString *)name create:(BOOL)create;

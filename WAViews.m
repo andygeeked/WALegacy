@@ -540,7 +540,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     _more.backgroundColor = [UIColor colorWithWhite:0 alpha:0.45];
     _pic = [[UIImageView alloc] init];
     _pic.clipsToBounds = YES; _pic.contentMode = UIViewContentModeScaleAspectFill;
-    _audioHolder = [[UIView alloc] init];
+    _audioHolder = [[UIView alloc] init]; _audioHolder.clipsToBounds = YES;
     _time = [[UILabel alloc] init];
     _time.font = [UIFont systemFontOfSize:[WAUI fs:11]]; _time.textAlignment = NSTextAlignmentRight;
     _time.backgroundColor = [UIColor clearColor]; _time.textColor = [UIColor colorWithRed:0 green:0 blue:0 alpha:0.5];
@@ -630,6 +630,9 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   static NSCache *hc = nil; if (!hc) { hc = [[NSCache alloc] init]; hc.countLimit = 4000; }
   NSString *key = [NSString stringWithFormat:@"%p|%d|%lu|%d|%.0f|%lu|%d|%lu", m, (int)w, (unsigned long)[m.text length], (int)m.kind,
                    m.image ? m.image.size.width + m.image.size.height : 0.0, (unsigned long)[m.reactions count], (int)m.viewOnce + 2 * (int)m.edited + 4 * (int)m.starred, (unsigned long)([m.replyText length] + ([m.senderName length] && m.showSender ? 1000 : 0)) + (m.kind == WAKindText && [WALinkPreview heightForText:m.text] > 0 ? 100000UL : 0UL)];
+  key = [key stringByAppendingFormat:@"|%@|%d|%d%d%d%d%d%d|%lu", m.msgId ? m.msgId : @"", (int)[m.date timeIntervalSince1970],     // pointers get reused by new messages: add what really identifies and shapes the bubble
+         [m.videoPath length] > 0, m.sticker ? 1 : 0, m.outgoing ? 1 : 0, m.showSender ? 1 : 0, ([m.audioTitle length] || [m.audioArtist length] || [m.audioAlbum length]) ? 1 : 0, m.mediaTag > 0,
+         (unsigned long)(m.kind == WAKindAudio || m.kind == WAKindDocument || m.kind == WAKindContact ? 0 : [m.text hash])];
   if (m.expanded) key = [key stringByAppendingString:@"|x"];
   NSNumber *hit = [hc objectForKey:key]; if (hit) return (CGFloat)[hit floatValue];
   CGSize c = [self contentSize:m width:w];
@@ -875,6 +878,18 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
         CGFloat tx = [li objectForKey:@"image"] ? lph - 4 + 6 : 6;
         _lpTitle.text = [li objectForKey:@"title"] ? [li objectForKey:@"title"] : [li objectForKey:@"host"]; _lpTitle.frame = CGRectMake(tx, 5, c.width - tx - 5, 34);
         _lpHost.text = [li objectForKey:@"host"]; _lpHost.frame = CGRectMake(tx, 41, c.width - tx - 5, 16);
+      }
+    }
+    if (WAIsClipped(m)) {                                   // "Continua a leggere": bold + underlined so it is clearly a button (black text + blue line on iOS 7+, blue text on iOS 6)
+      NSMutableAttributedString *cas = _text.attributedText ? [_text.attributedText mutableCopy] : [[NSMutableAttributedString alloc] initWithString:(_text.text ? _text.text : @"") attributes:[NSDictionary dictionaryWithObjectsAndKeys:[WAMessageCell textFont], NSFontAttributeName, [UIColor blackColor], NSForegroundColorAttributeName, nil]];
+      NSRange cr = [[cas string] rangeOfString:WAT(@"Continua a leggere") options:NSBackwardsSearch];
+      if (cr.location != NSNotFound) {
+        UIColor *blue = [UIColor colorWithRed:0.02 green:0.28 blue:0.78 alpha:1];
+        BOOL modern = ([[[UIDevice currentDevice] systemVersion] floatValue] >= 7.0);
+        NSMutableDictionary *ca = [NSMutableDictionary dictionaryWithObjectsAndKeys:[UIFont boldSystemFontOfSize:[WAMessageCell textFont].pointSize], NSFontAttributeName, (modern ? [UIColor blackColor] : blue), NSForegroundColorAttributeName, [NSNumber numberWithInt:1], NSUnderlineStyleAttributeName, [UIColor clearColor], NSBackgroundColorAttributeName, nil];
+        if (modern) [ca setObject:blue forKey:@"NSUnderlineColor"];
+        [cas addAttributes:ca range:cr];
+        _text.attributedText = cas;
       }
     }
     if (m.mediaTag > 0) {                                   // classic "old WhatsApp" media label: icon + word

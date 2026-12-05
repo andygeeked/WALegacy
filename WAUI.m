@@ -863,6 +863,26 @@ BOOL WAFlatUIKit(void) {
 @interface UILabel (WAClassic)
 - (void)wa_setFont:(UIFont *)f;
 @end
+@interface UITableViewCell (WAClassic)
+- (void)wa_layoutSubviews;
+@end
+@implementation UITableViewCell (WAClassic)
+// iOS 7+ lays standard cells out tighter than iOS 6 (text glued to the icon, value glued to the arrow): restore the iOS 6 spacing.
+- (void)wa_layoutSubviews {
+  [self wa_layoutSubviews];
+  if ([self class] != [UITableViewCell class]) return;          // custom cells lay themselves out (and must not get unused standard labels created)
+  UILabel *tl = self.textLabel;
+  if (self.imageView.image && self.imageView.frame.size.width > 1 && [tl.text length]) {
+    CGFloat want = CGRectGetMaxX(self.imageView.frame) + 10; CGRect tr = tl.frame;
+    if (tr.origin.x < want) { tr.origin.x = want; CGFloat room = self.contentView.bounds.size.width - want - 8; if (tr.size.width > room) tr.size.width = MAX(20, room); tl.frame = tr; }
+  }
+  UILabel *dl = self.detailTextLabel;
+  if ([dl.text length] && dl.frame.size.width > 1) {
+    CGFloat lim = self.contentView.bounds.size.width - 10, mx = CGRectGetMaxX(dl.frame);
+    if (mx > lim) { CGRect dr = dl.frame; dr.origin.x -= (mx - lim); dl.frame = dr; if (CGRectGetMaxX(tl.frame) > dr.origin.x - 4 && [tl.text length]) { CGRect tr = tl.frame; tr.size.width = MAX(20, dr.origin.x - 4 - tr.origin.x); tl.frame = tr; } }
+  }
+}
+@end
 @implementation UILabel (WAClassic)
 // UIKit sets Helvetica Neue on its own labels (table cells, buttons): map it to Helvetica, same size and weight, as on iOS 6.
 - (void)wa_setFont:(UIFont *)f {
@@ -888,6 +908,7 @@ void WAInstallClassicLook(void) {
     WASwapClass(@selector(systemFontOfSize:), @selector(wa_systemFontOfSize:));
     WASwapClass(@selector(boldSystemFontOfSize:), @selector(wa_boldSystemFontOfSize:));
     WASwapClass(@selector(italicSystemFontOfSize:), @selector(wa_italicSystemFontOfSize:));
+    { Method c1 = class_getInstanceMethod([UITableViewCell class], @selector(layoutSubviews)), c2 = class_getInstanceMethod([UITableViewCell class], @selector(wa_layoutSubviews)); if (c1 && c2) method_exchangeImplementations(c1, c2); }
     { Method l1 = class_getInstanceMethod([UILabel class], @selector(setFont:)), l2 = class_getInstanceMethod([UILabel class], @selector(wa_setFont:)); if (l1 && l2) method_exchangeImplementations(l1, l2); }
   }
   if (!WAFlatUIKit()) return;

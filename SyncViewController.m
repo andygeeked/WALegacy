@@ -2,6 +2,7 @@
 #import "WAUI.h"
 #import "WAModels.h"
 #import "WAReachability.h"
+#import "WAPairing.h"
 #import <QuartzCore/QuartzCore.h>
 
 #pragma mark - Graphic
@@ -183,6 +184,7 @@ static void CloudPath(CGContextRef c, CGRect r) {
   CFTimeInterval _t0;
   CGFloat _progress;
   BOOL _running;
+  CFTimeInterval _syncT0; NSUInteger _msgs0;
   int _gen;
 }
 
@@ -303,32 +305,49 @@ static void CloudPath(CGContextRef c, CGRect r) {
   WAReachability *rc = [WAReachability shared];
   [self setDot:0 state:1]; [self setProgress:0.06];
   [self setStep:WAT(@"Controllo della connessione...") detail:WAT(@"Verifico che il dispositivo sia online.")];
-  [self after:1.0 gen:gen do:^{
+  [self after:0.5 gen:gen do:^{
     if (!rc.online) { [self setDot:0 state:0]; [self finishOffline]; return; }
     [self setStep:WAT(@"Connessione sicura al server...") detail:[NSString stringWithFormat:WAT(@"Rete: %@. Canale cifrato end-to-end."), rc.kind == WANetWiFi ? @"Wi-Fi" : WAT(@"dati cellulare")]];
     [self setProgress:0.15];
-    [self after:1.3 gen:gen do:^{
-      [self setDot:0 state:2]; [self setDot:1 state:1]; [self setProgress:0.28];
-      [self setStep:WAT(@"Sincronizzazione contatti...") detail:WAT(@"Leggo la rubrica del dispositivo.")];
-      [WAContacts load:^(NSArray *contacts) {
-        if (gen != _gen) return;
-        NSUInteger nc = [contacts count];
-        _tiles[0].value.text = [NSString stringWithFormat:@"%lu", (unsigned long)nc];
-        [self setStep:[NSString stringWithFormat:WAT(@"Contatti sincronizzati (%lu)"), (unsigned long)nc] detail:WAT(@"Cerco quali contatti usano WhatsApp.")];
-        [self after:1.2 gen:gen do:^{
-          [self setDot:1 state:2]; [self setDot:2 state:1]; [self setProgress:0.55];
-          NSUInteger chats = [[WAStore shared].chats count], msgs = 0; for (WAChat *c in [WAStore shared].chats) msgs += [c.messages count];
-          _tiles[1].value.text = [NSString stringWithFormat:@"%lu", (unsigned long)chats]; _tiles[2].value.text = [NSString stringWithFormat:@"%lu", (unsigned long)msgs];
-          [self setStep:[NSString stringWithFormat:WAT(@"Sincronizzazione chat (%lu)..."), (unsigned long)chats] detail:WAT(@"Aggiorno messaggi, ricevute e stati di lettura.")];
-          [self after:1.5 gen:gen do:^{
-            [self setDot:2 state:2]; [self setDot:3 state:1]; [self setProgress:0.82];
-            [self setStep:WAT(@"Aggiornamento stati...") detail:WAT(@"Scarico gli stati degli ultimi 24 ore.")];
-            [self after:1.0 gen:gen do:^{ [self finishOK]; }];
-          }];
-        }];
-      }];
-    }];
+    [[WAPairing live] resyncNow];                                           // really drop the connection and log in again: the server hands over everything we missed
+    _syncT0 = CACurrentMediaTime();
+    _msgs0 = 0; for (WAChat *c in [WAStore shared].chats) _msgs0 += [c.messages count];
+    [self poll:gen];
   }];
+}
+
+- (void)poll:(int)gen {
+  if (gen != _gen) return;
+  WAPairing *p = [WAPairing live]; CFTimeInterval el = CACurrentMediaTime() - _syncT0;
+  NSUInteger msgs = 0; for (WAChat *c in [WAStore shared].chats) msgs += [c.messages count];
+  _tiles[2].value.text = [NSString stringWithFormat:@"%lu", (unsigned long)msgs];
+  if (![p resyncDone]) {
+    if (el > 60) { [self finishFailed]; return; }
+    if ([p isConnected]) {
+      [self setDot:0 state:2]; [self setDot:1 state:1];
+      [self setStep:WAT(@"Ricevo i messaggi in sospeso...") detail:[NSString stringWithFormat:WAT(@"Nuovi messaggi: %lu"), (unsigned long)(msgs > _msgs0 ? msgs - _msgs0 : 0)]];
+      [self setProgress:MIN(0.7, 0.35 + el * 0.03)];
+    } else [self setProgress:MIN(0.3, 0.15 + el * 0.02)];
+    [self after:0.4 gen:gen do:^{ [self poll:gen]; }];
+    return;
+  }
+  [self setDot:0 state:2]; [self setDot:1 state:1]; [self setProgress:0.8];
+  [self setStep:WAT(@"Sincronizzazione contatti...") detail:WAT(@"Leggo la rubrica del dispositivo.")];
+  [WAContacts load:^(NSArray *contacts) {
+    if (gen != _gen) return;
+    _tiles[0].value.text = [NSString stringWithFormat:@"%lu", (unsigned long)[contacts count]];
+    _tiles[1].value.text = [NSString stringWithFormat:@"%lu", (unsigned long)[[WAStore shared].chats count]];
+    [self setDot:1 state:2]; [self setDot:2 state:2]; [self setDot:3 state:1]; [self setProgress:0.95];
+    [self setStep:WAT(@"Aggiornamento stati...") detail:WAT(@"Scarico gli stati degli ultimi 24 ore.")];
+    [self after:0.6 gen:gen do:^{ [self finishOK]; }];
+  }];
+}
+
+- (void)finishFailed {
+  [_anim invalidate]; _anim = nil; _running = NO; [self setProgress:0];
+  _title.text = WAT(@"Impossibile sincronizzare");
+  [self setStep:WAT(@"Il server non risponde") detail:WAT(@"Riprova tra poco: l'app continuer\u00e0 a ricollegarsi da sola.")];
+  [self showAgain];
 }
 
 - (void)finishOK {
