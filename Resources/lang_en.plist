@@ -1460,5 +1460,25 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>Fixed the slowdowns after syncing and the random app freezes</string>
 	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
 	<string>App icon with rounded corners, and a launch screen that matches the real interface</string>
+	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
+	<string>Longer history: recent chats show more messages after syncing</string>
+	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
+	<string>Message info: old messages show "Not available" instead of 0</string>
+	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
+	<string>Login: the link is no longer erased on the server's first rejection, only if it repeats</string>
+	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
+	<string>Reactions, poll votes and edits are sent with the same attributes as the official clients</string>
+	<key>Non disponibile per i messaggi vecchi</key>
+	<string>Not available for old messages</string>
+	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
+	<string>The server refused the login: trying again shortly.</string>
+	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
+	<string>When Wi-Fi or the network comes back, the app reconnects and syncs the missed messages by itself</string>
+	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
+	<string>Status mentions: you now see "mentioned you in a status" instead of an incompatible message</string>
+	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
+	<string>Statuses: all thumbnails now have the same size</string>
+	<key>📣 Ti ha menzionato in uno stato</key>
+	<string>📣 Mentioned you in a status</string>
 </dict>
 </plist>

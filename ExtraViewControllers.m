@@ -17,6 +17,19 @@
 }
 @end
 
+#import <objc/runtime.h>
+static char kWAStThumbKey;
+static UIImage *WAStatusThumb(UIImage *im) {
+  const CGFloat S = 44;
+  if (!im) return [WAUI avatarForName:@"?" size:S];
+  UIImage *t = objc_getAssociatedObject(im, &kWAStThumbKey); if (t) return t;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(S, S), NO, [UIScreen mainScreen].scale);
+  CGSize is = im.size; CGFloat sc = MAX(S / MAX(is.width, 1), S / MAX(is.height, 1));       // aspect-fill, centred crop
+  [im drawInRect:CGRectMake((S - is.width * sc) / 2, (S - is.height * sc) / 2, is.width * sc, is.height * sc)];
+  t = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  if (t) objc_setAssociatedObject(im, &kWAStThumbKey, t, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  return t ? t : im;
+}
 @implementation ContactInfoViewController {
   WAChat *_chat;
 }
@@ -493,7 +506,7 @@ static NSString *Ago(NSDate *d) {
   }
   NSArray *grp = ip.section == 1 ? [_others objectAtIndex:ip.row] : nil;
   WAStatus *s = ip.section == 0 ? [_mine objectAtIndex:ip.row] : [grp lastObject];   // newest of the person
-  c.imageView.image = [WAUI scaled:s.image max:88];
+  c.imageView.image = WAStatusThumb(s.image);                 // same square size for every status, whatever the shape of the photo
   c.imageView.layer.cornerRadius = 6; c.imageView.clipsToBounds = YES;
   c.textLabel.text = s.mine ? WAT(@"Il tuo status") : s.name;
   c.textLabel.font = [UIFont boldSystemFontOfSize:16];

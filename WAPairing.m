@@ -24,6 +24,9 @@
 static NSString *const kHost = @"web.whatsapp.com";
 static NSString *const kPath = @"/ws/chat";
 // WhatsApp refuses (405) clients whose web version is too old: the revision is refreshed from web.whatsapp.com/sw.js at start, kept in NSUserDefaults, and rotated on a 405.
+#ifndef WA_TECH
+#define WA_TECH 0
+#endif
 static void LiveLog(NSString *s);
 static volatile CFAbsoluteTime sTick;           // last time the connection loop made progress (read by the watchdog)
 static BOOL sWatchOn;
@@ -128,7 +131,7 @@ static BOOL HasUnknownContent(NSData *pt) {
     if (wt == 0) { uint64_t d; if (!PBVarint(p, n, &pos, &d)) return NO; }
     else if (wt == 2) {
       uint64_t l; if (!PBVarint(p, n, &pos, &l) || l > n - pos) return NO; pos += (size_t)l;
-      if (f != 1 && f != 2 && f != 12 && f != 35 && f != 46 && f != 49 && f != 64) return YES;
+      if (f != 1 && f != 2 && f != 12 && f != 35 && f != 46 && f != 49 && f != 64 && f != 87 && f != 92) return YES;
     }
     else if (wt == 1) { if (n - pos < 8) return NO; pos += 8; }
     else if (wt == 5) { if (n - pos < 4) return NO; pos += 4; }
@@ -225,15 +228,43 @@ static void LiveLog(NSString *s) {
   static dispatch_once_t once; dispatch_once(&once, ^{ sLog = [NSMutableArray array]; sLogLock = [[NSLock alloc] init]; });
   time_t t = time(NULL); struct tm tmv; localtime_r(&t, &tmv); char b[16]; strftime(b, sizeof b, "%H:%M:%S", &tmv);
   NSString *line = [NSString stringWithFormat:@"%s %@", b, s];
-  [sLogLock lock]; [sLog addObject:line]; while ([sLog count] > 300) [sLog removeObjectAtIndex:0]; [sLogLock unlock];
+  [sLogLock lock]; [sLog addObject:line]; while ([sLog count] > (WA_TECH ? 4000 : 300)) [sLog removeObjectAtIndex:0]; [sLogLock unlock];
   { static dispatch_queue_t lq = NULL; static dispatch_once_t o2; dispatch_once(&o2, ^{ lq = dispatch_queue_create("walegacy.log", DISPATCH_QUEUE_SERIAL); });
     dispatch_async(lq, ^{
       NSString *lp = [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) objectAtIndex:0] stringByAppendingPathComponent:@"wa_live.log"];
       NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:lp];
       if (!fh) { [@"" writeToFile:lp atomically:YES encoding:NSUTF8StringEncoding error:NULL]; fh = [NSFileHandle fileHandleForWritingAtPath:lp]; }
-      if (fh) { if ([fh seekToEndOfFile] > 60000) { [fh truncateFileAtOffset:0]; } [fh writeData:[[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding]]; [fh closeFile]; } }); }
+      if (fh) { if ([fh seekToEndOfFile] > (WA_TECH ? 900000 : 60000)) { [fh truncateFileAtOffset:0]; } [fh writeData:[[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding]]; [fh closeFile]; } }); }
   NSLog(@"WALive %@", s);
   { static BOOL pend = NO; if (!pend) { pend = YES; dispatch_async(dispatch_get_main_queue(), ^{ dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ pend = NO; [[NSNotificationCenter defaultCenter] postNotificationName:WALiveLogChanged object:nil]; }); }); } }
+}
+
+#pragma mark - technical log (WALegacyTechnicalPreview)
+
+static BOOL TechOn(void) { return WA_TECH || [[NSUserDefaults standardUserDefaults] boolForKey:@"techLog"]; }
+static NSString *HexHead(NSData *d, NSUInteger n) {
+  const uint8_t *b = [d bytes]; NSMutableString *s = [NSMutableString string]; NSUInteger i;
+  for (i = 0; i < [d length] && i < n; i++) [s appendFormat:@"%02x", b[i]];
+  if ([d length] > n) [s appendFormat:@"...(%lu B)", (unsigned long)[d length]];
+  return s;
+}
+// One-line description of a stanza: tag, attributes, children. Ciphertext and media bytes are only counted, never printed.
+static NSString *NodeBrief(NSDictionary *n, int depth) {
+  NSMutableString *s = [NSMutableString stringWithFormat:@"<%@", [n objectForKey:@"tag"]];
+  NSDictionary *at = [n objectForKey:@"attrs"];
+  for (NSString *k in [[at allKeys] sortedArrayUsingSelector:@selector(compare:)]) {
+    NSString *v = [at objectForKey:k]; if ([v length] > 44) v = [[v substringToIndex:44] stringByAppendingString:@"~"];
+    [s appendFormat:@" %@=%@", k, v];
+  }
+  id c = [n objectForKey:@"content"];
+  if ([c isKindOfClass:[NSArray class]]) {
+    [s appendString:@">"]; NSUInteger i = 0;
+    for (NSDictionary *ch in c) { if (i++ >= 8 || depth >= 3) { [s appendString:@"..."]; break; } [s appendString:NodeBrief(ch, depth + 1)]; }
+    [s appendFormat:@"</%@>", [n objectForKey:@"tag"]];
+  } else if ([c isKindOfClass:[NSData class]]) [s appendFormat:@">[%lu B]", (unsigned long)[c length]];
+  else if ([c isKindOfClass:[NSString class]]) [s appendFormat:@">%@", c];
+  else [s appendString:@"/>"];
+  return s;
 }
 
 #pragma mark - session
@@ -568,6 +599,7 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
   return [self wsWrite:m opcode:2];
 }
 - (BOOL)sendNode:(NSDictionary *)node {
+  if (TechOn()) { NSString *tg = [node objectForKey:@"tag"]; if (![tg isEqualToString:@"ack"]) LiveLog([@">> " stringByAppendingString:NodeBrief(node, 0)]); }
   NSData *plain = [WABinary encodeNode:node];
   NSMutableData *enc = [NSMutableData dataWithLength:[plain length] + 16];
   wa_noise_seal(&_wr, [plain bytes], [plain length], [enc mutableBytes]);
@@ -610,6 +642,7 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
 
 - (void)runLoop {
   _loginMode = NO; _authRejected = NO;
+  { BOOL hs = [WAPairing hasStoredLogin]; if (hs && !([self loadCreds] && _jid)) { LiveLog(@"credenziali non leggibili al primo tentativo, riprovo"); [NSThread sleepForTimeInterval:1.5]; hs = [WAPairing hasStoredLogin]; if (hs) [self loadCreds]; } }
   if ([WAPairing hasStoredLogin] && [self loadCreds] && _jid) _loginMode = YES; else { [self generateCreds]; [[WASignal shared] wipe]; }   // new identity: old Signal sessions would be undecryptable
   if (_loginMode) [[WASignal shared] setIdentityPriv:_idPriv pub:_idPub signedPreKeyPriv:_spkPriv pub:_spkPub registrationId:_regId];
   int backoff = 2;
@@ -693,7 +726,9 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
       continue;
     }
     NSString *tag = [node objectForKey:@"tag"]; NSDictionary *attrs = [node objectForKey:@"attrs"];
+    if (TechOn()) LiveLog([@"<< " stringByAppendingString:NodeBrief(node, 0)]);
     if ([tag isEqualToString:@"success"]) {
+      [[NSUserDefaults standardUserDefaults] removeObjectForKey:@"wa_authstrike"];
       _loggedIn = YES; _loginAttrs = attrs; _loginAt = [NSDate date]; _forceReconnect = NO;
       LiveLog([NSString stringWithFormat:@"login accettato (%@)", [attrs objectForKey:@"lid"] ? @"lid" : @"ok"]);
       NSDictionary *info = [NSDictionary dictionaryWithObjectsAndKeys:(_jid ? _jid : @""), @"jid", nil];
@@ -705,7 +740,9 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
       NSString *reason = [attrs objectForKey:@"reason"] ? [attrs objectForKey:@"reason"] : @"?";
       LiveLog([NSString stringWithFormat:@"failure %@", reason]);
       if ([reason isEqualToString:@"405"]) { WANextRevision(); WACheckForUpdate(YES); return WAT(@"Il server ha rifiutato l'accesso (codice 405): WhatsApp ha cambiato la versione richiesta. Controllo se esiste un aggiornamento di WALegacy; intanto tocca il riquadro per riprovare."); }
-      if (_loginMode && ([reason isEqualToString:@"401"] || [reason isEqualToString:@"403"] || [reason isEqualToString:@"419"])) { [self loggedOutByServer]; return WAT(@"Il telefono ha scollegato questo dispositivo. Rifai il collegamento."); }
+      if (_loginMode && ([reason isEqualToString:@"401"] || [reason isEqualToString:@"403"] || [reason isEqualToString:@"419"])) {
+        if ([self authStrikeConfirmed:reason]) { [self loggedOutByServer]; return WAT(@"Il telefono ha scollegato questo dispositivo. Rifai il collegamento."); }
+        return WAT(@"Il server ha rifiutato l'accesso: riprovo tra poco."); }
       _authRejected = !_loginMode;
       return [NSString stringWithFormat:WAT(@"Il server ha rifiutato l'accesso (codice %@)."), reason];
     }
@@ -714,7 +751,9 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
       if ([code isEqualToString:@"515"] && _jid) return @"RESTART";
       if ([WABinary child:node tag:@"conflict"] || [code isEqualToString:@"401"]) {
         NSDictionary *cf = [WABinary child:node tag:@"conflict"];
-        if ([[[cf objectForKey:@"attrs"] objectForKey:@"type"] isEqualToString:@"device_removed"] || [code isEqualToString:@"401"]) { [self loggedOutByServer]; return WAT(@"Dispositivo scollegato dal telefono. Rifai il collegamento."); }
+        if ([[[cf objectForKey:@"attrs"] objectForKey:@"type"] isEqualToString:@"device_removed"] || [code isEqualToString:@"401"]) {
+          if ([self authStrikeConfirmed:@"stream:error"]) { [self loggedOutByServer]; return WAT(@"Dispositivo scollegato dal telefono. Rifai il collegamento."); }
+          return WAT(@"Il server ha rifiutato l'accesso: riprovo tra poco."); }
         return WAT(@"Sessione sostituita da un altro dispositivo (conflict).");
       }
       NSMutableArray *tags = [NSMutableArray array];
@@ -770,6 +809,19 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
                        content:[NSArray arrayWithObject:[WABinary node:@"ping" attrs:nil content:nil]]]];
 }
 
+// A rejection is only believed when it is repeated: one odd answer from the server (or a clock/network glitch) must never wipe the login.
+- (BOOL)authStrikeConfirmed:(NSString *)why {
+  NSUserDefaults *u = [NSUserDefaults standardUserDefaults];
+  NSTimeInterval now = [[NSDate date] timeIntervalSince1970], prev = [u doubleForKey:@"wa_authstrike"];
+  LiveLog([NSString stringWithFormat:@"accesso rifiutato (%@), %@", why, (prev > 0 && now - prev < 900) ? @"seconda volta: scollego" : @"prima volta: riprovo prima di scollegare"]);
+  if (prev > 0 && now - prev < 900) { [u removeObjectForKey:@"wa_authstrike"]; [u synchronize]; return YES; }
+  [u setDouble:now forKey:@"wa_authstrike"]; [u synchronize];
+  return NO;
+}
++ (void)logLoginState {
+  NSError *e = nil; NSData *d = [WAKeychain dataForAccount:kKCAccount service:kKCService error:&e];
+  LiveLog([NSString stringWithFormat:@"avvio: login salvato %@ (%lu byte)%@ - iOS %@", [d length] ? @"SI" : @"NO", (unsigned long)[d length], e ? [@" errore " stringByAppendingString:[e localizedDescription]] : @"", [[UIDevice currentDevice] systemVersion]]);
+}
 - (void)loggedOutByServer {
   LiveLog(@"sessione terminata dal telefono");
   _authRejected = YES;
@@ -805,7 +857,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #102");
+  LiveLog(@"build #104");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
@@ -996,6 +1048,7 @@ static NSString *MsgText(NSData *m, NSString **dest, int *tag, int depth) {
       for (NSData *o in PBAll(d, 3)) { NSString *on = Str(PBGetBytes(o, 1)); if ([on length]) [ps appendFormat:@"\n\u2022 %@", on]; }
       return ps; } }
   if (PBGetBytes(m, 85)) return WAT(@"[Sticker animato]");
+  if (PBGetBytes(m, 87) || PBGetBytes(m, 92)) return WAT(@"\U0001F4E3 Ti ha menzionato in uno stato");     // statusMentionMessage / groupStatusMentionMessage
   uint32_t wrap[6] = {40, 37, 55, 53, 58, 59};     // 59 = view-once V2 extension (voice notes and photos "view once")
   int i; for (i = 0; i < 6; i++) if ((d = PBGetBytes(m, wrap[i]))) return MsgText(PBGetBytes(d, 1), dest, tag, depth + 1);
   // Media we cannot download yet: a text bubble with a classic icon (tag 1 photo, 2 video, 3 voice, 4 place).
@@ -1740,6 +1793,7 @@ static NSData *UnwrapMsg(NSData *pt) {
 
 - (void)rememberJob:(NSMutableDictionary *)job plain:(NSData *)plain {
   NSString *mid = [job objectForKey:@"mid"]; if (!mid || !plain) return;
+  if (TechOn()) LiveLog([NSString stringWithFormat:@"tx plain %@ %@ campi[%@] %@", [job objectForKey:@"stype"] ? [job objectForKey:@"stype"] : @"text", mid, TopFields(plain), HexHead(plain, 220)]);
   NSMutableDictionary *r = [NSMutableDictionary dictionaryWithObjectsAndKeys:plain, @"plain", mid, @"mid", [NSNumber numberWithInt:[[job objectForKey:@"tries"] intValue]], @"tries", nil];
   for (NSString *k in [NSArray arrayWithObjects:@"user", @"group", @"stype", @"polltype", @"mediatype", @"usedDevs", @"edit", @"toLid", nil]) if ([job objectForKey:k]) [r setObject:[job objectForKey:k] forKey:k];
   [_sent setObject:r forKey:mid];
@@ -1924,6 +1978,7 @@ static NSData *Inflate(NSData *in) {
 
 // Returns YES when the plaintext is a protocolMessage (handled or ignored here, never shown as a chat message).
 - (BOOL)handleProtocolMessage:(NSData *)pt node:(NSDictionary *)node {
+  if (TechOn()) LiveLog([NSString stringWithFormat:@"rx plain da %@ campi[%@] %@", Attr(node, @"participant") ? Attr(node, @"participant") : Attr(node, @"from"), TopFields(pt), HexHead(pt, 220)]);
   NSData *pm = nil;
   for (int depth = 0; depth < 5 && !pm; depth++) {                       // edits can come wrapped (editedMessage, ephemeral, view-once, device-sent...)
     if ((pm = PBGetBytes(pt, 12))) break;
@@ -2056,7 +2111,8 @@ static NSData *Inflate(NSData *in) {
       WAHistRef r; r.p = mq; r.l = ml; r.ts = t0; [refs appendBytes:&r length:sizeof r]; return YES; });
     NSUInteger nrefs = [refs length] / sizeof(WAHistRef), ri;
     qsort([refs mutableBytes], nrefs, sizeof(WAHistRef), WAHistRefCmp);
-    for (ri = (nrefs > 70 ? nrefs - 70 : 0); ri < nrefs; ri++) {
+    NSUInteger keepN = [convs count] < 40 ? 120 : 70;                     // the busiest recent chats keep a longer stretch of history
+    for (ri = (nrefs > keepN ? nrefs - keepN : 0); ri < nrefs; ri++) {
       WAHistRef *rf = (WAHistRef *)[refs mutableBytes] + ri;
       NSData *hm = PBView(rf->p, rf->l);
       NSData *wmi = PBGetBytes(hm, 1); if (!wmi) continue;
@@ -2445,6 +2501,13 @@ static NSDictionary *EncAttrs(NSString *type, NSString *mediatype) {
   if ([mediatype length]) [a setObject:mediatype forKey:@"mediatype"];
   return a;
 }
+// Official clients mark reactions, poll votes and edits with decrypt-fail="hide" (a receiver that cannot decrypt them must stay silent).
+static NSDictionary *EncAttrsJ(NSString *type, NSString *mediatype, NSDictionary *job) {
+  NSMutableDictionary *a = [NSMutableDictionary dictionaryWithDictionary:EncAttrs(type, mediatype)];
+  NSString *st = [job objectForKey:@"stype"];
+  if ([st isEqualToString:@"reaction"] || [[job objectForKey:@"polltype"] isEqualToString:@"vote"] || [job objectForKey:@"edit"]) [a setObject:@"hide" forKey:@"decrypt-fail"];
+  return a;
+}
 
 - (BOOL)queuePoll:(NSData *)plain type:(NSString *)pt toUser:(NSString *)user group:(NSString *)gjid msgId:(NSString *)mid {
   NSMutableDictionary *job = [NSMutableDictionary dictionaryWithObjectsAndKeys:plain, @"plain", mid, @"mid", [NSNumber numberWithInt:0], @"stage", [NSDate date], @"t0", @"poll", @"stype", pt, @"polltype", nil];
@@ -2719,11 +2782,11 @@ static NSString *DevJid(NSString *user, int dev, NSString *server) {
     if ([type isEqualToString:@"pkmsg"]) needIdentity = YES;
     [sentOK addObject:j];
     [parts addObject:[WABinary node:@"to" attrs:[NSDictionary dictionaryWithObject:j forKey:@"jid"]
-      content:[NSArray arrayWithObject:[WABinary node:@"enc" attrs:EncAttrs(type, mtype) content:ct]]]];
+      content:[NSArray arrayWithObject:[WABinary node:@"enc" attrs:EncAttrsJ(type, mtype, job) content:ct]]]];
   }
   NSMutableArray *content = [NSMutableArray array];
   if ([parts count]) [content addObject:[WABinary node:@"participants" attrs:nil content:parts]];
-  [content addObject:[WABinary node:@"enc" attrs:EncAttrs(@"skmsg", mtype) content:sk]];
+  [content addObject:[WABinary node:@"enc" attrs:EncAttrsJ(@"skmsg", mtype, job) content:sk]];
   if (needIdentity) {
     NSData *det = PBGetBytes(_accountEnc, 1), *asig = PBGetBytes(_accountEnc, 3), *dsig = PBGetBytes(_accountEnc, 4);
     PBW *adv = [PBW new]; [adv bytes:1 data:det]; [adv bytes:2 data:_accKey]; [adv bytes:3 data:asig]; [adv bytes:4 data:dsig];
@@ -2846,7 +2909,7 @@ static NSData *MsgConversation(NSString *text) { PBW *m = [PBW new]; [m bytes:1 
       if ([type isEqualToString:@"pkmsg"]) needIdentity = YES;
       [all addObject:j];
       [parts addObject:[WABinary node:@"to" attrs:[NSDictionary dictionaryWithObject:j forKey:@"jid"]
-        content:[NSArray arrayWithObject:[WABinary node:@"enc" attrs:EncAttrs(type, mtype) content:ct]]]];
+        content:[NSArray arrayWithObject:[WABinary node:@"enc" attrs:EncAttrsJ(type, mtype, job) content:ct]]]];
     }
   }
   if (![parts count]) { [self failJob:job why:WAT(@"nessun dispositivo raggiungibile (cifratura fallita)")]; return; }

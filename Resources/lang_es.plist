@@ -1640,5 +1640,25 @@ Al tocar “Acepto” declaras haber leído y aceptado estos términos.</string>
 	<string>Corregidos los tirones tras la sincronización y los bloqueos aleatorios de la app</string>
 	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
 	<string>Icono de la app con esquinas redondeadas y pantalla de inicio idéntica a la interfaz real</string>
+	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
+	<string>Historial más largo: los chats recientes muestran más mensajes tras sincronizar</string>
+	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
+	<string>Info del mensaje: los mensajes antiguos muestran «No disponible» en lugar de 0</string>
+	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
+	<string>Acceso: la vinculación ya no se borra al primer rechazo del servidor, solo si se repite</string>
+	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
+	<string>Reacciones, votos de encuestas y ediciones se envían con los mismos atributos que los clientes oficiales</string>
+	<key>Non disponibile per i messaggi vecchi</key>
+	<string>No disponible para mensajes antiguos</string>
+	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
+	<string>El servidor rechazó el acceso: reintento en breve.</string>
+	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
+	<string>Cuando vuelve el Wi-Fi o la red, la app se reconecta y sincroniza sola los mensajes perdidos</string>
+	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
+	<string>Menciones en estados: ahora ves «Te ha mencionado en un estado» en lugar de un mensaje incompatible</string>
+	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
+	<string>Estados: todas las miniaturas tienen ahora el mismo tamaño</string>
+	<key>📣 Ti ha menzionato in uno stato</key>
+	<string>📣 Te ha mencionado en un estado</string>
 </dict>
 </plist>

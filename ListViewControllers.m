@@ -858,7 +858,7 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
 #pragma mark - Message info (groups: who read / received)
 
 @implementation MessageInfoViewController {
-  WAMessage *_m; NSArray *_read, *_deliv;
+  WAMessage *_m; NSArray *_read, *_deliv; BOOL _unavail;
 }
 - (id)initWithMessage:(WAMessage *)m {
   self = [super initWithStyle:UITableViewStyleGrouped];
@@ -868,6 +868,7 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
     NSMutableArray *d = [NSMutableArray array];
     for (NSString *p in m.deliveredTo) if (![m.readBy containsObject:p]) [d addObject:p];
     _deliv = d;
+    _unavail = ![_read count] && ![_deliv count] && [[NSDate date] timeIntervalSinceDate:m.date] > 6 * 3600;      // old messages: the receipts were never recorded
   }
   return self;
 }
@@ -879,13 +880,14 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
 - (void)done { [self dismissViewControllerAnimated:YES completion:nil]; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 2; }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { NSArray *a = s == 0 ? _read : _deliv; return MAX(1, (NSInteger)[a count]); }
-- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return [NSString stringWithFormat:@"%@ (%lu)", s == 0 ? WAT(@"Letto da") : WAT(@"Consegnato a"), (unsigned long)[(s == 0 ? _read : _deliv) count]]; }
+- (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { if (_unavail) return s == 0 ? WAT(@"Letto da") : WAT(@"Consegnato a");
+  return [NSString stringWithFormat:@"%@ (%lu)", s == 0 ? WAT(@"Letto da") : WAT(@"Consegnato a"), (unsigned long)[(s == 0 ? _read : _deliv) count]]; }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { return s == 1 ? WAT(@"Chi ha disattivato le conferme di lettura non compare tra chi ha letto.") : nil; }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
   UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"mi"];
   if (!c) { c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"mi"]; c.selectionStyle = UITableViewCellSelectionStyleNone; c.textLabel.font = [UIFont boldSystemFontOfSize:16]; }
   NSArray *a = ip.section == 0 ? _read : _deliv;
-  if (![a count]) { c.textLabel.text = WAT(@"Nessuno"); c.textLabel.textColor = [UIColor grayColor]; c.imageView.image = nil; return c; }
+  if (![a count]) { c.textLabel.text = _unavail ? WAT(@"Non disponibile per i messaggi vecchi") : WAT(@"Nessuno"); c.textLabel.textColor = [UIColor grayColor]; c.imageView.image = nil; return c; }
   NSString *ph = [a objectAtIndex:ip.row];
   { NSString *real = [[WASignal shared] userForLid:ph]; if ([real length]) ph = real; }          // LID -> phone number
   NSString *n = [WAContacts nameForPhone:ph];

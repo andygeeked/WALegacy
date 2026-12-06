@@ -413,7 +413,10 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
   self.view = _tv;
 }
 - (void)refresh {
-  NSString *t = [WAPairing recentLog:200];
+#ifndef WA_TECH
+#define WA_TECH 0
+#endif
+  NSString *t = [WAPairing recentLog:(WA_TECH ? 1200 : 200)];
   NSString *crash = [[NSUserDefaults standardUserDefaults] stringForKey:@"wa_lastcrash"];
   NSString *head = [WAPairing live] ? ([[WAPairing live] isConnected] ? WAT(@"STATO: connesso\n\n") : WAT(@"STATO: non connesso\n\n")) : WAT(@"STATO: nessuna connessione attiva\n\n");
   if (![t length]) { NSString *lp = [[NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) objectAtIndex:0] stringByAppendingPathComponent:@"wa_live.log"];
@@ -437,6 +440,15 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.4"),
+      WAT(@"Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti"),
+      WAT(@"Menzione in uno stato: ora vedi \"Ti ha menzionato in uno stato\" invece di messaggio incompatibile"),
+      WAT(@"Stati: le miniature hanno tutte la stessa dimensione"),
+      WAT(@"Cronologia pi\u00f9 lunga: le chat recenti mostrano pi\u00f9 messaggi dopo la sincronizzazione"),
+      WAT(@"Info messaggio: per i messaggi vecchi appare \"Non disponibile\" invece di 0"),
+      WAT(@"Accesso: il collegamento non viene pi\u00f9 cancellato al primo rifiuto del server, solo se si ripete"),
+      WAT(@"Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.3"),
       WAT(@"Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti"),
       WAT(@"Stati: al posto di numeri casuali ora vedi il nome del contatto"),
@@ -764,7 +776,7 @@ NSArray *WALatestNewsSlide(void) {
   } else if (s == 1 && r == 2) {
     c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons rowIcon:14];
   } else if (s == 1 && r == 0) {
-    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.3";
+    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.4";
   } else if (s == 1) {
     c.textLabel.text = WAT(@"About and licenses");
     { static UIImage *ai = nil; if (!ai) { UIImage *src = [UIImage imageNamed:@"Icon.png"]; UIGraphicsBeginImageContextWithOptions(CGSizeMake(29, 29), NO, 0);

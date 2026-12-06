@@ -1650,5 +1650,25 @@ Mit „Akzeptieren“ erklärst du, diese Bedingungen gelesen und akzeptiert zu 
 	<string>Verzögerungen nach der Synchronisierung und zufällige Hänger der App behoben</string>
 	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
 	<string>App-Symbol mit abgerundeten Ecken und ein Startbildschirm, der der echten Oberfläche entspricht</string>
+	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
+	<string>Längerer Verlauf: aktuelle Chats zeigen nach der Synchronisierung mehr Nachrichten</string>
+	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
+	<string>Nachrichten-Info: alte Nachrichten zeigen „Nicht verfügbar“ statt 0</string>
+	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
+	<string>Anmeldung: die Verknüpfung wird nicht mehr bei der ersten Ablehnung gelöscht, nur wenn sie sich wiederholt</string>
+	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
+	<string>Reaktionen, Umfrage-Stimmen und Bearbeitungen werden mit denselben Attributen wie von den offiziellen Clients gesendet</string>
+	<key>Non disponibile per i messaggi vecchi</key>
+	<string>Für alte Nachrichten nicht verfügbar</string>
+	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
+	<string>Der Server hat die Anmeldung abgelehnt: neuer Versuch in Kürze.</string>
+	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
+	<string>Wenn WLAN oder Netz zurückkehren, verbindet sich die App neu und holt verpasste Nachrichten selbst</string>
+	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
+	<string>Erwähnungen in Status: Du siehst jetzt „Hat dich in einem Status erwähnt“ statt einer inkompatiblen Nachricht</string>
+	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
+	<string>Status: alle Vorschaubilder haben jetzt dieselbe Größe</string>
+	<key>📣 Ti ha menzionato in uno stato</key>
+	<string>📣 Hat dich in einem Status erwähnt</string>
 </dict>
 </plist>

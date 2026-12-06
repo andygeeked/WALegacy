@@ -62,6 +62,7 @@
 + (void)setLive:(WAPairing *)p;
 + (NSString *)recentLog:(int)n;                                     // last n lines of the live connection log
 + (BOOL)hasStoredLogin;
++ (void)logLoginState;
 + (void)clearStoredLogin;
 @end
 

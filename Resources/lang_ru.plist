@@ -1670,5 +1670,25 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Исправлены тормоза после синхронизации и случайные зависания приложения</string>
 	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
 	<string>Значок приложения со скруглёнными углами и экран запуска, совпадающий с реальным интерфейсом</string>
+	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
+	<string>Более длинная история: в недавних чатах после синхронизации больше сообщений</string>
+	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
+	<string>Инфо о сообщении: у старых сообщений вместо 0 показывается «Недоступно»</string>
+	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
+	<string>Вход: привязка больше не стирается при первом отказе сервера, только при повторном</string>
+	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
+	<string>Реакции, голоса в опросах и правки отправляются с теми же атрибутами, что и в официальных клиентах</string>
+	<key>Non disponibile per i messaggi vecchi</key>
+	<string>Недоступно для старых сообщений</string>
+	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
+	<string>Сервер отклонил вход: скоро повторю попытку.</string>
+	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
+	<string>Когда Wi-Fi или сеть возвращаются, приложение само переподключается и синхронизирует пропущенные сообщения</string>
+	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
+	<string>Упоминания в статусе: теперь видно «Упомянул(а) вас в статусе» вместо несовместимого сообщения</string>
+	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
+	<string>Статусы: все миниатюры теперь одного размера</string>
+	<key>📣 Ti ha menzionato in uno stato</key>
+	<string>📣 Упомянул(а) вас в статусе</string>
 </dict>
 </plist>

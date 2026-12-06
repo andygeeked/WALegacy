@@ -63,7 +63,7 @@ static void WAHandleSignal(int sig) {
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 102;
+static const int kWAAppBuild = 104;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {
@@ -115,7 +115,7 @@ void WACheckForUpdate(BOOL force) {
     msg = (now == WANetWiFi) ? WAT(@"Ora usi il Wi-Fi.") : WAT(@"Wi-Fi non disponibile: ora usi i dati cellulare.");
   }
   if (_netAlert) { [_netAlert dismissWithClickedButtonIndex:0 animated:NO]; _netAlert = nil; }
-  if (now != WANetNone) [[WAPairing live] kick];
+  if (now != WANetNone) [[WAPairing live] resyncNow];          // network is back (or changed): drop the dead connection and log in again at once, the server then delivers what we missed
   _netAlert = [[UIAlertView alloc] initWithTitle:title message:msg delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil];
   [_netAlert show];
 }
@@ -167,6 +167,7 @@ void WACheckForUpdate(BOOL force) {
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(incomingCall:) name:@"WAIncomingCall" object:nil];
   [[WAReachability shared] start];
   [WAContacts load:^(NSArray *c) { [[WAStore shared] refreshNames]; }];                 // address-book names for number chats
+  [WAPairing logLoginState];
   if ([WAPairing hasStoredLogin] && ![WAPairing live]) { WAPairing *lp = [[WAPairing alloc] init]; [WAPairing setLive:lp]; [lp start]; }
   _lastNet = [WAReachability shared].kind;
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(netChanged:) name:WAReachabilityChanged object:nil];

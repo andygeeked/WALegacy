@@ -48,4 +48,4 @@ Le chiamate suonano ma non hanno audio. I dati restano sul dispositivo e vanno s
 WALEGACY@proton.me · Website: see the `docs/` folder (GitHub Pages).
 
 ## Credits
-Created by **AndyOldTech**. Developed with the assistance of **Claude**, an AI assistant by Anthropic, which helped design and write the code. Special thanks to **Gabriele N.**, who tested the app on his own iPhone 4S, and sincere thanks to everyone who is testing WALegacy and sharing feedback.
+Created by **AndyOldTech**. Interface design and artwork made with Figma. Developed with the assistance of **Claude**, an AI assistant by Anthropic, which helped design and write the code. Special thanks to **Gabriele N.**, who tested the app on his own iPhone 4S, and sincere thanks to everyone who is testing WALegacy and sharing feedback.

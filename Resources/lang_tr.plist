@@ -1668,5 +1668,25 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Senkronizasyon sonrası yavaşlama ve rastgele donmalar düzeltildi</string>
 	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
 	<string>Yuvarlatılmış köşeli uygulama simgesi ve gerçek arayüzle aynı açılış ekranı</string>
+	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
+	<string>Daha uzun geçmiş: son sohbetler senkronizasyondan sonra daha fazla mesaj gösterir</string>
+	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
+	<string>Mesaj bilgisi: eski mesajlarda 0 yerine “Kullanılamıyor” görünür</string>
+	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
+	<string>Giriş: bağlantı artık sunucunun ilk reddinde silinmez, yalnızca tekrarlanırsa</string>
+	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
+	<string>Tepkiler, anket oyları ve düzenlemeler resmi istemcilerle aynı özelliklerle gönderilir</string>
+	<key>Non disponibile per i messaggi vecchi</key>
+	<string>Eski mesajlar için kullanılamıyor</string>
+	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
+	<string>Sunucu girişi reddetti: birazdan yeniden denenecek.</string>
+	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
+	<string>Wi-Fi veya ağ geri geldiğinde uygulama yeniden bağlanır ve kaçırılan mesajları kendiliğinden eşitler</string>
+	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
+	<string>Durum etiketleri: uyumsuz mesaj yerine artık “Seni bir durumda etiketledi” görünür</string>
+	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
+	<string>Durumlar: tüm küçük resimler artık aynı boyutta</string>
+	<key>📣 Ti ha menzionato in uno stato</key>
+	<string>📣 Seni bir durumda etiketledi</string>
 </dict>
 </plist>

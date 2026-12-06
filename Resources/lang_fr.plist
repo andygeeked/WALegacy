@@ -1658,5 +1658,25 @@ En touchant « J’accepte » vous déclarez avoir lu et accepté ces conditions
 	<string>Correction des ralentissements après la synchronisation et des blocages aléatoires de l’app</string>
 	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
 	<string>Icône de l’app aux coins arrondis et écran de lancement identique à l’interface réelle</string>
+	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
+	<string>Historique plus long : les discussions récentes affichent plus de messages après la synchronisation</string>
+	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
+	<string>Infos du message : les anciens messages affichent « Non disponible » au lieu de 0</string>
+	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
+	<string>Connexion : le lien n’est plus effacé au premier refus du serveur, seulement s’il se répète</string>
+	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
+	<string>Réactions, votes de sondage et modifications sont envoyés avec les mêmes attributs que les clients officiels</string>
+	<key>Non disponibile per i messaggi vecchi</key>
+	<string>Non disponible pour les anciens messages</string>
+	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
+	<string>Le serveur a refusé la connexion : nouvel essai dans un instant.</string>
+	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
+	<string>Quand le Wi-Fi ou le réseau revient, l’app se reconnecte et synchronise toute seule les messages manqués</string>
+	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
+	<string>Mentions dans un statut : tu vois « T’a mentionné dans un statut » au lieu d’un message incompatible</string>
+	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
+	<string>Statuts : toutes les miniatures ont maintenant la même taille</string>
+	<key>📣 Ti ha menzionato in uno stato</key>
+	<string>📣 T’a mentionné dans un statut</string>
 </dict>
 </plist>
