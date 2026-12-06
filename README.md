@@ -22,8 +22,6 @@ Nothing is sent to any other server. The "Connection log" (Settings) stays on th
 ## Website WALegacy from AndyOldTech/andygeeked
 https://andygeeked.github.io/WALegacy/index.html
    
-Optional background service (jailbreak only): see `_daemon/README.txt`.
-
 ## Install
 Jailbroken iOS 6+ device. Install the `.deb` (or the IPA), open the app, tap "Agree and Continue" and scan the QR code from
 WhatsApp on your phone: Settings → Linked devices → Link a device.
