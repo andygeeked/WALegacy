@@ -19,11 +19,9 @@ It links to your account like WhatsApp Web / "Linked devices" (scan a QR code wi
 Messages and encryption keys stay on the device (Keychain + app Documents) and are only sent to WhatsApp's servers.
 Nothing is sent to any other server. The "Connection log" (Settings) stays on the device unless you copy and share it.
 
-## Build (Ubuntu / WSL, Theos)
-    cd WALegacyNative
-    make package           # .deb in packages/, app in .theos/_/Applications
-    # IPA:  mkdir Payload && cp -r .theos/_/Applications/*.app Payload/ && zip -r WALegacy.ipa Payload
-
+## Website WALegacy from AndyOldTech/andygeeked
+https://andygeeked.github.io/WALegacy/index.html
+   
 Optional background service (jailbreak only): see `_daemon/README.txt`.
 
 ## Install
