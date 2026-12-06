@@ -1690,5 +1690,35 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Статусы: все миниатюры теперь одного размера</string>
 	<key>📣 Ti ha menzionato in uno stato</key>
 	<string>📣 Упомянул(а) вас в статусе</string>
+	<key>Versione 1.0.3</key>
+	<string>Версия 1.0.3</string>
+	<key>Versione 1.0.4</key>
+	<string>Версия 1.0.4</string>
+	<key>Versione 1.0.5</key>
+	<string>Версия 1.0.5</string>
+	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
+	<string>Журнал подключения всегда доступен в Настройках: с ним можно сообщать о проблемах</string>
+	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
+	<string>Статусы: потяните вниз, чтобы обновить и загрузить новые</string>
+	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
+	<string>Упоминание в статусе: карточка с предпросмотром, касание открывает статус</string>
+	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
+	<string>Ответы и цитаты сохраняются после закрытия приложения</string>
+	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
+	<string>Чаты: заголовок всегда «Чаты», синхронизация идёт как обычно</string>
+	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
+	<string>Классическая тема: убраны квадратные рамки за пузырями</string>
+	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
+	<string>Вход: журнал отмечает, сохраняются ли данные входа, чтобы исправить проблему на некоторых iPhone</string>
+	<key>Stato di %@</key>
+	<string>Статус контакта %@</string>
+	<key>@ Hai ricevuto una menzione.</key>
+	<string>@ Вас упомянули.</string>
+	<key>Lo stato non è più disponibile (dura 24 ore).</key>
+	<string>Статус больше недоступен (он живёт 24 часа).</string>
+	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
+	<string>Очередь сообщений: после перерыва или ночи приложение загружает все пришедшие сообщения</string>
+	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
+	<string>Статусы: новые статусы контактов снова приходят (сервер шлёт их в новом формате)</string>
 </dict>
 </plist>

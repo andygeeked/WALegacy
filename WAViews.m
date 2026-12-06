@@ -506,7 +506,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   NSMutableArray *_tiles; UILabel *_more;
   UILabel *_text, *_time, *_react, *_sys, *_quoteName, *_quoteText, *_action, *_who; UIImageView *_avatar;
   UIImageView *_play;
-  UIView *_audioHolder, *_quoteBar;
+  UIView *_audioHolder, *_quoteBar; UIImageView *_quoteThumb;
   WAMessage *_msg;
   CGFloat _cfgW;
 }
@@ -551,6 +551,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     _quoteBar = [[UIView alloc] init];
     _quoteBar.backgroundColor = [UIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:0.06];
     _quoteBar.layer.cornerRadius = 4;
+    _quoteThumb = [[UIImageView alloc] init]; _quoteThumb.contentMode = UIViewContentModeScaleAspectFill; _quoteThumb.clipsToBounds = YES; _quoteThumb.layer.cornerRadius = 4; _quoteThumb.hidden = YES;
     _quoteName = [[UILabel alloc] init];
     _quoteName.font = [UIFont boldSystemFontOfSize:12]; _quoteName.backgroundColor = [UIColor clearColor];
     _quoteName.textColor = WA_RGB(56, 130, 60);
@@ -573,7 +574,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     _sys.font = [UIFont systemFontOfSize:[WAUI fs:12]]; _sys.textColor = [UIColor whiteColor]; _sys.textAlignment = NSTextAlignmentCenter;
     _sys.backgroundColor = [UIColor colorWithRed:0.31 green:0.35 blue:0.43 alpha:0.7];
     _sys.layer.cornerRadius = 10; _sys.clipsToBounds = YES; _sys.layer.shouldRasterize = YES; _sys.layer.rasterizationScale = [UIScreen mainScreen].scale;
-    for (UIView *v in [NSArray arrayWithObjects:_bubble, _quoteBar, _quoteName, _quoteText, _icon, _text, _lpCard, _pic, _play, _action, _audioHolder, _time, _check, _react, _sys, nil])
+    for (UIView *v in [NSArray arrayWithObjects:_bubble, _quoteBar, _quoteThumb, _quoteName, _quoteText, _icon, _text, _lpCard, _pic, _play, _action, _audioHolder, _time, _check, _react, _sys, nil])
       [self.contentView addSubview:v];
     for (UIImageView *tv in _tiles) [self.contentView insertSubview:tv aboveSubview:_bubble];
     [self.contentView insertSubview:_more aboveSubview:[_tiles lastObject]];
@@ -733,6 +734,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   for (UIView *tv in _tiles) tv.hidden = YES; _more.hidden = YES;
   _text.numberOfLines = 0; _text.lineBreakMode = NSLineBreakByWordWrapping;
   _quoteBar.hidden = _quoteName.hidden = _quoteText.hidden = _check.hidden = _icon.hidden = YES;
+  _quoteThumb.hidden = YES;
   if (!m) return;
   if (m.kind == WAKindSystem || m.kind == WAKindDate) {
     BOOL isDate = (m.kind == WAKindDate);
@@ -774,6 +776,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   _bubble.image = m.sticker ? nil : (m.outgoing ? [WAUI bubbleOutgoing] : [WAUI bubbleIncoming]);
   _gloss.hidden = m.sticker; _pic.contentMode = m.sticker ? UIViewContentModeScaleAspectFit : UIViewContentModeScaleAspectFill;
   [CATransaction begin]; [CATransaction setDisableActions:YES];
+  _gloss.masksToBounds = YES; _gloss.cornerRadius = [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"] ? 14 : 3;      // the shine is clipped to the bubble corners (no square outline)
   _gloss.frame = CGRectMake((m.outgoing ? 1 : tw + 1), 1, bw - tw - 2, floorf((bh - 2) * 0.48));
   [CATransaction commit];
   CGFloat cx = bx + (isText ? 14 : 8) + (m.outgoing ? 0 : tw), cy = 12 + qh;
@@ -791,6 +794,11 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     _quoteName.text = m.replyName; _quoteText.text = m.replyText;
     _quoteName.frame = CGRectMake(cx + 4, 12 + sh, c.width - 8, 15);
     _quoteText.frame = CGRectMake(cx + 4, 27 + sh, c.width - 8, 15);
+    if (m.replyStatus && !m.outgoing && [m.replyId length]) {            // status mention: small picture of the status on the card
+      UIImage *ti = nil; for (WAStatus *ws in [WAStatusStore shared].items) if ([ws.sid isEqualToString:m.replyId]) { ti = ws.image; break; }
+      if (ti) { _quoteThumb.image = ti; _quoteThumb.hidden = NO; _quoteThumb.frame = CGRectMake(cx - 4 + c.width + 8 - 36, 10 + sh, 36, 36);
+        _quoteName.frame = CGRectMake(cx + 4, 12 + sh, c.width - 48, 15); _quoteText.frame = CGRectMake(cx + 4, 27 + sh, c.width - 48, 15); }
+    }
   }
   if (m.kind == WAKindImage) {
     _pic.hidden = NO; _pic.image = [self displayImageFor:m size:c into:_pic]; _pic.backgroundColor = m.sticker ? [UIColor clearColor] : WA_RGB(210, 214, 220); _pic.frame = CGRectMake(cx, cy, c.width, c.height);

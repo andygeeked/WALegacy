@@ -1132,6 +1132,16 @@ static BOOL Owned(WAChat *c, WAMessage *m) { return m.kind == WAKindAlbum ? ([m.
 - (void)openMessage:(WAMessage *)m {
   if (m.kind == WAKindAlbum) { if (Owned(_chat, m)) [self openAlbum:m]; return; }
   if (![_chat.messages containsObject:m]) return;
+  if (!m.outgoing && m.replyStatus && [m.replyId length]) {         // status mention: tap opens that status
+    WAStatus *hit = nil; for (WAStatus *ws in [WAStatusStore shared].items) if ([ws.sid isEqualToString:m.replyId]) { hit = ws; break; }
+    if (hit) {
+      NSMutableArray *grp = [NSMutableArray array]; NSUInteger st = 0;
+      for (WAStatus *ws in [WAStatusStore shared].items) if (ws == hit || (!ws.mine && [ws.phone length] && [ws.phone isEqualToString:hit.phone])) { if (ws == hit) st = [grp count]; [grp addObject:ws]; }
+      StatusPlayerViewController *pv = [[StatusPlayerViewController alloc] initWithStatuses:grp startIndex:st];
+      [self presentViewController:pv animated:YES completion:nil];
+    } else [WAUI alert:WAT(@"Lo stato non \u00e8 pi\u00f9 disponibile (dura 24 ore).")];
+    return;
+  }
   if (WAIsClipped(m)) {                                             // "Continua a leggere": expand the long text in place
     m.expanded = YES;
     NSIndexPath *eip = [_table indexPathForRowAtPoint:_lastTap];

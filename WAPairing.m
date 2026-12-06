@@ -304,6 +304,7 @@ static NSString *sCurIid;     // id of the stanza being processed (stamped on th
   BOOL _loggedIn, _authRejected;
   volatile BOOL _kick;
   volatile BOOL _forceReconnect;   // sync button: drop the connection and log in again at once
+  int _offlineSeen;                // stored stanzas received since the last offline_preview
   volatile BOOL _offlineDone;      // the server finished delivering the messages queued while we were away
   NSDate *_loginAt;
   volatile BOOL _probe;   // app came back to the foreground: check at once that the connection still answers
@@ -419,7 +420,8 @@ static void RandBytes(uint8_t *p, size_t n) { SecRandomCopyBytes(kSecRandomDefau
   if (_accountEnc) [d setObject:_accountEnc forKey:@"account"];
   if (_accKey) [d setObject:_accKey forKey:@"accKey"];
   NSData *blob = [NSPropertyListSerialization dataFromPropertyList:d format:NSPropertyListBinaryFormat_v1_0 errorDescription:NULL];
-  if (blob) [WAKeychain setData:blob account:kKCAccount service:kKCService error:NULL];
+  NSError *kerr = nil; BOOL kok = blob ? [WAKeychain setData:blob account:kKCAccount service:kKCService error:&kerr] : NO;
+  LiveLog([NSString stringWithFormat:@"credenziali salvate: %@ (%lu byte)%@, ora leggibili: %@", blob ? (kok ? @"Keychain ok" : @"Keychain NO (copia su file)") : @"serializzazione FALLITA", (unsigned long)[blob length], kerr ? [@" - " stringByAppendingString:[kerr localizedDescription]] : @"", [WAPairing hasStoredLogin] ? @"SI" : @"NO"]);
 }
 - (BOOL)loadCreds {
   NSData *blob = [WAKeychain dataForAccount:kKCAccount service:kKCService error:NULL];
@@ -857,7 +859,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #104");
+  LiveLog(@"build #106");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
@@ -929,6 +931,11 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   } else if ([kind isEqualToString:@"upload"]) LiveLog(@"prekey accettate dal server");
   else if ([kind isEqualToString:@"active"]) LiveLog(@"modalità attiva confermata");
   else if ([kind isEqualToString:@"block"]) LiveLog(@"blocco: confermato dal server");
+}
+
+- (void)sendOfflineBatch {
+  LiveLog(@"richiesta lotto di messaggi in coda (offline_batch 100)");
+  [self sendNode:[WABinary node:@"ib" attrs:nil content:[NSArray arrayWithObject:[WABinary node:@"offline_batch" attrs:[NSDictionary dictionaryWithObject:@"100" forKey:@"count"] content:nil]]]];
 }
 
 - (void)sendAckFor:(NSDictionary *)node {
@@ -1019,7 +1026,8 @@ static void ProbeRelays(NSArray *eps) {
 - (void)handleStanza:(NSDictionary *)node {
   NSString *tag = [node objectForKey:@"tag"];
   LearnLidFromNode(node, 0);
-  if ([tag isEqualToString:@"message"]) { [self handleMessage:node]; return; }
+  if (Attr(node, @"offline")) { _offlineSeen++; if (_offlineSeen % 100 == 0) [self sendOfflineBatch]; }    // the server delivers the stored stanzas in batches: ask for the next one
+  if ([tag isEqualToString:@"message"] || [tag isEqualToString:@"status"]) { [self handleMessage:node]; return; }    // new servers send statuses as <status> stanzas
   if ([tag isEqualToString:@"ack"]) { [self handleServerAck:node]; return; }
   if ([tag isEqualToString:@"presence"]) { [self handlePresence:node]; return; }
   if ([tag isEqualToString:@"receipt"]) [self handleReceipt:node];
@@ -1032,7 +1040,7 @@ static void ProbeRelays(NSArray *eps) {
     [self sendAckFor:node];
     return;
   }
-  if ([tag isEqualToString:@"ib"]) { NSArray *cs = [WABinary children:node tag:nil]; NSDictionary *c = [cs count] ? [cs objectAtIndex:0] : nil; if (c) { LiveLog([NSString stringWithFormat:@"ib/%@", [c objectForKey:@"tag"]]); if ([[c objectForKey:@"tag"] isEqualToString:@"offline"]) _offlineDone = YES; } }
+  if ([tag isEqualToString:@"ib"]) { NSArray *cs = [WABinary children:node tag:nil]; NSDictionary *c = [cs count] ? [cs objectAtIndex:0] : nil; if (c) { LiveLog([NSString stringWithFormat:@"ib/%@", [c objectForKey:@"tag"]]); if ([[c objectForKey:@"tag"] isEqualToString:@"offline"]) _offlineDone = YES; if ([[c objectForKey:@"tag"] isEqualToString:@"offline_preview"]) { _offlineSeen = 0; [self sendOfflineBatch]; } } }
 }
 
 // Text of a decoded WAProto Message (nil = nothing to show: protocol / reaction / key distribution).
@@ -1338,7 +1346,8 @@ static NSDictionary *ParseMedia(NSData *m, int depth) {
     if (sender) m.senderName = sender;
     if ([stampId length]) m.msgId = stampId;
     if (c.isGroup && !mine) { m.showSender = YES; if ([curSender length]) m.senderPhone = curSender; }
-    if (curQuote) { m.replyName = [curQuote objectForKey:@"name"]; m.replyText = [curQuote objectForKey:@"text"]; m.replyId = [curQuote objectForKey:@"id"]; }
+    if (curQuote) { m.replyName = [curQuote objectForKey:@"name"]; m.replyText = [curQuote objectForKey:@"text"]; m.replyId = [curQuote objectForKey:@"id"];
+      if ([[curQuote objectForKey:@"status"] boolValue]) { m.replyStatus = YES; NSString *wn = [sender length] ? sender : c.name; m.replyName = [NSString stringWithFormat:WAT(@"Stato di %@"), wn ? wn : @""]; } }
     if (mine) {                                                     // written on another device (the phone): it is surely read there
       m.state = WAMsgSent; [[WAStore shared] addMessage:m toChat:c];
       if (c.unread > 0) { c.unread = 0; [UIApplication sharedApplication].applicationIconBadgeNumber = [[WAStore shared] totalUnread]; [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:c]; }
@@ -1481,7 +1490,30 @@ static NSString *PartName(NSString *jid, NSString *pnHint) {
   return n ? n : ([@"+" stringByAppendingString:u]);
 }
 
+static BOOL PlausibleMsgId(NSString *i) {
+  if ([i length] < 10 || [i length] > 40) return NO;
+  NSUInteger k; for (k = 0; k < [i length]; k++) { unichar c = [i characterAtIndex:k]; if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return NO; }
+  return YES;
+}
+// A status mention carries the key of the status it refers to (inside a protocolMessage or directly as field 1).
+static NSString *MentionStatusId(NSData *m, int depth) {
+  if (!m || depth > 4) return nil;
+  NSData *pm = PBGetBytes(m, 12);
+  if (pm) { NSData *k = PBGetBytes(pm, 1); NSString *i = k ? Str(PBGetBytes(k, 3)) : nil; if (PlausibleMsgId(i)) return i; }
+  NSData *w = PBGetBytes(m, 87); if (!w) w = PBGetBytes(m, 92);
+  if (w) {
+    NSString *r = MentionStatusId(PBGetBytes(w, 1), depth + 1); if (r) return r;
+    NSData *k = PBGetBytes(w, 1); NSString *i = k ? Str(PBGetBytes(k, 3)) : nil; if (PlausibleMsgId(i)) return i;
+  }
+  return nil;
+}
 static NSDictionary *ParseQuote(NSData *pt) {
+  { NSData *sm = PBGetBytes(pt, 87); if (!sm) sm = PBGetBytes(pt, 92);
+    if (sm) {
+      NSString *sid = MentionStatusId(pt, 0);
+      LiveLog([NSString stringWithFormat:@"menzione in uno stato: id %@, campi %@", sid ? sid : @"?", TopFields(sm)]);
+      return [NSDictionary dictionaryWithObjectsAndKeys:@"", @"name", WAT(@"@ Hai ricevuto una menzione."), @"text", (sid ? sid : @""), @"id", [NSNumber numberWithBool:YES], @"status", nil];
+    } }
   NSData *ext = PBGetBytes(pt, 6); NSData *ctx = ext ? PBGetBytes(ext, 17) : nil;
   if (!ctx) return nil;
   NSString *qid = Str(PBGetBytes(ctx, 1)), *part = Str(PBGetBytes(ctx, 2)), *remote = Str(PBGetBytes(ctx, 4));

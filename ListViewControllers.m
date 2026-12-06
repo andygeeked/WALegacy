@@ -235,7 +235,7 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
 
 - (void)reload {
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reload) object:nil];
-  { BOOL sy = [WAStore shared].syncing; if (!_archive && sy != _shownSync) { _shownSync = sy; self.navigationItem.titleView = [WAUI titleViewWithText:sy ? WAT(@"Sincronizzazione\u2026") : WAT(@"Chats")]; } }
+  // the title always stays "Chats": syncing still happens, it is just not announced in the header any more
   { BOOL show = [WAStore shared].hideWhileSync && !_archive;
     UIView *host = self.tabBarController ? self.tabBarController.view : self.view;
     if (show && !_syncScreen) { _syncScreen = [[WASyncScreenView alloc] initWithFrame:host.bounds]; _syncScreen.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; _syncScreen.showsTitleBar = YES; [host addSubview:_syncScreen]; }

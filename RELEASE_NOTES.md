@@ -11,9 +11,9 @@ Not affiliated with WhatsApp or Meta; use at your own risk.
 - Notifications while the app is in the background, quick reply from the in-app banner
 
 ## Known limits
-- Voice/video calls ring and show the caller, but carry **no audio** (answer on your phone).
+- Voice/video calls ring and show the caller; call audio is experimental and not confirmed yet (answer on your phone).
 - iOS 6 cannot reply from a notification; quick reply works from the in-app banner.
-- Poll votes and reactions sent from WALegacy are still being verified on the recipient's side.
+- Edits made by other people do not update in the app yet.
 - Lottie (animated) stickers show a placeholder.
 
 ## Install

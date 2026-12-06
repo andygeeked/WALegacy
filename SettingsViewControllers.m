@@ -440,6 +440,17 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.5"),
+      WAT(@"Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo"),
+      WAT(@"Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)"),
+      WAT(@"Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi"),
+      WAT(@"Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi"),
+      WAT(@"Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato"),
+      WAT(@"Risposte e citazioni restano anche dopo aver chiuso l'app"),
+      WAT(@"Chat: il titolo resta sempre \"Chats\", la sincronizzazione avviene comunque"),
+      WAT(@"Tema classic: tolti i riquadri quadrati dietro le bolle"),
+      WAT(@"Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.4"),
       WAT(@"Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti"),
       WAT(@"Menzione in uno stato: ora vedi \"Ti ha menzionato in uno stato\" invece di messaggio incompatibile"),
@@ -754,7 +765,7 @@ NSArray *WALatestNewsSlide(void) {
 
 // Rows: 0 About, Chats, Sync, Cloud | 1 Feedback, About WA for Legacy iOS | 2 Diagnostica, Disconnetti
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 3; }
-- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[3] = {6, 3, 4}; return s == 2 ? ([WASettings flag:@"devMode" def:NO] ? 4 : 1) : n[s]; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[3] = {6, 3, 4}; return s == 2 ? ([WASettings flag:@"devMode" def:NO] ? 4 : 2) : n[s]; }
 
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
   UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"me"];
@@ -776,14 +787,14 @@ NSArray *WALatestNewsSlide(void) {
   } else if (s == 1 && r == 2) {
     c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons rowIcon:14];
   } else if (s == 1 && r == 0) {
-    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.4";
+    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.5";
   } else if (s == 1) {
     c.textLabel.text = WAT(@"About and licenses");
     { static UIImage *ai = nil; if (!ai) { UIImage *src = [UIImage imageNamed:@"Icon.png"]; UIGraphicsBeginImageContextWithOptions(CGSizeMake(29, 29), NO, 0);
         [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, 29, 29) cornerRadius:6] addClip]; [src drawInRect:CGRectMake(0, 0, 29, 29)]; ai = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext(); }
       c.imageView.image = [WAIcons rowIcon:13]; (void)ai; }
   } else {
-    if (![WASettings flag:@"devMode" def:NO]) r = 3;                               // release build: only "Disconnetti" is shown
+    if (![WASettings flag:@"devMode" def:NO]) r = (r == 0) ? 1 : 3;               // normal build: "Registro connessione" (for bug reports) and "Disconnetti"
     c.textLabel.text = r == 0 ? WAT(@"Diagnostica rete") : (r == 1 ? WAT(@"Registro connessione") : (r == 2 ? WAT(@"Prova audio chiamata") : WAT(@"Disconnetti (elimina sessione)")));
     c.imageView.image = [WAIcons rowIcon:r == 0 ? 9 : (r == 1 ? 9 : (r == 2 ? 9 : 17))];
     if (r >= 2) c.accessoryType = UITableViewCellAccessoryNone;
@@ -794,7 +805,7 @@ NSArray *WALatestNewsSlide(void) {
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
   [t deselectRowAtIndexPath:ip animated:YES];
   NSInteger s = ip.section, r = ip.row;
-  if (s == 2 && ![WASettings flag:@"devMode" def:NO]) r = 3;
+  if (s == 2 && ![WASettings flag:@"devMode" def:NO]) r = (r == 0) ? 1 : 3;
   UINavigationController *nav = self.navigationController;
   if (s == 1 && r == 0) {                                                       // hidden switch for the developer tools: tap "Novita e correzioni" 7 times
     static int taps; static NSDate *first;

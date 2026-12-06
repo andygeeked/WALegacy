@@ -1480,5 +1480,35 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>Statuses: all thumbnails now have the same size</string>
 	<key>📣 Ti ha menzionato in uno stato</key>
 	<string>📣 Mentioned you in a status</string>
+	<key>Versione 1.0.3</key>
+	<string>Version 1.0.3</string>
+	<key>Versione 1.0.4</key>
+	<string>Version 1.0.4</string>
+	<key>Versione 1.0.5</key>
+	<string>Version 1.0.5</string>
+	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
+	<string>Connection log is always visible in Settings: use it to report problems</string>
+	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
+	<string>Status: pull down to refresh and fetch the new ones</string>
+	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
+	<string>Status mention: shown as a card with a preview, tap it to open the status</string>
+	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
+	<string>Replies and quotes are kept after closing the app</string>
+	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
+	<string>Chats: the title always stays "Chats"; syncing still happens</string>
+	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
+	<string>Classic theme: removed the square outlines behind the bubbles</string>
+	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
+	<string>Login: the log now records whether the credentials were saved, to fix the problem on some iPhones</string>
+	<key>Stato di %@</key>
+	<string>%@'s status</string>
+	<key>@ Hai ricevuto una menzione.</key>
+	<string>@ You received a mention.</string>
+	<key>Lo stato non è più disponibile (dura 24 ore).</key>
+	<string>The status is no longer available (it lasts 24 hours).</string>
+	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
+	<string>Queued messages: after a pause or a night the app downloads every message that arrived meanwhile</string>
+	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
+	<string>Status: new statuses from your contacts arrive again (the server now sends them in a new format)</string>
 </dict>
 </plist>

@@ -1670,5 +1670,35 @@ Mit „Akzeptieren“ erklärst du, diese Bedingungen gelesen und akzeptiert zu 
 	<string>Status: alle Vorschaubilder haben jetzt dieselbe Größe</string>
 	<key>📣 Ti ha menzionato in uno stato</key>
 	<string>📣 Hat dich in einem Status erwähnt</string>
+	<key>Versione 1.0.3</key>
+	<string>Version 1.0.3</string>
+	<key>Versione 1.0.4</key>
+	<string>Version 1.0.4</string>
+	<key>Versione 1.0.5</key>
+	<string>Version 1.0.5</string>
+	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
+	<string>Das Verbindungsprotokoll ist immer in den Einstellungen sichtbar: nützlich, um Probleme zu melden</string>
+	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
+	<string>Status: nach unten ziehen, um neue Status zu laden</string>
+	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
+	<string>Erwähnung in einem Status: als Karte mit Vorschau, antippen öffnet den Status</string>
+	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
+	<string>Antworten und Zitate bleiben nach dem Schließen der App erhalten</string>
+	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
+	<string>Chats: der Titel bleibt immer "Chats"; die Synchronisierung läuft trotzdem</string>
+	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
+	<string>Klassisches Design: quadratische Rahmen hinter den Blasen entfernt</string>
+	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
+	<string>Anmeldung: das Protokoll vermerkt, ob die Zugangsdaten gespeichert wurden, um das Problem auf manchen iPhones zu beheben</string>
+	<key>Stato di %@</key>
+	<string>Status von %@</string>
+	<key>@ Hai ricevuto una menzione.</key>
+	<string>@ Du wurdest erwähnt.</string>
+	<key>Lo stato non è più disponibile (dura 24 ore).</key>
+	<string>Der Status ist nicht mehr verfügbar (er dauert 24 Stunden).</string>
+	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
+	<string>Wartende Nachrichten: nach einer Pause oder einer Nacht lädt die App alle zwischenzeitlich eingegangenen Nachrichten</string>
+	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
+	<string>Status: neue Status deiner Kontakte kommen wieder an (der Server sendet sie in einem neuen Format)</string>
 </dict>
 </plist>

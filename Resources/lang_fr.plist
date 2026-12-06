@@ -1678,5 +1678,35 @@ En touchant « J’accepte » vous déclarez avoir lu et accepté ces conditions
 	<string>Statuts : toutes les miniatures ont maintenant la même taille</string>
 	<key>📣 Ti ha menzionato in uno stato</key>
 	<string>📣 T’a mentionné dans un statut</string>
+	<key>Versione 1.0.3</key>
+	<string>Version 1.0.3</string>
+	<key>Versione 1.0.4</key>
+	<string>Version 1.0.4</string>
+	<key>Versione 1.0.5</key>
+	<string>Version 1.0.5</string>
+	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
+	<string>Le journal de connexion est toujours visible dans Réglages : utilisez-le pour signaler les problèmes</string>
+	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
+	<string>Statuts : tirez vers le bas pour actualiser et récupérer les nouveaux</string>
+	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
+	<string>Mention dans un statut : affichée comme une carte avec aperçu ; touchez-la pour ouvrir le statut</string>
+	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
+	<string>Les réponses et citations sont conservées après la fermeture de l'app</string>
+	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
+	<string>Discussions : le titre reste toujours "Chats" ; la synchronisation continue</string>
+	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
+	<string>Thème classique : suppression des cadres carrés derrière les bulles</string>
+	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
+	<string>Connexion : le journal note si les identifiants sont enregistrés, pour corriger le problème sur certains iPhone</string>
+	<key>Stato di %@</key>
+	<string>Statut de %@</string>
+	<key>@ Hai ricevuto una menzione.</key>
+	<string>@ Vous avez reçu une mention.</string>
+	<key>Lo stato non è più disponibile (dura 24 ore).</key>
+	<string>Le statut n'est plus disponible (il dure 24 heures).</string>
+	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
+	<string>Messages en attente : après une pause ou une nuit, l'app télécharge tous les messages arrivés entre-temps</string>
+	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
+	<string>Statuts : les nouveaux statuts de vos contacts arrivent de nouveau (le serveur les envoie dans un nouveau format)</string>
 </dict>
 </plist>

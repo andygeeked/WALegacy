@@ -1688,5 +1688,35 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Durumlar: tüm küçük resimler artık aynı boyutta</string>
 	<key>📣 Ti ha menzionato in uno stato</key>
 	<string>📣 Seni bir durumda etiketledi</string>
+	<key>Versione 1.0.3</key>
+	<string>Sürüm 1.0.3</string>
+	<key>Versione 1.0.4</key>
+	<string>Sürüm 1.0.4</string>
+	<key>Versione 1.0.5</key>
+	<string>Sürüm 1.0.5</string>
+	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
+	<string>Bağlantı günlüğü Ayarlar'da her zaman görünür: sorun bildirmek için kullanın</string>
+	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
+	<string>Durumlar: yenilemek ve yenileri almak için aşağı çekin</string>
+	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
+	<string>Durumda bahsedilme: önizlemeli kart olarak görünür, dokunursanız durum açılır</string>
+	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
+	<string>Yanıtlar ve alıntılar uygulama kapatıldıktan sonra da korunur</string>
+	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
+	<string>Sohbetler: başlık her zaman "Chats" kalır; senkronizasyon yine de çalışır</string>
+	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
+	<string>Klasik tema: balonların arkasındaki kare çerçeveler kaldırıldı</string>
+	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
+	<string>Giriş: günlük, bilgilerin kaydedilip kaydedilmediğini not eder; bazı iPhone'lardaki sorunu çözmek için</string>
+	<key>Stato di %@</key>
+	<string>%@ kişisinin durumu</string>
+	<key>@ Hai ricevuto una menzione.</key>
+	<string>@ Bahsedildiniz.</string>
+	<key>Lo stato non è più disponibile (dura 24 ore).</key>
+	<string>Durum artık mevcut değil (24 saat sürer).</string>
+	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
+	<string>Bekleyen mesajlar: bir ara veya geceden sonra uygulama bu sürede gelen tüm mesajları indirir</string>
+	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
+	<string>Durumlar: kişilerinizin yeni durumları yine geliyor (sunucu artık yeni bir biçimde gönderiyor)</string>
 </dict>
 </plist>

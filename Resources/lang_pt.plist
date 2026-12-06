@@ -1664,5 +1664,35 @@ Ao tocar em “Aceito” você declara ter lido e aceitado estes termos.</string
 	<string>Estados: todas as miniaturas têm agora o mesmo tamanho</string>
 	<key>📣 Ti ha menzionato in uno stato</key>
 	<string>📣 Mencionou-te num estado</string>
+	<key>Versione 1.0.3</key>
+	<string>Versão 1.0.3</string>
+	<key>Versione 1.0.4</key>
+	<string>Versão 1.0.4</string>
+	<key>Versione 1.0.5</key>
+	<string>Versão 1.0.5</string>
+	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
+	<string>O registo de ligação está sempre visível em Definições: use-o para comunicar problemas</string>
+	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
+	<string>Estados: arraste para baixo para atualizar e obter os novos</string>
+	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
+	<string>Menção num estado: aparece como cartão com pré-visualização; toque para abrir o estado</string>
+	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
+	<string>As respostas e citações mantêm-se depois de fechar a app</string>
+	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
+	<string>Conversas: o título fica sempre "Chats"; a sincronização continua a acontecer</string>
+	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
+	<string>Tema clássico: removidos os quadrados atrás dos balões</string>
+	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
+	<string>Início de sessão: o registo anota se as credenciais são guardadas, para resolver o problema em alguns iPhone</string>
+	<key>Stato di %@</key>
+	<string>Estado de %@</string>
+	<key>@ Hai ricevuto una menzione.</key>
+	<string>@ Recebeu uma menção.</string>
+	<key>Lo stato non è più disponibile (dura 24 ore).</key>
+	<string>O estado já não está disponível (dura 24 horas).</string>
+	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
+	<string>Mensagens em fila: depois de uma pausa ou de uma noite a app descarrega todas as mensagens recebidas entretanto</string>
+	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
+	<string>Estados: os novos estados dos contactos voltam a chegar (o servidor envia-os num formato novo)</string>
 </dict>
 </plist>

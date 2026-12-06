@@ -453,8 +453,27 @@ static UIImage *StatusFrame34(UIImage *im) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(rebuildStatuses) name:WAStoreChanged object:nil];   // new statuses show up while the screen is open
+  if ([UIRefreshControl class]) {                               // pull down: reconnect, fetch what the server kept for us, refresh the list
+    UIRefreshControl *rc = [[UIRefreshControl alloc] init];
+    [rc addTarget:self action:@selector(pullRefresh:) forControlEvents:UIControlEventValueChanged];
+    self.refreshControl = rc;
+  }
 }
-- (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
+- (void)pullRefresh:(UIRefreshControl *)rc {
+  WAPairing *p = [WAPairing live];
+  if (p) [p resyncNow];
+  [self pullPoll:[NSNumber numberWithInt:0]];
+}
+- (void)pullPoll:(NSNumber *)n {
+  WAPairing *p = [WAPairing live];
+  if (!p || [p resyncDone] || [n intValue] >= 24) {
+    [self rebuildStatuses];
+    [self.refreshControl endRefreshing];
+    return;
+  }
+  [self performSelector:@selector(pullPoll:) withObject:[NSNumber numberWithInt:[n intValue] + 1] afterDelay:0.5];
+}
+- (void)dealloc { [NSObject cancelPreviousPerformRequestsWithTarget:self]; [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 - (void)viewWillAppear:(BOOL)animated {
   [super viewWillAppear:animated];
   [self rebuildStatuses];
