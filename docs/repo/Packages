@@ -149,16 +149,16 @@ Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andyoldtech.apprenamer
-Version: 1.0.4
+Version: 1.0.5
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech
-Installed-Size: 472
+Installed-Size: 476
 Depends: firmware (>= 6.0), mobilesubstrate, preferenceloader, adv-cmds
-Filename: debs/com.andyoldtech.apprenamer_1.0.4_iphoneos-arm.deb
-Size: 64840
-MD5sum: f47fdfe5298665bc9dc4819da89a3635
-SHA1: 554158314479a21c592fae4a599eb7f1fd9e4cbb
-SHA256: fc3378431ec21967bb7d625eacc6a38a7bf56e4f3b7afbdc937ba61524f20000
+Filename: debs/com.andyoldtech.apprenamer_1.0.5_iphoneos-arm.deb
+Size: 66184
+MD5sum: 86c5eac538145bde07ced579f59670db
+SHA1: 72e253bd59303d6a23f1fb1e397846fa198cf7cb
+SHA256: 945bcf51674c73f3982c299a7356e86e01082b6451895e979cc1646f4e2cfa22
 Section: Tweaks
 Description: Rename any app and change its icon from Settings (iOS 6 - 9)
 Author: AndyOldTech
