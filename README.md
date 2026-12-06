@@ -29,7 +29,7 @@ Jailbroken iOS 6+ device. Install the `.deb` (or the IPA), open the app, tap "Ag
 WhatsApp on your phone: Settings → Linked devices → Link a device.
 
 ## Status
-Beta. Poll votes / reactions sent by us are still being verified on the recipient side; calls ring but have no audio.
+Poll votes, Reaction Works.
 
 ## License
 WALegacy is released under the **GNU General Public License v3.0 or later** (see `LICENSE` and `NOTICE`). Modified versions must stay open source under the same licence and keep the copyright notice. Third-party components and their licenses are listed in
