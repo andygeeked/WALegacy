@@ -20,7 +20,9 @@ Messages and encryption keys stay on the device (Keychain + app Documents) and a
 Nothing is sent to any other server. The "Connection log" (Settings) stays on the device unless you copy and share it.
 
 ## Website WALegacy from AndyOldTech/andygeeked
-https://andygeeked.github.io/WALegacy/index.html
+https://andygeeked.github.io/WALegacy/index.html 
+<img width="853" height="663" alt="image" src="https://github.com/user-attachments/assets/084de75d-8c08-44e5-ab14-fc3e7c6c596e" />
+
    
 ## Install
 Jailbroken iOS 6+ device. Install the `.deb` (or the IPA), open the app, tap "Agree and Continue" and scan the QR code from
