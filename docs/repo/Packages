@@ -149,26 +149,26 @@ Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andyoldtech.apprenamer
-Version: 1.0.6
+Version: 1.0.7
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech
 Installed-Size: 476
 Depends: firmware (>= 6.0), mobilesubstrate, preferenceloader, adv-cmds
-Filename: debs/com.andyoldtech.apprenamer_1.0.6_iphoneos-arm.deb
-Size: 66670
-MD5sum: c0075f53a8b91ed83b0dc7672545b7ad
-SHA1: 229a8b8b428a89b36aa8804027ebd008cc7b022f
-SHA256: 8ec3a8e32678ac6e0f3627fc30a9208cc52f52f4618a9d6a4efed0a23d6cd4d0
+Filename: debs/com.andyoldtech.apprenamer_1.0.7_iphoneos-arm.deb
+Size: 68630
+MD5sum: 30f495da44144a9dd9841aee338a5a9c
+SHA1: 3630ea44c4f6259ae1bd1fcecb86415783b6cefc
+SHA256: 5664b63078ea2ef14566edb35452886c17c9ae1ce6b4603b3d5e5fe72b9cc450
 Section: Tweaks
-Description: Rename any app and change its icon from Settings (iOS 6 - 9)
- Pick an app, type a new name and/or choose a photo as its icon.
+Description: Give any app a new name and a new face (iOS 6 - 9)
+ Disguise lets you rename any app and use your own photo as its icon, right from Settings.
+ Formerly known as AppRenamer.
  .
- What's new in 1.0.6:
- - Bug fix: renaming an app without changing its icon now works.
-   You no longer need to press "Remove Custom Icon" first.
- - Bug fix: the new name is saved when you press Respring or go back.
- - Works on iOS 6 to 9.
+ What's new in 1.0.7:
+ - AppRenamer is now Disguise, with a new icon.
+ - Renaming an app without changing its icon works.
+ - Your new name is saved when you press Respring or go back.
 Author: AndyOldTech
 Icon: https://andygeeked.github.io/WALegacy/repo/icons/AppRenamer.png
-Name: AppRenamer
+Name: Disguise
 
