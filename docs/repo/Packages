@@ -14,7 +14,7 @@ Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
 Author: AndyOldTech <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
-Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
+Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andylabs.walegacy
@@ -33,7 +33,7 @@ Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
 Author: AndyOldTech <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
-Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
+Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andylabs.walegacy
@@ -52,7 +52,7 @@ Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
 Author: AndyOldTech <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
-Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
+Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andylabs.walegacy
@@ -71,7 +71,7 @@ Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
 Author: AndyOldTech <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
-Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
+Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andylabs.walegacy
@@ -90,26 +90,26 @@ Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
 Author: AndyOldTech <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
-Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
+Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andylabs.walegacy
-Version: 1.0.6-118
+Version: 1.0.6-119
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
 Installed-Size: 4700
 Depends: firmware (>= 6.0)
 Filename: debs/com.andylabs.walegacy_1.0.6_iphoneos-arm.deb
-Size: 2481126
-MD5sum: 0634f73d6543300c970498b4d88785ac
-SHA1: 0f54b744e852ee941a2581e4e056f7a2c7423893
-SHA256: f1c1146d616249e9b948127d8dcdbfb28acc199a57d7a1ea3908668b294517b2
+Size: 2500530
+MD5sum: dbdbc1c32dd3217886c2aa6dc96aebfc
+SHA1: 3eecc4576b43c286271beb7b9218da519502116f
+SHA256: ce6ffccbd94e09ff879f079883fe24f1a23c6a93bf3f5331bb66dbea6923b49d
 Section: Applications
 Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
 Author: AndyOldTech <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
-Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
+Icon: file:///Applications/WALegacy.app/CydiaIcon.png
 Name: WALegacy
 
 Package: com.andyoldtech.apprenamer
