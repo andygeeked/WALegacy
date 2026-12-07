@@ -2,7 +2,7 @@ Package: com.andylabs.walegacy
 Version: 1.0.1
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
-Installed-Size: 4564
+Installed-Size: 4424
 Depends: firmware (>= 6.0)
 Filename: debs/com.andylabs.walegacy_1.0.1_iphoneos-arm.deb
 Size: 1876924
@@ -21,7 +21,7 @@ Package: com.andylabs.walegacy
 Version: 1.0.2
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
-Installed-Size: 4564
+Installed-Size: 4304
 Depends: firmware (>= 6.0)
 Filename: debs/com.andylabs.walegacy_1.0.2_iphoneos-arm.deb
 Size: 1737906
@@ -40,7 +40,7 @@ Package: com.andylabs.walegacy
 Version: 1.0.3
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
-Installed-Size: 4564
+Installed-Size: 4516
 Depends: firmware (>= 6.0)
 Filename: debs/com.andylabs.walegacy_1.0.3_iphoneos-arm.deb
 Size: 1820070
@@ -59,7 +59,7 @@ Package: com.andylabs.walegacy
 Version: 1.0.4
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
-Installed-Size: 4564
+Installed-Size: 4528
 Depends: firmware (>= 6.0)
 Filename: debs/com.andylabs.walegacy_1.0.4_iphoneos-arm.deb
 Size: 1826108
@@ -94,16 +94,16 @@ Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
 Name: WALegacy
 
 Package: com.andylabs.walegacy
-Version: 1.0.6
+Version: 1.0.6-118
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
-Installed-Size: 4564
+Installed-Size: 4700
 Depends: firmware (>= 6.0)
-Filename: debs/com.andylabs.walegacy_1.0.6_iphoneos-arm.deb
-Size: 1867352
-MD5sum: 462c85dc2eccef47d74669b09db885b4
-SHA1: f778c2539c41bb0a63ef63b408c088530c27684d
-SHA256: 6c7650a8a9b1d7a9c09b858a4fd78d15e83e89036183a3fc6398e80bce0149b2
+Filename: debs/com.andylabs.walegacy_1.0.6-118_iphoneos-arm.deb
+Size: 2481126
+MD5sum: 0634f73d6543300c970498b4d88785ac
+SHA1: 0f54b744e852ee941a2581e4e056f7a2c7423893
+SHA256: f1c1146d616249e9b948127d8dcdbfb28acc199a57d7a1ea3908668b294517b2
 Section: Applications
 Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
@@ -135,3 +135,4 @@ Description: Give any app a new name and a new face (iOS 6 - 9)
 Author: AndyOldTech
 Icon: https://andygeeked.github.io/WALegacy/repo/icons/AppRenamer.png
 Name: Disguise
+
