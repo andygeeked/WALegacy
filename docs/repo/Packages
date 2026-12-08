@@ -94,6 +94,25 @@ Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andylabs.walegacy
+Version: 1.0.6-118
+Architecture: iphoneos-arm
+Maintainer: AndyOldTech <WALEGACY@proton.me>
+Installed-Size: 4700
+Depends: firmware (>= 6.0)
+Filename: debs/com.andylabs.walegacy_1.0.6-118_iphoneos-arm.deb
+Size: 2481126
+MD5sum: 0634f73d6543300c970498b4d88785ac
+SHA1: 0f54b744e852ee941a2581e4e056f7a2c7423893
+SHA256: f1c1146d616249e9b948127d8dcdbfb28acc199a57d7a1ea3908668b294517b2
+Section: Applications
+Homepage: https://andygeeked.github.io/WALegacy/
+Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
+Author: AndyOldTech <WALEGACY@proton.me>
+Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
+Icon: https://andygeeked.github.io/WALegacy/repo/icons/WALegacy.png
+Name: WALegacy
+
+Package: com.andylabs.walegacy
 Version: 1.0.6-120
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
@@ -110,6 +129,25 @@ Description: Unofficial native companion client for iOS 6 - fast, classic look. 
 Author: AndyOldTech <WALEGACY@proton.me>
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
 Icon: file:///Applications/WALegacy.app/CydiaIcon.png
+Name: WALegacy
+
+Package: com.andylabs.walegacy
+Version: 1.0.7
+Architecture: iphoneos-arm
+Maintainer: AndyOldTech <WALEGACY@proton.me>
+Installed-Size: 4724
+Depends: firmware (>= 6.0)
+Filename: debs/com.andylabs.walegacy_1.0.7_iphoneos-arm.deb
+Size: 1874146
+MD5sum: 286a04ebd27abeabb06e4b8949e85e9d
+SHA1: ac7e1528d3dac4293837320c1cdfb3989f23520e
+SHA256: 770689cf993e614fce1b6183a6598eb379cbdce832d7dfacde513a8657994ccd
+Section: Applications
+Homepage: https://andygeeked.github.io/WALegacy/
+Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
+Author: AndyOldTech <WALEGACY@proton.me>
+Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
+Icon: file:///Applications/WALegacy.app/Icon@2x.png
 Name: WALegacy
 
 Package: com.andyoldtech.apprenamer
