@@ -911,7 +911,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #138");
+  LiveLog(@"build #139");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];

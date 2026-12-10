@@ -64,7 +64,7 @@ static void WAHandleSignal(int sig) {
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 138;
+static const int kWAAppBuild = 139;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {
@@ -99,6 +99,7 @@ void WACheckForUpdate(BOOL force) {
 
 @implementation AppDelegate {
   UIBackgroundTaskIdentifier _kaTask;
+  void (^_kaHandler)(void);
   WANetKind _lastNet;
   UIAlertView *_netAlert;
 }
@@ -260,7 +261,10 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
 - (void)armKeepAlive {
   UIApplication *app = [UIApplication sharedApplication];
   if (![app respondsToSelector:@selector(setKeepAliveTimeout:handler:)]) return;       // private call: not there on every iOS
-  [app setKeepAliveTimeout:600 handler:^{ [self keepAliveFired]; }];
+  // The handler is stored by iOS and called minutes later: it must be a heap block (copied), never the stack block of this call.
+  // A stack block here is invalid by then and crashes the app in the background (SIGSEGV from the keep-alive timer).
+  _kaHandler = [^{ [self keepAliveFired]; } copy];
+  [app setKeepAliveTimeout:600 handler:_kaHandler];
 }
 // Runs on the main queue each time iOS wakes the app. Kept small: the work is done outside the handler, and the handler is
 // installed again a moment later (not from inside itself), because a crash was reported on iOS 10 after the phone had been in standby.
