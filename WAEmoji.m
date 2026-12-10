@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAEmoji.h"
 
 static NSString *CP(uint32_t cp) {

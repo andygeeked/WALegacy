@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAModels.h"
 #import "WAPairing.h"
 #import "WAMedia.h"
@@ -13,7 +14,7 @@
 @implementation WAMessage
 @synthesize lazyImagePath;
 static UIImage *LoadPhotoFile(NSString *fp) {
-  return [[[fp pathExtension] lowercaseString] isEqualToString:@"png"] ? [UIImage imageWithContentsOfFile:fp] : [WAMedia scaledImageAtPath:fp maxSide:1024];
+  return [[[fp pathExtension] lowercaseString] isEqualToString:@"png"] ? [UIImage imageWithContentsOfFile:fp] : [WAMedia scaledImageAtPath:fp maxSide:WAPhotoSide()];
 }
 static UIImage *PhotoPlaceholder(NSString *fp) {          // flat grey image that reports the real size (tiny bitmap + scale), so bubbles lay out correctly before the photo is decoded
   CGImageSourceRef src = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:fp], NULL); if (!src) return nil;
@@ -98,6 +99,17 @@ static UIImage *PhotoPlaceholder(NSString *fp) {          // flat grey image tha
 @end
 
 @implementation WAChat
+@synthesize name = _name;
+// A name the user typed in the contact info wins over the address book, push names and syncs.
++ (NSString *)aliasForChatId:(NSString *)cid { return [cid length] ? [[[NSUserDefaults standardUserDefaults] dictionaryForKey:@"wa_alias"] objectForKey:cid] : nil; }
++ (void)setAlias:(NSString *)n forChatId:(NSString *)cid {
+  if (![cid length]) return;
+  NSMutableDictionary *d = [NSMutableDictionary dictionaryWithDictionary:[[NSUserDefaults standardUserDefaults] dictionaryForKey:@"wa_alias"]];
+  if ([n length]) [d setObject:n forKey:cid]; else [d removeObjectForKey:cid];
+  [[NSUserDefaults standardUserDefaults] setObject:d forKey:@"wa_alias"]; [[NSUserDefaults standardUserDefaults] synchronize];
+}
+- (void)setName:(NSString *)n { NSString *a = [WAChat aliasForChatId:_chatId]; _name = [(a ? a : n) copy]; }
+- (NSString *)name { NSString *a = [WAChat aliasForChatId:_chatId]; return a ? a : _name; }
 - (WAMessage *)lastMessage { return [self.messages lastObject]; }
 - (NSDate *)lastDate { WAMessage *m = [self lastMessage]; return m ? m.date : [NSDate distantPast]; }
 - (NSString *)preview {
@@ -143,10 +155,35 @@ static dispatch_queue_t WAPhotoIOQueue(void) { static dispatch_queue_t q; static
 // A linked-device login counts as the real session even when the small "session" record was lost (seen on iPad): the login itself is what matters.
 static BOOL IsRealSession(void) {
   if ([[[WASession load] objectForKey:@"mode"] isEqualToString:@"md"]) return YES;
-  return [WAPairing hasStoredLogin];
+  return [WAPairing hasStoredLogin] || [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_hadlogin"];
 }
 static BOOL sAllowEmptySave = NO;       // set when the user really deleted the last chat
 static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAppendingPathComponent:@"walegacy_chats.plist"]; }
+// Second place for the chats, used only when Documents refuses the write (some devices answered "Cocoa error 4" every time).
+static NSString *ChatsAltPath(void) {
+  NSString *d = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES) objectAtIndex:0];
+  [[NSFileManager defaultManager] createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:NULL];
+  return [d stringByAppendingPathComponent:@"walegacy_chats.plist"];
+}
+static BOOL sChatsInAlt;
+// Writes the chats trying several ways in turn; returns YES when the data is safely on disk somewhere.
+static BOOL WAWriteChats(NSData *data, NSString *path, NSError **err) {
+  NSFileManager *fm = [NSFileManager defaultManager]; NSError *e = nil;
+  NSString *dir = [path stringByDeletingLastPathComponent];
+  if (![fm fileExistsAtPath:dir]) [fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:NULL];
+  BOOL ok = [data writeToFile:path options:NSDataWritingAtomic | NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:&e];
+  if (!ok) ok = [data writeToFile:path options:NSDataWritingAtomic error:&e];
+  if (!ok) ok = [data writeToFile:path atomically:NO];
+  if (!ok) { [fm removeItemAtPath:path error:NULL]; ok = [data writeToFile:path atomically:NO]; }                  // a stale / unwritable old file in the way
+  if (!ok) {                                                                                                        // write elsewhere first, then move it in place
+    NSString *tmp = [NSTemporaryDirectory() stringByAppendingPathComponent:@"walegacy_chats.tmp"];
+    if ([data writeToFile:tmp atomically:NO]) { [fm removeItemAtPath:path error:NULL]; ok = [fm moveItemAtPath:tmp toPath:path error:NULL]; if (!ok) [fm removeItemAtPath:tmp error:NULL]; }
+  }
+  if (ok) { if (sChatsInAlt) { [fm removeItemAtPath:ChatsAltPath() error:NULL]; sChatsInAlt = NO; } return YES; }
+  NSString *alt = ChatsAltPath();
+  if ([data writeToFile:alt atomically:YES] || [data writeToFile:alt atomically:NO]) { sChatsInAlt = YES; return YES; }
+  if (err) *err = e; return NO;
+}
 
 - (void)loadSaved {
   if (!IsRealSession()) return;
@@ -154,6 +191,9 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
   if ([self.chats count]) return;                                           // already loaded
   NSMutableArray *lazyList = [NSMutableArray array];
   NSArray *a = [NSArray arrayWithContentsOfFile:ChatsPath()];
+  { NSArray *ra = [NSArray arrayWithContentsOfFile:ChatsAltPath()];                      // saved in the alternative place when Documents refused: use it if it is the newer one
+    if ([ra count]) { NSDate *dm = [[[NSFileManager defaultManager] attributesOfItemAtPath:ChatsPath() error:NULL] objectForKey:NSFileModificationDate], *da = [[[NSFileManager defaultManager] attributesOfItemAtPath:ChatsAltPath() error:NULL] objectForKey:NSFileModificationDate];
+      if (![a count] || (da && (!dm || [da compare:dm] == NSOrderedDescending))) { a = ra; sChatsInAlt = YES; } } }
   BOOL fromBak = NO; if (![a count]) { a = [NSArray arrayWithContentsOfFile:[ChatsPath() stringByAppendingString:@".bak"]]; fromBak = [a count] > 0; }
   if (!a) { NSData *raw = [NSData dataWithContentsOfFile:ChatsPath()]; if ([raw length]) a = [NSPropertyListSerialization propertyListFromData:raw mutabilityOption:NSPropertyListImmutable format:NULL errorDescription:NULL]; }   // last try: parse the bytes ourselves
   [WAPairing appendLog:[NSString stringWithFormat:@"chat salvate: %lu lette%@ (file %@)", (unsigned long)[a count], fromBak ? @" dalla copia .bak" : @"", [[NSFileManager defaultManager] fileExistsAtPath:ChatsPath()] ? @"presente" : @"ASSENTE"]];   // main file lost/empty: use the last good copy
@@ -168,8 +208,12 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
       WAMessage *m = [md objectForKey:@"sys"] ? [WAMessage system:[md objectForKey:@"text"]] : [WAMessage text:[md objectForKey:@"text"] outgoing:[[md objectForKey:@"out"] boolValue]];
       m.date = [md objectForKey:@"date"]; m.state = (WAMsgState)[[md objectForKey:@"state"] intValue]; m.mediaTag = [[md objectForKey:@"tag"] intValue];
       if ([[md objectForKey:@"mid"] length]) m.msgId = [md objectForKey:@"mid"];
-      if ([[md objectForKey:@"from"] length]) m.senderName = [md objectForKey:@"from"]; m.showSender = [[md objectForKey:@"ss"] boolValue]; m.senderPhone = [md objectForKey:@"sp"]; m.viewOnce = [[md objectForKey:@"vo"] boolValue]; m.sticker = [[md objectForKey:@"stk"] boolValue]; m.edited = [[md objectForKey:@"ed"] boolValue]; m.starred = [[md objectForKey:@"st"] boolValue]; m.replyName = [md objectForKey:@"rn"]; m.replyText = [md objectForKey:@"rq"]; m.replyId = [md objectForKey:@"ri"]; m.replyParticipant = [md objectForKey:@"rp"]; m.replyStatus = [[md objectForKey:@"rs"] boolValue]; m.replyFromMe = [[md objectForKey:@"rf"] boolValue]; { NSArray *rx = [md objectForKey:@"rx"]; if ([rx count]) m.reactions = [rx mutableCopy]; NSArray *rb = [md objectForKey:@"rb"]; if ([rb count]) m.readBy = [rb mutableCopy]; NSArray *db = [md objectForKey:@"db"]; if ([db count]) m.deliveredTo = [db mutableCopy]; }
+      if ([[md objectForKey:@"from"] length]) m.senderName = [md objectForKey:@"from"]; m.showSender = [[md objectForKey:@"ss"] boolValue]; m.senderPhone = [md objectForKey:@"sp"]; m.viewOnce = [[md objectForKey:@"vo"] boolValue]; m.sticker = [[md objectForKey:@"stk"] boolValue]; m.edited = [[md objectForKey:@"ed"] boolValue]; m.starred = [[md objectForKey:@"st"] boolValue]; m.forwarded = [[md objectForKey:@"fw"] boolValue]; m.replyName = [md objectForKey:@"rn"]; m.replyText = [md objectForKey:@"rq"]; m.replyId = [md objectForKey:@"ri"]; m.replyParticipant = [md objectForKey:@"rp"]; m.replyStatus = [[md objectForKey:@"rs"] boolValue]; m.replyFromMe = [[md objectForKey:@"rf"] boolValue]; m.rcptTo = [md objectForKey:@"rt"]; m.rcptPart = [md objectForKey:@"rtp"]; m.readSent = [[md objectForKey:@"rds"] boolValue]; { NSArray *rx = [md objectForKey:@"rx"]; if ([rx count]) m.reactions = [rx mutableCopy]; NSArray *rb = [md objectForKey:@"rb"]; if ([rb count]) m.readBy = [rb mutableCopy]; NSArray *db = [md objectForKey:@"db"]; if ([db count]) m.deliveredTo = [db mutableCopy]; }
       int mk = [[md objectForKey:@"kind"] intValue];
+      if (mk == WAKindAudio && [md objectForKey:@"dl"] && ![[md objectForKey:@"file"] length]) {
+        m.kind = WAKindAudio; m.text = nil; m.pendingDl = [md objectForKey:@"dl"]; m.duration = [[md objectForKey:@"dur"] doubleValue];
+        [c.messages addObject:m]; continue;
+      }
       if (mk == WAKindImage && [md objectForKey:@"dl"] && ![[md objectForKey:@"file"] length]) {
         NSDictionary *dl = [md objectForKey:@"dl"]; m.kind = WAKindImage; m.text = nil; m.pendingDl = dl; m.sticker = [[md objectForKey:@"stk"] boolValue];
         UIImage *th = [[dl objectForKey:@"thumb"] length] ? [UIImage imageWithData:[dl objectForKey:@"thumb"]] : nil;
@@ -184,7 +228,7 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
         [c.messages addObject:dm]; continue;
       }
       if (mk == WAKindPoll) {
-        m.kind = WAKindPoll; m.pollQuestion = [md objectForKey:@"pq"]; m.pollOptions = [md objectForKey:@"po"]; m.pollSecret = [md objectForKey:@"ps"]; m.pollCreator = [md objectForKey:@"pc"];
+        m.kind = WAKindPoll; m.pollQuestion = [md objectForKey:@"pq"]; m.pollOptions = [md objectForKey:@"po"]; m.pollSecret = [md objectForKey:@"ps"]; m.pollCreator = [md objectForKey:@"pc"]; m.pollMulti = [[md objectForKey:@"pm"] intValue];
         NSDictionary *pv = [md objectForKey:@"pv"]; m.pollVotes = pv ? [NSMutableDictionary dictionaryWithDictionary:pv] : [NSMutableDictionary dictionary];
         [c.messages addObject:m]; continue;
       }
@@ -231,6 +275,27 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
     }
   }
 }
+// A chat is opened: its photos that are still tiny placeholders are decoded one by one (newest first), then the list refreshes.
+- (void)loadPhotosForChat:(WAChat *)c {
+  if (!c) return;
+  NSMutableArray *todo = [NSMutableArray array];
+  for (WAMessage *m in [[c.messages reverseObjectEnumerator] allObjects]) { if ([m.lazyImagePath length]) [todo addObject:m]; if ([todo count] >= 60) break; }
+  if (![todo count]) return;
+  static dispatch_queue_t oq = NULL; if (!oq) { oq = dispatch_queue_create("walegacy.openphotos", DISPATCH_QUEUE_SERIAL); dispatch_set_target_queue(oq, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0)); }
+  for (WAMessage *lm in todo) {
+    NSString *lp = lm.lazyImagePath;
+    dispatch_async(oq, ^{
+      if (![lm.lazyImagePath length]) return;
+      UIImage *u = LoadPhotoFile(lp);
+      dispatch_async(dispatch_get_main_queue(), ^{
+        if (![lm.lazyImagePath length]) return;
+        lm.lazyImagePath = nil; if (u) lm.image = u;
+        [NSObject cancelPreviousPerformRequestsWithTarget:[WAStore shared] selector:@selector(photosReady) object:nil];
+        [[WAStore shared] performSelector:@selector(photosReady) withObject:nil afterDelay:0.3];
+      });
+    });
+  }
+}
 // Low memory / app goes to the background: photos of chats that are not open go back to their tiny placeholder (reloaded on demand).
 - (void)trimMemory {
   NSString *open = self.openChatId;
@@ -258,15 +323,15 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
       WAMessage *m = [c.messages objectAtIndex:i];
       BOOL isMedia = (m.kind == WAKindImage || m.kind == WAKindAudio) && [m.mediaFile length];
       BOOL isCard = (m.kind == WAKindLocation || m.kind == WAKindContact || m.kind == WAKindPoll || m.kind == WAKindDocument);
-      BOOL isPending = (m.kind == WAKindImage && m.pendingDl && ![m.mediaFile length]);
+      BOOL isPending = ((m.kind == WAKindImage || m.kind == WAKindAudio) && m.pendingDl && ![m.mediaFile length]);      // not downloaded yet: remembered so it is fetched again after a restart
       if (!isMedia && !isCard && !isPending && (!m.text || (m.kind != WAKindText && m.kind != WAKindSystem))) continue;
       NSMutableDictionary *md = [NSMutableDictionary dictionaryWithObjectsAndKeys:(m.text ? m.text : @""), @"text", [NSNumber numberWithBool:m.outgoing], @"out", [NSNumber numberWithInt:(int)m.state], @"state", [NSNumber numberWithInt:m.mediaTag], @"tag", nil];
       if (m.date) [md setObject:m.date forKey:@"date"];
       if ([m.msgId length]) [md setObject:m.msgId forKey:@"mid"];
-      if (m.senderName) [md setObject:m.senderName forKey:@"from"]; if (m.showSender) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ss"]; if (m.senderPhone) [md setObject:m.senderPhone forKey:@"sp"]; if (m.viewOnce) [md setObject:[NSNumber numberWithBool:YES] forKey:@"vo"]; if (m.sticker) [md setObject:[NSNumber numberWithBool:YES] forKey:@"stk"]; if (m.edited) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ed"]; if (m.starred) [md setObject:[NSNumber numberWithBool:YES] forKey:@"st"]; if ([m.replyText length]) { [md setObject:m.replyText forKey:@"rq"]; if (m.replyName) [md setObject:m.replyName forKey:@"rn"]; if (m.replyId) [md setObject:m.replyId forKey:@"ri"]; if (m.replyParticipant) [md setObject:m.replyParticipant forKey:@"rp"]; if (m.replyStatus) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rs"]; if (m.replyFromMe) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rf"]; } if ([m.reactions count]) [md setObject:m.reactions forKey:@"rx"]; if ([m.readBy count]) [md setObject:m.readBy forKey:@"rb"]; if ([m.deliveredTo count]) [md setObject:m.deliveredTo forKey:@"db"];
+      if (m.senderName) [md setObject:m.senderName forKey:@"from"]; if (m.showSender) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ss"]; if (m.senderPhone) [md setObject:m.senderPhone forKey:@"sp"]; if (m.viewOnce) [md setObject:[NSNumber numberWithBool:YES] forKey:@"vo"]; if (m.sticker) [md setObject:[NSNumber numberWithBool:YES] forKey:@"stk"]; if (m.edited) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ed"]; if (m.starred) [md setObject:[NSNumber numberWithBool:YES] forKey:@"st"]; if (m.forwarded) [md setObject:[NSNumber numberWithBool:YES] forKey:@"fw"]; if ([m.replyText length]) { [md setObject:m.replyText forKey:@"rq"]; if (m.replyName) [md setObject:m.replyName forKey:@"rn"]; if (m.replyId) [md setObject:m.replyId forKey:@"ri"]; if (m.replyParticipant) [md setObject:m.replyParticipant forKey:@"rp"]; if (m.replyStatus) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rs"]; if (m.replyFromMe) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rf"]; } if (!m.outgoing && [m.rcptTo length]) { [md setObject:m.rcptTo forKey:@"rt"]; if (m.rcptPart) [md setObject:m.rcptPart forKey:@"rtp"]; if (m.readSent) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rds"]; } if ([m.reactions count]) [md setObject:m.reactions forKey:@"rx"]; if ([m.readBy count]) [md setObject:m.readBy forKey:@"rb"]; if ([m.deliveredTo count]) [md setObject:m.deliveredTo forKey:@"db"];
       if (m.kind == WAKindSystem) [md setObject:[NSNumber numberWithBool:YES] forKey:@"sys"];
-      if (isPending) { [md setObject:[NSNumber numberWithInt:(int)WAKindImage] forKey:@"kind"]; [md setObject:m.pendingDl forKey:@"dl"]; if (m.sticker) [md setObject:[NSNumber numberWithBool:YES] forKey:@"stk"]; }
-      if (m.kind == WAKindPoll) { [md setObject:(m.pollQuestion ? m.pollQuestion : @"") forKey:@"pq"]; [md setObject:(m.pollOptions ? m.pollOptions : [NSArray array]) forKey:@"po"]; if (m.pollSecret) [md setObject:m.pollSecret forKey:@"ps"]; if (m.pollCreator) [md setObject:m.pollCreator forKey:@"pc"]; [md setObject:(m.pollVotes ? m.pollVotes : [NSDictionary dictionary]) forKey:@"pv"]; }
+      if (isPending) { [md setObject:[NSNumber numberWithInt:(int)m.kind] forKey:@"kind"]; if (m.kind == WAKindAudio) [md setObject:[NSNumber numberWithDouble:m.duration] forKey:@"dur"]; [md setObject:m.pendingDl forKey:@"dl"]; if (m.sticker) [md setObject:[NSNumber numberWithBool:YES] forKey:@"stk"]; }
+      if (m.kind == WAKindPoll) { [md setObject:(m.pollQuestion ? m.pollQuestion : @"") forKey:@"pq"]; [md setObject:(m.pollOptions ? m.pollOptions : [NSArray array]) forKey:@"po"]; if (m.pollSecret) [md setObject:m.pollSecret forKey:@"ps"]; if (m.pollCreator) [md setObject:m.pollCreator forKey:@"pc"]; if (m.pollMulti) [md setObject:[NSNumber numberWithInt:m.pollMulti] forKey:@"pm"]; [md setObject:(m.pollVotes ? m.pollVotes : [NSDictionary dictionary]) forKey:@"pv"]; }
       if (isCard) { [md setObject:[NSNumber numberWithInt:(int)m.kind] forKey:@"kind"]; [md setObject:[NSNumber numberWithDouble:m.latitude] forKey:@"lat"]; [md setObject:[NSNumber numberWithDouble:m.longitude] forKey:@"lon"]; [md setObject:(m.contactName ? m.contactName : @"") forKey:@"cname"]; [md setObject:(m.contactPhone ? m.contactPhone : @"") forKey:@"cphone"]; }
       if (m.kind == WAKindDocument) { [md setObject:(m.docName ? m.docName : @"file") forKey:@"dn"]; if (m.docMime) [md setObject:m.docMime forKey:@"dm"]; [md setObject:[NSNumber numberWithDouble:m.docSize] forKey:@"ds"]; if (m.docFile) [md setObject:m.docFile forKey:@"df"]; if (m.pendingDl && !m.docFile) [md setObject:m.pendingDl forKey:@"dl"]; }
       if (isMedia) { [md setObject:[NSNumber numberWithInt:(int)m.kind] forKey:@"kind"]; [md setObject:m.mediaFile forKey:@"file"]; [md setObject:[NSNumber numberWithDouble:m.duration] forKey:@"dur"]; if (m.senderName) [md setObject:m.senderName forKey:@"from"]; }
@@ -285,10 +350,11 @@ static NSString *ChatsPath(void) { return [[WASettings documentsPath] stringByAp
     static NSTimeInterval lastBak = 0; NSTimeInterval nowT = [[NSDate date] timeIntervalSince1970];
     if (data && [data length] > 400 && nowT - lastBak > 300) { lastBak = nowT; NSFileManager *fm = [NSFileManager defaultManager]; NSString *bak = [path stringByAppendingString:@".bak"]; if ([fm fileExistsAtPath:path]) { [fm removeItemAtPath:bak error:NULL]; [fm copyItemAtPath:path toPath:bak error:NULL]; } }
     if (data) {                                                       // some devices (older iPads) refuse the file-protection flag: fall back to a plain write, then check the file really is there
-      NSError *we = nil; BOOL okw = [data writeToFile:path options:NSDataWritingAtomic | NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:&we];
-      if (!okw) okw = [data writeToFile:path options:NSDataWritingAtomic error:&we];
-      if (!okw) okw = [data writeToFile:path atomically:NO];
-      static BOOL logged = NO; BOOL fileOk = [[NSFileManager defaultManager] fileExistsAtPath:path];
+      NSError *we = nil; BOOL okw = WAWriteChats(data, path, &we);
+      static BOOL logged = NO, loggedAlt = NO; BOOL fileOk = [[NSFileManager defaultManager] fileExistsAtPath:sChatsInAlt ? ChatsAltPath() : path];
+      if (okw && sChatsInAlt && !loggedAlt) { loggedAlt = YES; [WAPairing appendLog:@"salvataggio chat: Documents rifiuta la scrittura, uso la cartella alternativa"]; }
+      if (!okw) { NSString *dd = [path stringByDeletingLastPathComponent]; NSDictionary *fa = [[NSFileManager defaultManager] attributesOfFileSystemForPath:dd error:NULL];
+        [WAPairing appendLog:[NSString stringWithFormat:@"salvataggio chat: cartella %@, esiste=%d, scrivibile=%d, file esiste=%d, spazio libero=%llu MB, errore %@ (%ld)", dd, [[NSFileManager defaultManager] fileExistsAtPath:dd] ? 1 : 0, [[NSFileManager defaultManager] isWritableFileAtPath:dd] ? 1 : 0, [[NSFileManager defaultManager] fileExistsAtPath:path] ? 1 : 0, [[fa objectForKey:NSFileSystemFreeSize] unsignedLongLongValue] / 1048576, we ? [we domain] : @"-", we ? (long)[we code] : 0L]]; }
       if (!okw || !fileOk || !logged) { logged = YES; [WAPairing appendLog:[NSString stringWithFormat:@"salvataggio chat: %lu chat, %lu byte, %@", (unsigned long)[out count], (unsigned long)[data length], (okw && fileOk) ? @"ok" : [NSString stringWithFormat:@"ERRORE (%@)", we ? [we localizedDescription] : @"scrittura fallita"]]]; }
     }
   };
@@ -538,7 +604,14 @@ static NSString *PersonPath(NSString *d) { return [[WASettings documentsPath] st
   if (!m || m.kind != WAKindPoll || ![m.msgId length]) return;
   if (!m.pollVotes) m.pollVotes = [NSMutableDictionary dictionary];
   NSArray *had = [[m.pollVotes objectForKey:@"me"] objectForKey:@"opts"];
-  NSArray *now = ([had count] == 1 && [[had objectAtIndex:0] intValue] == idx) ? [NSArray array] : [NSArray arrayWithObject:[NSNumber numberWithInt:idx]];
+  NSNumber *ix = [NSNumber numberWithInt:idx];                  // several options can be chosen: tapping one toggles it
+  NSMutableArray *nm = [NSMutableArray arrayWithArray:had ? had : [NSArray array]];
+  if (m.pollMulti <= 1) { nm = [NSMutableArray arrayWithObject:ix]; }      // "choose one": the new choice replaces the old one
+  else if ([nm containsObject:ix]) [nm removeObject:ix];
+  else if ((int)[nm count] >= m.pollMulti) { [WAUI alert:[NSString stringWithFormat:WAT(@"Puoi scegliere al massimo %d opzioni."), m.pollMulti]]; return; }
+  else [nm addObject:ix];
+  [nm sortUsingSelector:@selector(compare:)];
+  NSArray *now = nm;
   [m.pollVotes setObject:[NSDictionary dictionaryWithObjectsAndKeys:WAT(@"You"), @"name", now, @"opts", nil] forKey:@"me"];
   WAChat *chat = nil; for (WAChat *c in self.chats) if ([c.messages containsObject:m]) { chat = c; break; }
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:chat];
@@ -637,6 +710,7 @@ static NSString *PersonPath(NSString *d) { return [[WASettings documentsPath] st
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:c];
 }
 - (void)addMessage:(WAMessage *)m toChat:(WAChat *)c {
+  if (m && c && !m.outgoing && !c.isGroup && [WASettings isChatBlocked:c]) return;        // a blocked contact: whatever still reaches us is dropped
   if (!m || !c) return;
   if (!m.date) m.date = [NSDate date];
   [c.messages addObject:m];
@@ -735,6 +809,10 @@ static NSString *WPPath(NSString *cid) {
 + (UIImage *)profilePhoto {
   return [UIImage imageWithContentsOfFile:[[self documentsPath] stringByAppendingPathComponent:@"profile.jpg"]];
 }
++ (UIImage *)myPhoto {                                      // own picture: the profile photo, or the account photo from the contacts cache
+  UIImage *p = [self profilePhoto];
+  return p ? p : [WAStore personPhotoForPhone:[WASettings string:@"wa_myphone" def:@""]];
+}
 + (void)setProfilePhoto:(UIImage *)img {
   [UIImageJPEGRepresentation(img, 0.85) writeToFile:[[self documentsPath] stringByAppendingPathComponent:@"profile.jpg"] atomically:YES];
 }
@@ -825,8 +903,16 @@ static NSMutableDictionary *gPush;
   return [TailIndex() objectForKey:want];
 }
 + (void)load:(WAContactsBlock)done {
+  // Only one address-book read at a time (chat list, sync screen and settings can all ask together; on small iPads two parallel reads ran out of memory).
+  static NSMutableArray *waiting = nil; static BOOL busy = NO;
+  if (!waiting) waiting = [NSMutableArray array];
+  if (busy) { [waiting addObject:[done copy]]; return; }
+  busy = YES;
+  WAContactsBlock real = [done copy];
+  done = ^(NSArray *res) { busy = NO; real(res); NSArray *w = [waiting copy]; [waiting removeAllObjects]; for (WAContactsBlock b in w) b(res); };
   CFErrorRef err = NULL;
   ABAddressBookRef ab = ABAddressBookCreateWithOptions(NULL, &err);
+  if (err) CFRelease(err);
   if (!ab) {
     dispatch_async(dispatch_get_main_queue(), ^{ done([NSArray array]); });
     return;
@@ -943,6 +1029,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     NSString *p = [d objectForKey:@"path"];
     if (!dt || [[NSDate date] timeIntervalSinceDate:dt] > 86400) { if (p) [[NSFileManager defaultManager] removeItemAtPath:p error:nil]; continue; }
     UIImage *img = [UIImage imageWithContentsOfFile:p];
+    if (!img && [p length]) { NSString *p2 = [[WASettings documentsPath] stringByAppendingPathComponent:[p lastPathComponent]]; img = [UIImage imageWithContentsOfFile:p2]; if (img) p = p2; }      // the app folder can change after an update or reinstall
     if (!img) continue;
     WAStatus *s = [[WAStatus alloc] init];
     s.name = [d objectForKey:@"name"] ? [d objectForKey:@"name"] : WAT(@"Tu"); s.caption = [d objectForKey:@"cap"];
@@ -968,8 +1055,8 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     if ([[NSDate date] timeIntervalSinceDate:s.date] > 86400) { if (s.path) [[NSFileManager defaultManager] removeItemAtPath:s.path error:nil]; if (s.videoPath) [[NSFileManager defaultManager] removeItemAtPath:s.videoPath error:nil]; }
     else [keep addObject:s];
   }
-  self.items = keep;
-  [self persist];
+  BOOL changed = ([keep count] != [self.items count]);
+  if (changed) { self.items = keep; [self persist]; }          // nothing expired: no write
 }
 - (void)addFromName:(NSString *)name image:(UIImage *)img caption:(NSString *)cap date:(NSDate *)d {
   [self addFromName:name image:img caption:cap date:d sid:nil phone:nil];
@@ -979,16 +1066,33 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
 }
 - (void)addFromName:(NSString *)name image:(UIImage *)img caption:(NSString *)cap date:(NSDate *)d sid:(NSString *)sid phone:(NSString *)phone video:(NSString *)videoPath {
   if (!img) return;
+  if (![NSThread isMainThread]) {                                   // the status list is only ever touched on the main thread (live statuses arrive on the network thread)
+    dispatch_async(dispatch_get_main_queue(), ^{ [self addFromName:name image:img caption:cap date:d sid:sid phone:phone video:videoPath]; });
+    return;
+  }
   for (WAStatus *e in self.items) if (!e.mine && [e.name isEqualToString:name] && [e.date isEqualToDate:d]) return;
   WAStatus *s = [[WAStatus alloc] init];
   s.name = name; s.caption = cap; s.image = img; s.date = d ? d : [NSDate date]; s.mine = [name isEqualToString:WAT(@"Tu")]; s.viewed = s.mine; s.sid = sid; s.phone = phone; s.videoPath = videoPath;
   NSString *p = [[WASettings documentsPath] stringByAppendingPathComponent:[NSString stringWithFormat:@"status_rx_%.0f_%u.jpg", [[NSDate date] timeIntervalSince1970] * 1000, arc4random() % 1000]];
   [UIImageJPEGRepresentation(img, 0.8) writeToFile:p atomically:YES]; s.path = p;
   [self.items addObject:s]; [self sort]; [self persist];
+  [WAPairing appendLog:[NSString stringWithFormat:@"stato salvato: %@ (%lu in lista)", name, (unsigned long)[self.items count]]];
+  [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+}
+// A contact deleted their status: remove it here too.
+- (void)removeStatusWithSid:(NSString *)sid {
+  if (![sid length]) return;
+  WAStatus *hit = nil; for (WAStatus *s in self.items) if (!s.mine && [s.sid isEqualToString:sid]) { hit = s; break; }
+  if (!hit) return;
+  [WAPairing appendLog:[NSString stringWithFormat:@"stato eliminato da %@", hit.name]];
+  if (hit.path) [[NSFileManager defaultManager] removeItemAtPath:hit.path error:nil];
+  if (hit.videoPath) [[NSFileManager defaultManager] removeItemAtPath:hit.videoPath error:nil];
+  [self.items removeObject:hit]; [self persist];
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
 }
 - (void)deleteStatus:(WAStatus *)s {
   if (!s) return;
+  if (![NSThread isMainThread]) { dispatch_async(dispatch_get_main_queue(), ^{ [self deleteStatus:s]; }); return; }
   if (s.mine && [s.sid length]) [[WAPairing live] revokeStatusId:s.sid];       // really remove it from the contacts too
   if (s.path) [[NSFileManager defaultManager] removeItemAtPath:s.path error:nil];
   if (s.videoPath) [[NSFileManager defaultManager] removeItemAtPath:s.videoPath error:nil];
@@ -1033,7 +1137,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
   dispatch_once(&once, ^{ c = [[WAConnection alloc] init]; });
   return c;
 }
-- (BOOL)paired { return [WASession load] != nil || [WAPairing hasStoredLogin]; }
+- (BOOL)paired { return [WASession load] != nil || [WAPairing hasStoredLogin] || [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_hadlogin"]; }
 - (void)setState:(WAMsgState)st forMessage:(WAMessage *)m inChat:(WAChat *)c {
   if (!m || !c || m.state >= st) return;       // states only move forward
   m.state = st;
@@ -1059,6 +1163,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     } else if (m.kind == WAKindText) {
       NSDictionary *qt = nil;
       if ([m.replyId length]) qt = [NSDictionary dictionaryWithObjectsAndKeys:m.replyId, @"id", (m.replyParticipant ? m.replyParticipant : @""), @"part", [NSNumber numberWithBool:m.replyFromMe], @"fromMe", [NSNumber numberWithBool:m.replyStatus], @"status", (m.replyText ? m.replyText : @""), @"text", nil];
+      else if (m.forwarded) qt = [NSDictionary dictionaryWithObject:[NSNumber numberWithBool:YES] forKey:@"fwd"];
       queued = gj ? [[WAPairing live] sendText:m.text toGroup:gj msgId:m.msgId quote:qt] : [[WAPairing live] sendText:m.text toUser:user msgId:m.msgId quote:qt];
     } else if (m.kind == WAKindImage && m.sticker && [m.stickerSrc length]) {
       NSData *raw = [NSData dataWithContentsOfFile:m.stickerSrc];
@@ -1134,7 +1239,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     UIAlertView *a = [[UIAlertView alloc] initWithTitle:nil message:WAT(@"This message is not compatible with this WhatsApp version.") delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil];
     [a show];
   }
-  if (c.muted) return;                                  // muted chats: no sound, no notification
+  if (c.muted) { [WAPairing appendLog:@"notifica: chat silenziata, nessun avviso"]; return; }   // muted chats: no sound, no notification
   UIApplication *app = [UIApplication sharedApplication];
   if (app.applicationState != UIApplicationStateActive) {
     // Many messages at once (phone idle for hours, offline backlog): collect them and show ONE summary instead of hundreds of alerts.
@@ -1158,6 +1263,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
       n.soundName = UILocalNotificationDefaultSoundName;
       n.applicationIconBadgeNumber = [[WAStore shared] totalUnread];
       [ap presentLocalNotificationNow:n];
+      [WAPairing appendLog:[NSString stringWithFormat:@"notifica: mostrata (%lu messaggi, app in background)", (unsigned long)[items count]]];
       [[WAStore shared] saveNow];                                   // chats are already on disk when the user opens the app
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         if (myGen == gen && bgt != UIBackgroundTaskInvalid) { [[WAStore shared] saveNow]; [[UIApplication sharedApplication] endBackgroundTask:bgt]; bgt = UIBackgroundTaskInvalid; }

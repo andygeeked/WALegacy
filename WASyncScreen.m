@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WASyncScreen.h"
 #import "WAUI.h"
 #import "WAIcons.h"
@@ -142,7 +143,8 @@ void WACustomizeWarmUp(void);
   WACustomizeWarmUp();
   _setup = [UIButton buttonWithType:UIButtonTypeCustom]; _setup.backgroundColor = [UIColor colorWithWhite:1 alpha:0.14];
   _setup.layer.cornerRadius = 10; _setup.layer.borderWidth = 1; _setup.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.55].CGColor;
-  _setup.titleLabel.font = [UIFont boldSystemFontOfSize:16]; [_setup setTitle:WAT(@"Personalizza intanto i colori \u203a") forState:UIControlStateNormal];
+  _setup.titleLabel.font = [UIFont boldSystemFontOfSize:16]; _setup.titleLabel.adjustsFontSizeToFitWidth = YES; _setup.titleLabel.minimumFontSize = 11; _setup.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+  _setup.contentEdgeInsets = UIEdgeInsetsMake(0, 14, 0, 14); _setup.layer.shadowColor = [UIColor blackColor].CGColor; _setup.layer.shadowOpacity = 0.35; _setup.layer.shadowOffset = CGSizeMake(0, 2); _setup.layer.shadowRadius = 4; [_setup setTitle:WAT(@"Personalizza intanto i colori \u203a") forState:UIControlStateNormal];
   [_setup setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal]; [_setup setTitleColor:[UIColor colorWithWhite:1 alpha:0.6] forState:UIControlStateHighlighted];
   [_setup addTarget:self action:@selector(openCustomize) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_setup];
 }
@@ -195,7 +197,7 @@ void WACustomizeWarmUp(void);
   BOOL tight = (need > room);
   if (tight) { iw = MAX(150, iw - 2 * (need - room)); ih = iw / 2; need = 8 + ih + 36 + h1 + 12 + 34 + 30 + MAX(h3, 18) + panelH + 8; }
   _setup.hidden = (need > room + 0.5);
-  if (two) { CGFloat block = ih + 36 + h1 + 12 + 34 + 30 + h3; y = top + floorf(MAX(20, (H - top - block) / 2)); }
+  if (two) { CGFloat block = ih + 36 + h1 + 12 + 34 + 30 + MAX(h3, 18), avail = H - top - (panelH + 30); y = top + floorf(MAX(12, (avail - block) / 2)); }
   else y = top + MIN((H - top) * 0.12, MAX(8, room - need - 8));
   _icons.frame = CGRectMake((lw - iw) / 2, y, iw, ih);
   y = CGRectGetMaxY(_icons.frame) + 36;
@@ -203,7 +205,12 @@ void WACustomizeWarmUp(void);
   _bold.frame = CGRectMake(x, y, tw, 20); y += 34;
   _spin.center = CGPointMake(lw / 2, y + 10); y += 30;
   _detail.frame = CGRectMake(x, y, tw, h3);
-  if (!_setup.hidden) { CGFloat sw = MIN(lw - 40, 300); _setup.frame = CGRectMake((lw - sw) / 2, H - panelH - 14, sw, panelH); }
+  if (!_setup.hidden) {
+    CGFloat sw = MIN(lw - 40, 300), by = H - panelH - 14 - (self.window ? 0 : 0);
+    CGFloat detailBottom = CGRectGetMaxY(_detail.frame) + (h3 < 18 ? 18 - h3 : 0);
+    if (detailBottom + 10 > by) _setup.hidden = YES;               // never draw the button over the text
+    else _setup.frame = CGRectMake((lw - sw) / 2, by, sw, panelH);
+  }
   if (two) {
     CGFloat rw = W - lw - 28, bodyW = rw - 56;
     CGFloat hh = ceilf([_fHead.text sizeWithFont:_fHead.font constrainedToSize:CGSizeMake(bodyW, 200) lineBreakMode:NSLineBreakByWordWrapping].height) + 2;

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 
 // Custom emoji keyboard (used as the text field's inputView).

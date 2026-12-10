@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 
 // Signal protocol (libsignal "WhisperText" v3, as used by WhatsApp multi-device):

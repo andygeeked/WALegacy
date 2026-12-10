@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // WACallManager: call state machine, signalling and glue between the transport (WACallNet) and the media (WACallAudio / WACallVideo).
 //
 //   idle -> outgoing -> connecting -> connected -> ended -> idle        (caller)

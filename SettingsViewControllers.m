@@ -149,9 +149,9 @@ static NSString *WAOwnName(void) {
 @interface WABubbleStyleViewController : UIViewController
 @end
 @implementation WABubbleStyleViewController {
-  BOOL _round; UIImageView *_bIn, *_bOut; UIButton *_tile[2];
+  int _style; UIImageView *_bIn, *_bOut; UIButton *_tile[3];
 }
-- (id)init { self = [super init]; if (self) { self.title = WAT(@"Stile bolle"); _round = [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"]; } return self; }
+- (id)init { self = [super init]; if (self) { self.title = WAT(@"Stile bolle"); _style = [WAUI bubbleStyle]; } return self; }
 - (UIImageView *)bubbleWithText:(NSString *)t out:(BOOL)out frame:(CGRect)f {
   UIImageView *b = [[UIImageView alloc] initWithFrame:f];
   UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(out ? 14 : 14 + [WAUI tailWidth], 6, f.size.width - 34, f.size.height - 14)];
@@ -166,26 +166,27 @@ static NSString *WAOwnName(void) {
   _bOut = [self bubbleWithText:WAT(@"Tutto bene, grazie! \u2713\u2713") out:YES frame:CGRectMake(110, 66, 200, 44)]; _bOut.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin; [pv addSubview:_bOut];
   UILabel *cap = [[UILabel alloc] initWithFrame:CGRectMake(16, 178, 288, 20)]; cap.text = WAT(@"Scegli uno stile: l'anteprima si aggiorna subito"); cap.font = [UIFont systemFontOfSize:13];
   cap.textColor = WA_RGB(90, 96, 108); cap.backgroundColor = [UIColor clearColor]; cap.autoresizingMask = UIViewAutoresizingFlexibleWidth; [v addSubview:cap];
-  NSArray *names = [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Rotonde"), nil]; int i;
-  for (i = 0; i < 2; i++) {
-    CGFloat x = 40 + i * 140, y = 214;
-    UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.frame = CGRectMake(x, y, 100, 60); b.tag = i;
-    [b setBackgroundImage:[WAUI bubbleIndex:[WAUI bubbleColorIndexOutgoing:YES] outgoing:YES round:i == 1] forState:UIControlStateNormal];
+  NSArray *names = [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Rotonde"), @"iMessage", nil]; int i;
+  int ntile = [WAUI imessageAvailable] ? 3 : 2;
+  for (i = 0; i < ntile; i++) {
+    CGFloat x = ntile == 3 ? 14 + i * 102 : 40 + i * 140, y = 214;
+    UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.frame = CGRectMake(x, y, 92, 56); b.tag = i;
+    [b setBackgroundImage:[WAUI bubbleStyle:i colorIndex:[WAUI bubbleColorIndexOutgoing:YES] outgoing:YES] forState:UIControlStateNormal];
     [b addTarget:self action:@selector(pick:) forControlEvents:UIControlEventTouchUpInside]; [v addSubview:b]; _tile[i] = b;
-    UILabel *n = [[UILabel alloc] initWithFrame:CGRectMake(x, y + 64, 100, 18)]; n.text = [names objectAtIndex:i]; n.textAlignment = NSTextAlignmentCenter; n.font = [UIFont boldSystemFontOfSize:13];
+    UILabel *n = [[UILabel alloc] initWithFrame:CGRectMake(x, y + 64, 92, 18)]; n.text = [names objectAtIndex:i]; n.textAlignment = NSTextAlignmentCenter; n.font = [UIFont boldSystemFontOfSize:13];
     n.textColor = WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [v addSubview:n];
   }
   self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Applica") style:UIBarButtonItemStyleDone target:self action:@selector(apply)];
   [self refresh];
 }
 - (void)refresh {
-  _bOut.image = [WAUI bubbleIndex:[WAUI bubbleColorIndexOutgoing:YES] outgoing:YES round:_round];
-  _bIn.image = [WAUI bubbleIndex:[WAUI bubbleColorIndexOutgoing:NO] outgoing:NO round:_round];
-  int i; for (i = 0; i < 2; i++) { BOOL on = (i == 1) == _round; _tile[i].alpha = on ? 1 : 0.75; _tile[i].transform = on ? CGAffineTransformMakeScale(1.12, 1.12) : CGAffineTransformIdentity; }
+  _bOut.image = [WAUI bubbleStyle:_style colorIndex:[WAUI bubbleColorIndexOutgoing:YES] outgoing:YES];
+  _bIn.image = [WAUI bubbleStyle:_style colorIndex:[WAUI bubbleColorIndexOutgoing:NO] outgoing:NO];
+  int i; for (i = 0; i < 3; i++) { BOOL on = (i == _style); _tile[i].alpha = on ? 1 : 0.75; _tile[i].transform = on ? CGAffineTransformMakeScale(1.12, 1.12) : CGAffineTransformIdentity; }
 }
-- (void)pick:(UIButton *)b { _round = (b.tag == 1); [UIView animateWithDuration:0.15 animations:^{ [self refresh]; }]; }
+- (void)pick:(UIButton *)b { _style = (int)b.tag; [UIView animateWithDuration:0.15 animations:^{ [self refresh]; }]; }
 - (void)apply {
-  [[NSUserDefaults standardUserDefaults] setBool:_round forKey:@"wa_bubround"]; [[NSUserDefaults standardUserDefaults] synchronize];
+  [WAUI setBubbleStyle:_style];
   [[NSNotificationCenter defaultCenter] postNotificationName:@"WABubbleColorChanged" object:nil]; [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil];
   [self.navigationController popViewControllerAnimated:YES];
 }
@@ -220,9 +221,9 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
 
 @implementation WACustomizeViewController {
   UIScrollView *_sv; UIView *_pv, *_fakeBar; UILabel *_fakeTitle; UIImageView *_b1, *_b2, *_b3; UILabel *_t1, *_t2, *_t3;
-  NSMutableArray *_nav, *_out, *_in; NSMutableArray *_heads; UIButton *_tile[2]; UILabel *_tileLbl[2]; BOOL _round, _navDirty;
+  NSMutableArray *_nav, *_out, *_in; NSMutableArray *_heads; UIButton *_tile[3]; UILabel *_tileLbl[3]; int _style; BOOL _navDirty;
 }
-- (id)init { self = [super init]; if (self) { self.title = WAT(@"Personalizza"); _round = [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"]; } return self; }
+- (id)init { self = [super init]; if (self) { self.title = WAT(@"Personalizza"); _style = [WAUI bubbleStyle]; } return self; }
 - (UILabel *)head:(NSString *)t {
   UILabel *l = [[UILabel alloc] init]; l.text = t; l.font = [UIFont boldSystemFontOfSize:15]; l.textColor = WA_RGB(70, 76, 88);
   l.backgroundColor = [UIColor clearColor]; l.shadowColor = [UIColor colorWithWhite:1 alpha:0.8]; l.shadowOffset = CGSizeMake(0, 1); [_sv addSubview:l]; [_heads addObject:l]; return l;
@@ -254,8 +255,8 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   [self head:WAT(@"Bolle ricevute")];
   for (i = 0; i < 10; i++) [_in addObject:[self dot:i color:WADotColor(i, NO) action:@selector(pickIn:)]];
   [self head:WAT(@"Stile bolle")];
-  NSArray *names = [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Rotonde"), nil];
-  for (i = 0; i < 2; i++) {
+  NSArray *names = [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Rotonde"), @"iMessage", nil];
+  for (i = 0; i < ([WAUI imessageAvailable] ? 3 : 2); i++) {
     UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.tag = i; [b addTarget:self action:@selector(pickStyle:) forControlEvents:UIControlEventTouchUpInside]; [_sv addSubview:b]; _tile[i] = b;
     UILabel *n = [[UILabel alloc] init]; n.text = [names objectAtIndex:i]; n.textAlignment = NSTextAlignmentCenter; n.font = [UIFont boldSystemFontOfSize:13]; n.textColor = WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [_sv addSubview:n]; _tileLbl[i] = n;
   }
@@ -281,7 +282,8 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
     for (i = 0; i < 10; i++) [self place:[g objectAtIndex:i] x:x0 + (i % 5) * (d + gap) y:y + (i / 5) * (d + gap) d:d];
     y += d * 2 + gap + 18; }
   { UILabel *h = [_heads objectAtIndex:hi++]; h.frame = CGRectMake(m, y, W - 2 * m, 20); y += 28;
-    for (i = 0; i < 2; i++) { CGFloat x = W / 2 - 110 + i * 130; _tile[i].bounds = CGRectMake(0, 0, 90, 56); _tile[i].center = CGPointMake(x + 45, y + 28); _tileLbl[i].frame = CGRectMake(x - 10, y + 62, 110, 18); }
+    int nt = [WAUI imessageAvailable] ? 3 : 2;
+    for (i = 0; i < nt; i++) { CGFloat tw3 = MIN(92.0, floorf((W - 2 * m - 20) / nt)), x = floorf((W - (tw3 * nt + 10 * (nt - 1))) / 2) + i * (tw3 + 10); _tile[i].bounds = CGRectMake(0, 0, tw3 - 8, 52); _tile[i].center = CGPointMake(x + tw3 / 2, y + 28); _tileLbl[i].frame = CGRectMake(x - 4, y + 62, tw3 + 8, 18); }
     y += 96; }
   _sv.contentSize = CGSizeMake(W, y);
 }
@@ -295,9 +297,9 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:@"wa_navcolor"]; int nv = n ? [n intValue] : 0; if (nv < 0 || nv > 5) nv = 0;
   int o = [WAUI bubbleColorIndexOutgoing:YES], inI = [WAUI bubbleColorIndexOutgoing:NO];
   _fakeBar.backgroundColor = WA_RGB(kCustNav[nv][0], kCustNav[nv][1], kCustNav[nv][2]);
-  _b1.image = [WAUI bubbleIndex:inI outgoing:NO round:_round]; _b3.image = [WAUI bubbleIndex:inI outgoing:NO round:_round]; _b2.image = [WAUI bubbleIndex:o outgoing:YES round:_round];
+  _b1.image = [WAUI bubbleStyle:_style colorIndex:inI outgoing:NO]; _b3.image = [WAUI bubbleStyle:_style colorIndex:inI outgoing:NO]; _b2.image = [WAUI bubbleStyle:_style colorIndex:o outgoing:YES];
   [self mark:_nav sel:nv]; [self mark:_out sel:o]; [self mark:_in sel:inI];
-  int i; for (i = 0; i < 2; i++) { BOOL on = (i == 1) == _round; [_tile[i] setBackgroundImage:[WAUI bubbleIndex:o outgoing:YES round:i == 1] forState:UIControlStateNormal]; _tile[i].alpha = on ? 1 : 0.6; _tile[i].transform = on ? CGAffineTransformMakeScale(1.12, 1.12) : CGAffineTransformIdentity; }
+  int i; for (i = 0; i < 3; i++) { BOOL on = (i == _style); [_tile[i] setBackgroundImage:[WAUI bubbleStyle:i colorIndex:o outgoing:YES] forState:UIControlStateNormal]; _tile[i].alpha = on ? 1 : 0.6; _tile[i].transform = on ? CGAffineTransformMakeScale(1.12, 1.12) : CGAffineTransformIdentity; }
 }
 // Taps update the preview at once; the app-wide refresh (bars, open chats, lists) is merged and runs a moment later, so fast tapping stays smooth.
 - (void)scheduleApply {
@@ -314,7 +316,7 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
 - (void)pickOut:(UIButton *)b { [[NSUserDefaults standardUserDefaults] setInteger:b.tag forKey:@"wa_bubout"]; [self refresh]; [self scheduleApply]; }
 - (void)pickIn:(UIButton *)b { [[NSUserDefaults standardUserDefaults] setInteger:b.tag forKey:@"wa_bubin"]; [self refresh]; [self scheduleApply]; }
 - (void)pickStyle:(UIButton *)b {
-  _round = (b.tag == 1); [[NSUserDefaults standardUserDefaults] setBool:_round forKey:@"wa_bubround"];
+  _style = (int)b.tag; [WAUI setBubbleStyle:_style];
   [UIView animateWithDuration:0.15 animations:^{ [self refresh]; }];
   [self scheduleApply];
 }
@@ -330,11 +332,11 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
 - (id)initAppearance { self = [self init]; if (self) { _look = YES; self.title = WAT(@"Aspetto"); } return self; }
 - (void)viewWillAppear:(BOOL)animated { [super viewWillAppear:animated]; [self.tableView reloadData]; }
 - (id)init { self = [super initWithStyle:UITableViewStyleGrouped]; if (self) self.title = WAT(@"Chats"); return self; }
-static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPreview", @"inAppSounds", @"autoWifi", @"autoCell", @"optimized", @"keepAlive", nil]; }
+static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPreview", @"inAppSounds", @"autoWifi", @"autoCell", @"optimized", @"keepAlive", @"readReceipts", nil]; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return _look ? 1 : 3; }
-- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {3, 3, 2, 5}; return n[[self realSec:s]]; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {4, 3, 2, 5}; return n[[self realSec:s]]; }
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { s = [self realSec:s]; return s == 0 ? WAT(@"Notifiche") : (s == 1 ? WAT(@"Cloud e media") : (s == 3 ? WAT(@"Aspetto") : nil)); }
-- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { s = [self realSec:s]; return s == 1 ? WAT(@"I download ottimizzati riducono la qualità dei media su reti lente.") : (s == 0 ? WAT(@"Mantiene l\u2019app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po\u2019 pi\u00f9 di batteria.") : nil); }
+- (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { s = [self realSec:s]; return s == 1 ? WAT(@"I download ottimizzati riducono la qualità dei media su reti lente.") : (s == 0 ? WAT(@"Mantiene l\u2019app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po\u2019 pi\u00f9 di batteria. Conferme di lettura: se le disattivi, gli altri non vedono quando leggi i loro messaggi (e tu non vedi quando leggono i tuoi).") : nil); }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
   NSInteger sec = [self realSec:ip.section];
   if (sec < 2) {
@@ -344,17 +346,17 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
       c.selectionStyle = UITableViewCellSelectionStyleNone;
       UISwitch *sw = [[UISwitch alloc] init]; [sw addTarget:self action:@selector(flip:) forControlEvents:UIControlEventValueChanged]; c.accessoryView = sw;
     }
-    NSInteger tag = sec == 0 ? (ip.row == 2 ? 5 : ip.row) : 2 + ip.row;
-    NSArray *titles = [NSArray arrayWithObjects:WAT(@"Mostra anteprima"), WAT(@"Suoni in-app"), WAT(@"Download automatico (Wi-Fi)"), WAT(@"Download automatico (cellulare)"), WAT(@"Download ottimizzati"), WAT(@"Resta attiva in background"), nil];
+    NSInteger tag = sec == 0 ? (ip.row == 2 ? 5 : (ip.row == 3 ? 6 : ip.row)) : 2 + ip.row;
+    NSArray *titles = [NSArray arrayWithObjects:WAT(@"Mostra anteprima"), WAT(@"Suoni in-app"), WAT(@"Download automatico (Wi-Fi)"), WAT(@"Download automatico (cellulare)"), WAT(@"Download ottimizzati"), WAT(@"Resta attiva in background"), WAT(@"Conferme di lettura"), nil];
     c.textLabel.text = [titles objectAtIndex:tag]; c.textLabel.font = [UIFont boldSystemFontOfSize:15];
-    UISwitch *sw = (UISwitch *)c.accessoryView; sw.tag = tag; sw.on = [WASettings flag:[SwitchKeys() objectAtIndex:tag] def:(tag != 3)];
+    UISwitch *sw = (UISwitch *)c.accessoryView; sw.tag = tag; sw.on = [WASettings flag:[SwitchKeys() objectAtIndex:tag] def:(tag != 3)];      // all on by default except the auto-download over cellular
     return c;
   }
   if (sec == 3) {
     UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
     c.accessoryType = UITableViewCellAccessoryDisclosureIndicator; c.textLabel.font = [UIFont boldSystemFontOfSize:15];
     if (ip.row == 0) { c.textLabel.text = WAT(@"Sfondo chat"); c.detailTextLabel.text = [UIImage imageWithContentsOfFile:[[WASettings documentsPath] stringByAppendingPathComponent:@"wp_globaldefault.jpg"]] ? WAT(@"Scelto") : WAT(@"Predefinito"); }
-    else if (ip.row == 4) { c.textLabel.text = WAT(@"Stile bolle"); c.detailTextLabel.text = [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"] ? WAT(@"Rotonde") : WAT(@"Classico"); }
+    else if (ip.row == 4) { c.textLabel.text = WAT(@"Stile bolle"); c.detailTextLabel.text = ([WAUI bubbleStyle] == 2) ? @"iMessage" : ([WAUI bubbleStyle] == 1 ? WAT(@"Rotonde") : WAT(@"Classico")); }
     else if (ip.row >= 2) { BOOL o = ip.row == 2; c.textLabel.text = o ? WAT(@"Colore mie bolle") : WAT(@"Colore bolle ricevute"); c.detailTextLabel.text = [[WAUI bubbleColorNames] objectAtIndex:[WAUI bubbleColorIndexOutgoing:o]]; }
     else { NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:@"wa_navcolor"]; c.textLabel.text = WAT(@"Colore barra"); c.detailTextLabel.text = [[WAUI navColorNames] objectAtIndex:n ? MIN(5, MAX(0, [n intValue])) : 0]; }
     return c;
@@ -440,6 +442,80 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.8"),
+      WAT(@"Messaggi inoltrati: sopra compare \u00abInoltrato\u00bb, sia quando inoltri tu sia quando te lo inoltra un altro (per i testi lo vede anche chi lo riceve)"),
+      WAT(@"Sondaggi: le barre dei voti sono tutte verdi; il voto segue il tipo di sondaggio (una sola scelta o pi\u00f9 opzioni) e, se ne scegli pi\u00f9 d'una, vengono spuntate tutte"),
+      WAT(@"Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora \u00e8 pi\u00f9 sicuro"),
+      WAT(@"Sondaggi: puoi votare pi\u00f9 opzioni (tocca di nuovo per togliere il voto) e accanto al voto compare la tua foto profilo, non pi\u00f9 una lettera"),
+      WAT(@"Reazioni: ora compare la tua foto profilo, non pi\u00f9 una lettera"),
+      WAT(@"Selezione multipla: tieni premuto un messaggio e scegli \u00abSeleziona\u00bb, poi tocca gli altri. Puoi salvare foto e video nella galleria, inoltrare o mettere la stella a tutti insieme"),
+      WAT(@"Scheda contatto: l'icona del tasto \u00abScrivi\u00bb non tocca pi\u00f9 il testo"),
+      WAT(@"Impostazioni > News e correzioni mostra la versione giusta (1.0.8)"),
+      WAT(@"Termini di servizio: aggiunta la licenza del codice (codice pubblico solo per trasparenza, tutti i diritti riservati)"),
+      WAT(@"Il tasto «Scrivi» nella scheda del contatto ha ora l'icona di un fumetto, non più quella del telefono"),
+      WAT(@"Icona di Cydia con gli angoli arrotondati"),
+      WAT(@"Meno memoria usata dalle foto sui dispositivi con 512 MB (iPad mini, iPhone 4/4S): iOS non chiude più l'app per memoria esaurita"),
+      WAT(@"Download di foto e video: corretto un blocco dell'app con CPU al 100% quando il server non rispondeva"),
+      WAT(@"Stile iMessage tolto per ora: non somigliava abbastanza a quello vero di iOS 6"),
+      WAT(@"Licenza: il codice resta visibile per trasparenza ma non è più GPL, è «source available» (tutti i diritti riservati)"),
+      WAT(@"Arresto improvviso (SIGNAL 11): gli invii verso il server ora avvengono uno alla volta, così non si corrompe la memoria"),
+      WAT(@"Salvataggio chat: se la cartella Documenti rifiuta la scrittura (errore «Cocoa error 4») l'app prova altri metodi e una cartella alternativa, e scrive nel registro il motivo"),
+      WAT(@"Diagnostica: se l'app si blocca per più di mezzo secondo, il registro scrive per quanto e cosa stava facendo, così si può trovare la causa"),
+      WAT(@"Sondaggi: accanto a ogni opzione compaiono le foto profilo di chi ha votato"),
+      WAT(@"Gruppi: toccando la foto profilo accanto a un messaggio si apre la scheda di quella persona, con il tasto «Scrivi» per aprire la chat privata"),
+      WAT(@"Aggiornamento da Cydia: il servizio in background viene fermato durante l'installazione, così la vecchia copia non si ricollega con lo stesso login"),
+      WAT(@"Foto e video si scaricano anche sui vecchi iPhone con certificati datati (errore SSL)"),
+      WAT(@"Elenco gruppi applicato in un colpo solo: la sincronizzazione non si blocca più su iPhone 4/4S"),
+      WAT(@"Dopo un riavvio i messaggi arrivati nel frattempo compaiono subito, senza dover scrivere prima"),
+      WAT(@"Accesso rifiutato dal server: l'app aspetta sempre di più prima di riprovare, senza insistere a raffica"),
+      WAT(@"Nel registro di diagnostica i numeri di telefono sono nascosti"),
+      nil],
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.7"),
+      WAT(@"Novità e correzioni: il titolo non mostra più il numero «1.0»"),
+      WAT(@"Stato: il «+» di «Aggiungi al mio status» è ora disegnato e ben centrato"),
+      WAT(@"Blocco contatti: chiede conferma e il blocco ora vale anche sui server di WhatsApp; i messaggi di un contatto bloccato non compaiono più"),
+      WAT(@"Connessione più stabile: le conferme di lettura partono a intervalli e non più a raffica, così il server non chiude la connessione"),
+      WAT(@"Sblocco contatti: se il server non risponde l'app riprova in altri formati"),
+      WAT(@"Dopo un aggiornamento l'app ricontrolla il login salvato prima di mostrare la schermata iniziale"),
+            nil],
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.6"),
+      WAT(@"Accesso: l'app non chiede più il codice QR a caso; il login resta salvato anche dopo il riavvio"),
+      WAT(@"Stati: si aggiornano in tempo reale e non si bloccano più"),
+      WAT(@"Icona dell'app senza bordi neri"),
+      WAT(@"Avviso di nuova versione più affidabile (controlla ogni mezz'ora)"),
+      WAT(@"Foto, sticker e vocali restano salvati; dopo l'accesso si scaricano quelli recenti della cronologia"),
+      WAT(@"Citazioni: il tuo numero ora appare come \"Tu\""),
+      WAT(@"Info contatto: puoi cambiare il nome del contatto (resta solo sul telefono)"),
+      WAT(@"Scorrimento più fluido nelle chat"),
+      WAT(@"Elenco chat: mostra sempre le conversazioni recenti"),
+      WAT(@"Foto: se ne mandi una sola puoi ritagliarla prima di inviarla"),
+      WAT(@"Connessione: se il collegamento si interrompe in silenzio, l'app se ne accorge in pochi secondi e scarica i messaggi mancanti"),
+      WAT(@"Stati già salvati: ricompaiono anche dopo un aggiornamento dell'app"),
+      WAT(@"Documenti: mentre scarichi puoi toccare il documento per metterlo in pausa, riprenderlo o annullarlo"),
+      WAT(@"Conferme di lettura: nelle impostazioni delle chat puoi attivarle o disattivarle"),
+      WAT(@"Accesso rifiutato dal server: dopo alcuni tentativi l'app ti chiede se aspettare o rifare il collegamento"),
+      WAT(@"Stati: puoi mettere il cuore (like) a uno stato degli altri"),
+      WAT(@"Prestazioni: il registro scrive meno sul telefono, così l'app rallenta meno"),
+      WAT(@"Aggiornamenti: dopo aver aggiornato l'app non usa più un vecchio login e resta collegata"),
+      WAT(@"Stati eliminati dagli altri: spariscono anche qui"),
+      WAT(@"Conferma di lettura: l'altra persona ora vede che hai letto i suoi messaggi (spunte blu)"),
+      WAT(@"Sincronizzazione: lettura dei contatti più leggera (meno crash su iPad con poca memoria)"),
+      WAT(@"Stati: il like (cuore) ora arriva davvero alla persona, inviato come fanno le app ufficiali"),
+      WAT(@"Personalizza durante la sincronizzazione: pulsante rifatto, non si sovrappone più al testo"),
+      WAT(@"Sincronizzazione: meno download in parallelo e nessun nuovo tentativo sui file scaduti (meno crash su dispositivi con poca memoria)"),
+      WAT(@"Tutti i media: griglia sistemata, niente più spazi vuoti"),
+      WAT(@"Chat: scorrimento senza micro-scatti (gli aggiornamenti aspettano che ti fermi)"),
+      WAT(@"Foto della cronologia: non si scaricano più; restano quelle inviate o ricevute dopo l'accesso, da qui o da un altro telefono"),
+      WAT(@"Chat: corretta la scritta \"Apri\" che compariva a caso da sola sull'iPad mentre scrivi"),
+      WAT(@"Messaggi scritti dal telefono: ora mostrano due spunte, non più una sola"),
+      WAT(@"Ritaglio foto: ora si trascinano anche i lati, maniglie più grandi e ritaglio iniziale visibile"),
+      WAT(@"Fotocamera: la foto scattata ora si invia subito, il ritaglio resta solo per le foto già esistenti"),
+      WAT(@"Ritaglio foto: parte dall'intera foto, poi trascini angoli e lati; il tasto Reimposta torna all'intera foto"),
+      WAT(@"Foto nelle chat: non restano più grigie, si caricano quando apri la chat"),
+      WAT(@"Ritaglio foto: angoli e lati ora si spostano subito al tocco"),
+      WAT(@"Dopo un aggiornamento: l'avviso \"WhatsApp rifiuta l'accesso\" non compare più subito, solo se il problema dura oltre 15 minuti"),
+      WAT(@"Ritaglio foto: ora si spostano anche le maniglie in alto (la foto ha dei margini)"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.5"),
       WAT(@"Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo"),
       WAT(@"Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)"),
@@ -533,7 +609,7 @@ NSArray *WALatestNewsSlide(void) {
   UIView *h = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 86)]; h.autoresizingMask = UIViewAutoresizingFlexibleWidth;
   UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(0, 18, 320, 30)]; l.autoresizingMask = UIViewAutoresizingFlexibleWidth; l.textAlignment = NSTextAlignmentCenter;
   l.backgroundColor = [UIColor clearColor]; l.font = [UIFont boldSystemFontOfSize:24]; l.textColor = [UIColor colorWithWhite:0.25 alpha:1]; l.shadowColor = [UIColor whiteColor]; l.shadowOffset = CGSizeMake(0, 1);
-  l.text = WAT(@"Benvenuto in WALegacy 1.0"); [h addSubview:l];
+  l.text = WAT(@"Benvenuto in WALegacy"); [h addSubview:l];
   UILabel *v = [[UILabel alloc] initWithFrame:CGRectMake(0, 50, 320, 18)]; v.autoresizingMask = UIViewAutoresizingFlexibleWidth; v.textAlignment = NSTextAlignmentCenter;
   v.backgroundColor = [UIColor clearColor]; v.font = [UIFont systemFontOfSize:13]; v.textColor = [UIColor colorWithWhite:0.4 alpha:1]; v.text = WAT(@"Ecco cosa puoi fare"); [h addSubview:v];
   self.tableView.tableHeaderView = h;
@@ -612,7 +688,7 @@ NSArray *WALatestNewsSlide(void) {
   UITextView *tv = [[UITextView alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
   tv.editable = NO; tv.font = [UIFont systemFontOfSize:14]; tv.backgroundColor = [UIColor whiteColor];
   tv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-  NSString *lic = @"WALegacy\nCopyright (C) 2026 andygeeked (AndyOldTech). Free software under the GNU General Public License v3 or later. This program comes with ABSOLUTELY NO WARRANTY. Modified versions must keep this notice and stay under the same licence.\n\nOPUS CODEC (voice notes)\nCopyright 2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo. BSD-style license (Opus is also covered by royalty-free patent licenses from Xiph.Org, Microsoft and Broadcom). Redistribution and use in source and binary forms, with or without modification, are permitted provided that the copyright notice, this list of conditions and the disclaimer are retained; the names of the copyright holders may not be used to endorse derived products. THIS SOFTWARE IS PROVIDED \"AS IS\" WITHOUT WARRANTY OF ANY KIND.\n\nQR CODE ENCODER\nBased on the QR Code generator library by Project Nayuki (MIT License). Copyright (c) Project Nayuki. Permission is hereby granted, free of charge, to any person obtaining a copy of the software to deal in it without restriction, subject to keeping this notice. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n\nCURVE25519 / ED25519\nDerived from the public-domain TweetNaCl reference implementation.\n\nWEBP DECODER AND SHA / NOISE PROTOCOL CODE\nWritten for WALegacy from the public specifications (RFC 6386, WebP lossless, FIPS 180, Noise Protocol Framework).\n\nWhatsApp is a trademark of its respective owner. WALegacy is not affiliated with it.";
+  NSString *lic = @"WALegacy\nCopyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved. The source code is public only for transparency; it may not be copied, modified or redistributed without the author\u2019s permission (see LICENSE on GitHub). This program comes with ABSOLUTELY NO WARRANTY.\n\nOPUS CODEC (voice notes)\nCopyright 2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo. BSD-style license (Opus is also covered by royalty-free patent licenses from Xiph.Org, Microsoft and Broadcom). Redistribution and use in source and binary forms, with or without modification, are permitted provided that the copyright notice, this list of conditions and the disclaimer are retained; the names of the copyright holders may not be used to endorse derived products. THIS SOFTWARE IS PROVIDED \"AS IS\" WITHOUT WARRANTY OF ANY KIND.\n\nQR CODE ENCODER\nBased on the QR Code generator library by Project Nayuki (MIT License). Copyright (c) Project Nayuki. Permission is hereby granted, free of charge, to any person obtaining a copy of the software to deal in it without restriction, subject to keeping this notice. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n\nCURVE25519 / ED25519\nDerived from the public-domain TweetNaCl reference implementation.\n\nWEBP DECODER AND SHA / NOISE PROTOCOL CODE\nWritten for WALegacy from the public specifications (RFC 6386, WebP lossless, FIPS 180, Noise Protocol Framework).\n\nWhatsApp is a trademark of its respective owner. WALegacy is not affiliated with it.";
   tv.text = [NSString stringWithFormat:@"WALegacy %@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@",
     [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"],
     WAT(@"Made by AndyOldTech\n\nClient WhatsApp nativo per iOS 6."),
@@ -787,7 +863,7 @@ NSArray *WALatestNewsSlide(void) {
   } else if (s == 1 && r == 2) {
     c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons rowIcon:14];
   } else if (s == 1 && r == 0) {
-    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = @"1.0.5";
+    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
   } else if (s == 1) {
     c.textLabel.text = WAT(@"About and licenses");
     { static UIImage *ai = nil; if (!ai) { UIImage *src = [UIImage imageNamed:@"Icon.png"]; UIGraphicsBeginImageContextWithOptions(CGSizeMake(29, 29), NO, 0);

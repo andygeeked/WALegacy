@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "AppDelegate.h"
 #import "MediaViewControllers.h"
 #import "WAUI.h"
@@ -63,26 +64,29 @@ static void WAHandleSignal(int sig) {
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 106;
+static const int kWAAppBuild = 138;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {
   NSUserDefaults *u = [NSUserDefaults standardUserDefaults]; NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
-  if (!force && now - [u doubleForKey:@"wa_updchk"] < 6 * 3600) return;
-  [u setDouble:now forKey:@"wa_updchk"];
+  if (!force && now - [u doubleForKey:@"wa_updchk"] < 1800) return;                    // at most every 30 minutes; a failed check does not count
   dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-    NSString *us = [NSString stringWithFormat:@"%@?t=%d", kWAUpdateJSON, (int)now];
-    NSMutableURLRequest *rq = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:us] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:12];
-    NSData *d = [NSURLConnection sendSynchronousRequest:rq returningResponse:nil error:nil];
-    if (![d length]) return;
-    id j = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
+    NSArray *urls = [NSArray arrayWithObjects:kWAUpdateJSON, @"https://raw.githubusercontent.com/andygeeked/WALegacy/main/docs/version.json", @"http://andygeeked.github.io/WALegacy/version.json", nil];
+    id j = nil; NSUInteger ui;
+    for (ui = 0; ui < [urls count] && ![j isKindOfClass:[NSDictionary class]]; ui++) {                 // several addresses: an old iPhone may not trust one of the certificates
+      NSString *us = [NSString stringWithFormat:@"%@?t=%d", [urls objectAtIndex:ui], (int)now];
+      NSMutableURLRequest *rq = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:us] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:12];
+      NSData *d = [NSURLConnection sendSynchronousRequest:rq returningResponse:nil error:nil];
+      if ([d length]) j = [NSJSONSerialization JSONObjectWithData:d options:0 error:nil];
+    }
     if (![j isKindOfClass:[NSDictionary class]]) return;
+    [u setDouble:now forKey:@"wa_updchk"]; [u synchronize];
     int rev = [[j objectForKey:@"waRev"] intValue]; if (rev > 0) WASetRevision(rev);
     int b = [[j objectForKey:@"build"] intValue];
     NSString *ver = [[j objectForKey:@"version"] description], *url = [[j objectForKey:@"url"] description];
     if (![url hasPrefix:@"http"]) url = nil;
-    if (b > kWAAppBuild && ([u integerForKey:@"wa_updseen"] != b || force)) {
-      [u setInteger:b forKey:@"wa_updseen"];
+    if (b > kWAAppBuild && (force || now - [u doubleForKey:@"wa_updshown"] > 6 * 3600 || [u integerForKey:@"wa_updseen"] != b)) {   // shown again every 6 hours until updated
+      [u setInteger:b forKey:@"wa_updseen"]; [u setDouble:now forKey:@"wa_updshown"]; [u synchronize];
       dispatch_async(dispatch_get_main_queue(), ^{
         sWAUpdateURL = url;
         NSString *msg = [NSString stringWithFormat:WAT(@"\u00c8 disponibile una nuova versione di WALegacy (%@, build %d). Aggiornala per continuare a usare WhatsApp senza problemi."), [ver length] ? ver : @"", b];
@@ -94,6 +98,7 @@ void WACheckForUpdate(BOOL force) {
 }
 
 @implementation AppDelegate {
+  UIBackgroundTaskIdentifier _kaTask;
   WANetKind _lastNet;
   UIAlertView *_netAlert;
 }
@@ -120,7 +125,44 @@ void WACheckForUpdate(BOOL force) {
   [_netAlert show];
 }
 
+// Freeze detector: a background timer asks the main thread to answer; when it takes too long the delay and the situation are written to the log
+// (Settings > Connection log), so a random stutter can be tied to what the app was doing.
+static void WAStartStallWatch(void) {
+  static dispatch_source_t tm = NULL; if (tm) return;
+  tm = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0));
+  dispatch_source_set_timer(tm, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), 1 * NSEC_PER_SEC, 100 * NSEC_PER_MSEC);
+  static volatile BOOL waiting = NO;
+  dispatch_source_set_event_handler(tm, ^{
+    if (waiting) return; waiting = YES;
+    CFAbsoluteTime t0 = CFAbsoluteTimeGetCurrent();
+    dispatch_async(dispatch_get_main_queue(), ^{
+      waiting = NO; int ms = (int)((CFAbsoluteTimeGetCurrent() - t0) * 1000);
+      if (ms < 700 || [UIApplication sharedApplication].applicationState != UIApplicationStateActive) return;
+      WAStore *st = [WAStore shared];
+      [WAPairing appendLog:[NSString stringWithFormat:@"app ferma per %d ms (sync=%d, chat aperta=%d, chat=%lu)", ms, st.syncing ? 1 : 0, [st.openChatId length] ? 1 : 0, (unsigned long)[st.chats count]]];
+    });
+  });
+  dispatch_resume(tm);
+}
+static void WALogChatKit(void) {            // once: list the bubble pictures of the system Messages framework in the log
+  if ([[NSUserDefaults standardUserDefaults] boolForKey:@"wa_ckdump"]) return;
+  [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"wa_ckdump"];
+  dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+    NSFileManager *fm = [NSFileManager defaultManager]; NSString *root = @"/System/Library/PrivateFrameworks/ChatKit.framework";
+    if (![fm fileExistsAtPath:root]) { [WAPairing appendLog:@"chatkit: cartella non trovata"]; return; }
+    NSDirectoryEnumerator *en = [fm enumeratorAtPath:root]; NSString *f; int n = 0;
+    while ((f = [en nextObject]) && n < 80) {
+      NSString *l = [f lowercaseString];
+      if ([l hasSuffix:@".png"] && ([l rangeOfString:@"balloon"].location != NSNotFound || [l rangeOfString:@"bubble"].location != NSNotFound)) { [WAPairing appendLog:[@"chatkit: " stringByAppendingString:f]]; n++; }
+    }
+    [WAPairing appendLog:[NSString stringWithFormat:@"chatkit: %d immagini di fumetti trovate", n]];
+  });
+}
 - (BOOL)application:(UIApplication *)a didFinishLaunchingWithOptions:(NSDictionary *)o {
+  _kaTask = UIBackgroundTaskInvalid;
+  WAStartStallWatch(); WALogChatKit();
+  { NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];            // first launch after an update: forget old login refusals, they must not add up with the new ones
+    if ([ud integerForKey:@"wa_lastbuild"] != kWAAppBuild) { [ud removeObjectForKey:@"wa_authfirst"]; [ud removeObjectForKey:@"wa_authn"]; [ud removeObjectForKey:@"wa_authalerted"]; [ud removeObjectForKey:@"wa_authstrike"]; [ud setInteger:kWAAppBuild forKey:@"wa_lastbuild"]; [ud synchronize]; } }
   NSSetUncaughtExceptionHandler(&WAHandleException);
   {
     NSString *dir = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) objectAtIndex:0];
@@ -183,11 +225,21 @@ void WACheckForUpdate(BOOL force) {
   [self.window makeKeyAndVisible];
 
   // Started in the background by the WALegacy Background Service: never start a new pairing there (the keychain may not be readable yet).
-  if (a.applicationState != UIApplicationStateBackground) [self presentPairingIfNeeded];
+  if (a.applicationState != UIApplicationStateBackground) [self presentPairingIfNeededTry:0];
   return YES;
 }
-- (void)presentPairingIfNeeded {
-  if ([WAConnection shared].paired) return;
+- (void)presentPairingIfNeeded { [self presentPairingIfNeededTry:2]; }
+// Right after an update the saved login can be unreadable for a moment (Keychain / preferences not ready): look again twice before showing the Welcome / QR screen.
+- (void)presentPairingIfNeededTry:(int)n {
+  if ([WAConnection shared].paired) {
+    if (n > 0 && n < 2) { [WAPairing appendLog:@"avvio: login ritrovato al nuovo controllo"]; if (![WAPairing live]) { WAPairing *lp = [[WAPairing alloc] init]; [WAPairing setLive:lp]; [lp start]; } }
+    return;
+  }
+  if (n < 2) {
+    [WAPairing appendLog:@"avvio: login non trovato, ricontrollo tra poco prima di mostrare il QR"];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((n == 0 ? 1.5 : 3.0) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self presentPairingIfNeededTry:n + 1]; });
+    return;
+  }
   UIViewController *root = self.window.rootViewController;
   if (!root || root.presentedViewController) return;
   QRPairingViewController *p = [[QRPairingViewController alloc] init];
@@ -207,13 +259,23 @@ void WACheckForUpdate(BOOL force) {
 }
 - (void)armKeepAlive {
   UIApplication *app = [UIApplication sharedApplication];
-  [app setKeepAliveTimeout:600 handler:^{
-    __block UIBackgroundTaskIdentifier t = [app beginBackgroundTaskWithExpirationHandler:^{ [[WAStore shared] saveNow]; [app endBackgroundTask:t]; t = UIBackgroundTaskInvalid; }];
-    [WAPairing appendLog:@"background: risveglio di iOS, controllo i messaggi"];
-    [[WAPairing live] kick];
-    [self armKeepAlive];                                                   // the handler must be installed again each time on newer iOS
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(40 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [[WAStore shared] saveNow]; if (t != UIBackgroundTaskInvalid) { [app endBackgroundTask:t]; t = UIBackgroundTaskInvalid; } });
-  }];
+  if (![app respondsToSelector:@selector(setKeepAliveTimeout:handler:)]) return;       // private call: not there on every iOS
+  [app setKeepAliveTimeout:600 handler:^{ [self keepAliveFired]; }];
+}
+// Runs on the main queue each time iOS wakes the app. Kept small: the work is done outside the handler, and the handler is
+// installed again a moment later (not from inside itself), because a crash was reported on iOS 10 after the phone had been in standby.
+- (void)keepAliveFired {
+  UIApplication *app = [UIApplication sharedApplication];
+  [WAPairing appendLog:@"background: risveglio di iOS, controllo i messaggi"];
+  [self endKeepAliveTask];
+  _kaTask = [app beginBackgroundTaskWithExpirationHandler:^{ [self endKeepAliveTask]; }];
+  [[WAPairing live] kick];
+  [self performSelector:@selector(armKeepAlive) withObject:nil afterDelay:1.0];
+  [self performSelector:@selector(endKeepAliveTask) withObject:nil afterDelay:40.0];
+}
+- (void)endKeepAliveTask {
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(endKeepAliveTask) object:nil];
+  if (_kaTask != UIBackgroundTaskInvalid) { [[WAStore shared] saveNow]; UIBackgroundTaskIdentifier t = _kaTask; _kaTask = UIBackgroundTaskInvalid; [[UIApplication sharedApplication] endBackgroundTask:t]; }
 }
 - (void)applicationWillTerminate:(UIApplication *)app { [[WAStore shared] saveNow]; }
 - (void)applicationDidReceiveMemoryWarning:(UIApplication *)app { [WAPairing appendLog:@"avviso di memoria: salvo le chat"]; [[WAStore shared] saveNow]; [[WAStore shared] trimMemory]; }
@@ -256,7 +318,13 @@ void WACheckForUpdate(BOOL force) {
   [n setViewControllers:[NSArray arrayWithObjects:[n.viewControllers objectAtIndex:0], vc, nil] animated:YES];
 }
 
+- (void)authRejectedAlert {
+  static BOOL shown = NO; if (shown || [UIApplication sharedApplication].applicationState != UIApplicationStateActive) return; shown = YES;
+  UIAlertView *av = [[UIAlertView alloc] initWithTitle:WAT(@"WhatsApp rifiuta l\u2019accesso") message:WAT(@"Il server rifiuta il login pi\u00f9 volte di seguito. Se hai scollegato WALegacy dal telefono (Dispositivi collegati) devi rifare il collegamento con il QR. Altrimenti aspetta: spesso passa da solo.") delegate:self cancelButtonTitle:WAT(@"Aspetta") otherButtonTitles:WAT(@"Rifai il collegamento"), nil];
+  av.tag = 9303; [av show];
+}
 - (void)alertView:(UIAlertView *)av clickedButtonAtIndex:(NSInteger)i {
+  if (av.tag == 9303 && i != av.cancelButtonIndex) { [[WAPairing live] relinkNow]; [self performSelector:@selector(presentPairingIfNeeded) withObject:nil afterDelay:0.6]; }
   if (av.tag == 9302 && i != av.cancelButtonIndex && [sWAUpdateURL length]) [[UIApplication sharedApplication] openURL:[NSURL URLWithString:sWAUpdateURL]];
   if (av.tag == 9191 && i != av.cancelButtonIndex) {
     NSString *c = [[NSUserDefaults standardUserDefaults] objectForKey:@"wa_lastcrash"];
@@ -265,6 +333,7 @@ void WACheckForUpdate(BOOL force) {
 }
 
 - (void)applicationDidBecomeActive:(UIApplication *)app {
+  { static BOOL obs = NO; if (!obs) { obs = YES; [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(authRejectedAlert) name:@"WAAuthRejectedAlert" object:nil]; } }
   WACheckForUpdate(NO);
   app.applicationIconBadgeNumber = 0; [[WAPairing live] kick]; [self presentPairingIfNeeded];
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];         // show what arrived in the background right away

@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 make package
 mkdir -p docs/repo/debs
-rm -f docs/repo/debs/*.deb
+# Never delete anything in debs/: other packages (tweaks) live there too. Only our own .deb files are copied in (same name = replaced).
 cp packages/*.deb docs/repo/debs/
 cd docs/repo
 dpkg-scanpackages -m debs /dev/null > Packages 2>/dev/null

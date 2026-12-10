@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // Integer division helpers for armv7 (iOS 6 CPUs have no hardware divide and the
 // SDK's compiler-rt stub provides no real code). Only built for 32-bit ARM.
 #if defined(__arm__)

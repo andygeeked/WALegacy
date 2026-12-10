@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // Session cryptography for the WhatsApp Web "legacy" handshake, in plain C on top of CommonCrypto.
 // Primitives used: Curve25519 (Curve25519.c), HKDF-SHA256, HMAC-SHA256, AES-256-CBC (PKCS#7).
 #ifndef WA_CRYPTOCORE_H

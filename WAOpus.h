@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #ifndef WA_OPUS_H
 #define WA_OPUS_H
 #include <stdint.h>

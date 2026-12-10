@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAKeepAlive.h"
 #import "WAModels.h"
 #import "WAPairing.h"

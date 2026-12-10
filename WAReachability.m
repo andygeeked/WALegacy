@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAReachability.h"
 #import <SystemConfiguration/SystemConfiguration.h>
 #import <netinet/in.h>

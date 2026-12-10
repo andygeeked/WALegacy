@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // WACallAudio: call audio for iOS 6 / armv7.
 //   AVAudioSession (PlayAndRecord + VoiceChat) -> Voice-Processing I/O Audio Unit (hardware echo cancellation, noise suppression, AGC)
 //   16 kHz mono 16-bit  ->  Opus (VoIP mode, 16 kbit/s, 20 ms frames, in-band FEC, complexity 3 so an A5 stays cool)

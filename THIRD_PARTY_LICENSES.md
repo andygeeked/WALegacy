@@ -19,5 +19,5 @@ WebP decoder (RFC 6386 and the WebP lossless specification), SHA-256/Noise hands
 WhatsApp is a trademark of its owners. WALegacy is not affiliated with WhatsApp or Meta.
 
 ## Compatibility
-All components above (BSD-style, MIT, public domain) are compatible with the GNU GPL v3 under which WALegacy is released.
+The components above are third-party works under permissive licences (BSD-style, MIT, public domain). They are not covered by the WALegacy licence (see LICENSE) and keep their own terms: their copyright and licence notices must stay with them.
 WhatsApp, Meta and Apple names and trademarks belong to their owners; WALegacy is not affiliated with them.

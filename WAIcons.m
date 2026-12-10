@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAIcons.h"
 #import <QuartzCore/QuartzCore.h>
 
@@ -95,6 +96,8 @@ static BOOL ArtHandset(CGFloat sz, UIColor *col) {
     if (which == 0 && ArtHandset(18, b)) { }
     else if (which == 0) { CGContextMoveToPoint(c, 4.5, 4); CGContextAddQuadCurveToPoint(c, 4.5, 13.5, 14, 13.5); CGContextStrokePath(c);
       CGContextSetLineWidth(c, 4); CGContextMoveToPoint(c, 4, 3.5); CGContextAddLineToPoint(c, 5, 4.5); CGContextStrokePath(c); CGContextMoveToPoint(c, 14, 13.5); CGContextAddLineToPoint(c, 15, 14.5); CGContextStrokePath(c); }
+    else if (which == 3) { CGContextFillEllipseInRect(c, CGRectMake(1, 2, 16, 11.5));
+      CGContextMoveToPoint(c, 4.5, 11); CGContextAddLineToPoint(c, 3, 16.5); CGContextAddLineToPoint(c, 9.5, 12.5); CGContextClosePath(c); CGContextFillPath(c); }
     else if (which == 1) { [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 4, 11, 10) cornerRadius:2] fill];
       CGContextMoveToPoint(c, 12.5, 9); CGContextAddLineToPoint(c, 17.5, 5); CGContextAddLineToPoint(c, 17.5, 13); CGContextClosePath(c); CGContextFillPath(c); }
     else { CGContextMoveToPoint(c, 2, 7); CGContextAddLineToPoint(c, 6, 7); CGContextAddLineToPoint(c, 10.5, 3); CGContextAddLineToPoint(c, 10.5, 15); CGContextAddLineToPoint(c, 6, 11); CGContextAddLineToPoint(c, 2, 11); CGContextClosePath(c); CGContextFillPath(c);

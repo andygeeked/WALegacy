@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 
 // "Syncing Server..." screen: phone and cloud with data packets travelling between them,

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 
 // Thin Keychain wrapper (generic passwords). SecItemAdd is used for new items; an existing item is

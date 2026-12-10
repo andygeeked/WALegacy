@@ -1,5 +1,8 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+// Photos kept in memory for the chat bubbles: smaller on 512 MB devices (iPad mini 1, iPhone 4/4S) so iOS does not kill the app.
+static inline int WAPhotoSide(void) { return [[NSProcessInfo processInfo] physicalMemory] < 700ULL * 1024 * 1024 ? 640 : 1024; }
 
 // WhatsApp media crypto + CDN transfer (images, voice notes).
 // File = AES-256-CBC(plain) || HMAC-SHA256(macKey, iv||cipher)[0:10]; keys = HKDF(mediaKey, "WhatsApp <Type> Keys", 112 bytes).
@@ -21,4 +24,15 @@
 + (UIImage *)scaledImageAtPath:(NSString *)path maxSide:(int)maxSide;
 // Animated WebP sticker -> animated UIImage (frames <= maxSide). nil if the file is not animated.
 + (UIImage *)animatedImageFromWebP:(NSData *)webp maxSide:(int)maxSide;
+@end
+
+// Document download that can be paused, resumed (HTTP Range) and cancelled. Callbacks run on the main queue; err == @"__cancelled" after -cancel.
+@interface WADocDownload : NSObject
+@property (nonatomic, readonly) BOOL paused;
+@property (nonatomic, readonly) NSUInteger received, expected;
+- (id)initWithMedia:(NSDictionary *)media expected:(NSUInteger)expected progress:(void (^)(NSUInteger got, NSUInteger total))progress completion:(void (^)(NSData *plain, NSString *err))done;
+- (void)start;
+- (void)pause;
+- (void)resume;
+- (void)cancel;
 @end

@@ -34,6 +34,8 @@
 	<string>1 oy</string>
 	<key>8 lingue: italiano, inglese, spagnolo, francese, tedesco, portoghese, russo, turco</key>
 	<string>8 dil: İtalyanca, İngilizce, İspanyolca, Fransızca, Almanca, Portekizce, Rusça, Türkçe</string>
+	<key>@ Hai ricevuto una menzione.</key>
+	<string>@ Bahsedildiniz.</string>
 	<key>A scuola</key>
 	<string>Okulda</string>
 	<key>About</key>
@@ -44,6 +46,14 @@
 	<string>Hakkında ve lisanslar</string>
 	<key>Accesso in corso…</key>
 	<string>Giriş yapılıyor…</string>
+	<key>Accesso rifiutato dal server: dopo alcuni tentativi l'app ti chiede se aspettare o rifare il collegamento</key>
+	<string>Giriş sunucu tarafından reddedildi: birkaç denemeden sonra uygulama beklemeyi veya yeniden bağlamayı sorar</string>
+	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
+	<string>Giriş: bağlantı artık sunucunun ilk reddinde silinmez, yalnızca tekrarlanırsa</string>
+	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
+	<string>Giriş: günlük, bilgilerin kaydedilip kaydedilmediğini not eder; bazı iPhone'lardaki sorunu çözmek için</string>
+	<key>Accesso: l'app non chiede più il codice QR a caso; il login resta salvato anche dopo il riavvio</key>
+	<string>Giriş: uygulama artık rastgele QR kodu istemiyor; giriş yeniden başlatmadan sonra da kayıtlı kalır</string>
 	<key>Accetto</key>
 	<string>Kabul ediyorum</string>
 	<key>Acquisisci foto o video</key>
@@ -56,6 +66,8 @@
 	<string>Fotoğrafı güncelle</string>
 	<key>Aggiornamenti recenti</key>
 	<string>Son güncellemeler</string>
+	<key>Aggiornamenti: dopo aver aggiornato l'app non usa più un vecchio login e resta collegata</key>
+	<string>Güncellemeler: güncellemeden sonra uygulama eski girişi kullanmaz ve bağlı kalır</string>
 	<key>Aggiornamento disponibile</key>
 	<string>Güncelleme mevcut</string>
 	<key>Aggiornamento stati...</key>
@@ -92,12 +104,16 @@
 	<string>Açılışta uygulama artık tüm fotoğrafları bir anda çözmez: arka planda, en yeniler önce görünür.</string>
 	<key>Annulla</key>
 	<string>İptal</string>
+	<key>Annulla download</key>
+	<string>İndirmeyi iptal et</string>
 	<key>Answer</key>
 	<string>Yanıtla</string>
 	<key>Anteprima dei link: sotto il messaggio compaiono titolo, descrizione e immagine della pagina.</key>
 	<string>Bağlantı önizlemesi: sayfanın başlığı, açıklaması ve resmi mesajın altında görünür.</string>
 	<key>App non ufficiale, non affiliata a WhatsApp o Meta. Usala a tuo rischio.</key>
 	<string>Resmi olmayan uygulama, WhatsApp veya Meta ile bağlantısı yoktur. Kendi sorumluluğunuzda kullanın.</string>
+	<key>App più veloce e leggera: meno memoria con tante foto e liste più scorrevoli</key>
+	<string>Daha hızlı ve hafif uygulama: çok fotoraf varken daha az bellek, daha akıcı listeler</string>
 	<key>Applica</key>
 	<string>Uygula</string>
 	<key>Apri</key>
@@ -116,6 +132,8 @@
 	<string>Arşivlenmiş Sohbetler (%ld)</string>
 	<key>Are you sure you want to disconnect?</key>
 	<string>Bağlantıyı kesmek istediğine emin misin?</string>
+	<key>Aspetta</key>
+	<string>Bekle</string>
 	<key>Aspetto</key>
 	<string>Görünüm</string>
 	<key>Aspetto e uso</key>
@@ -130,6 +148,8 @@
 	<string>İleri (%lu)</string>
 	<key>Avvisami quando è online</key>
 	<string>Çevrimiçi olunca bildir</string>
+	<key>Avviso di nuova versione più affidabile (controlla ogni mezz'ora)</key>
+	<string>Daha güvenilir yeni sürüm bildirimi (30 dakikada bir kontrol eder)</string>
 	<key>Azzurro</key>
 	<string>Açık mavi</string>
 	<key>Back</key>
@@ -306,6 +326,10 @@
 	<string>Sohbetler ve gruplar, arşiv, sessize alma ve kişi engelleme</string>
 	<key>Chat e messaggi</key>
 	<string>Sohbetler ve mesajlar</string>
+	<key>Chat: corretta la sovrapposizione tra video, foto e messaggi vocali</key>
+	<string>Sohbet: video, fotoğraf ve sesli mesajların üst üste binmesi düzeltildi</string>
+	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
+	<string>Sohbetler: başlık her zaman "Chats" kalır; senkronizasyon yine de çalışır</string>
 	<key>Chats</key>
 	<string>Sohbetler</string>
 	<key>Chi ha disattivato le conferme di lettura non compare tra chi ha letto.</key>
@@ -344,6 +368,8 @@
 	<string>Selam! WALegacy’yi gördün mü?</string>
 	<key>Cielo</key>
 	<string>Gökyüzü</string>
+	<key>Citazioni: il tuo numero ora appare come "Tu"</key>
+	<string>Alıntılar: kendi numaran artık "Sen" olarak görünür</string>
 	<key>Classico</key>
 	<string>Klasik</string>
 	<key>Clear</key>
@@ -376,6 +402,14 @@
 1  Telefonunda WhatsApp'ı aç
 2  Ayarlar › Bağlı cihazlar
 3  Cihaz bağla'ya dokun ve kodu tara</string>
+	<key>Conferma di lettura: l'altra persona ora vede che hai letto i suoi messaggi (spunte blu)</key>
+	<string>Okundu bilgisi: karşı taraf artık mesajlarını okuduğunu görür (mavi tikler)</string>
+	<key>Conferme di lettura</key>
+	<string>Okundu bilgisi</string>
+	<key>Conferme di lettura: nelle impostazioni delle chat puoi attivarle o disattivarle</key>
+	<string>Okundu bilgisi: sohbet ayarlarında açılıp kapatılabilir</string>
+	<key>Conferme di lettura: se le disattivi, gli altri non vedono quando leggi i loro messaggi (e tu non vedi quando leggono i tuoi).</key>
+	<string>Okundu bilgisi: kapatırsan başkaları mesajlarını okuduğunu görmez (sen de onların seninkini okuduğunu görmezsin).</string>
 	<key>Connected</key>
 	<string>Bağlı</string>
 	<key>Connessione TCP non riuscita (rete assente o bloccata).</key>
@@ -404,6 +438,8 @@
 	<string>WhatsApp sunucularına güvenli bağlantı…</string>
 	<key>Connessione sicura al server...</key>
 	<string>Sunucuya güvenli bağlantı...</string>
+	<key>Connessione: se il collegamento si interrompe in silenzio, l'app se ne accorge in pochi secondi e scarica i messaggi mancanti</key>
+	<string>Bağlantı: bağlantı sessizce kopsa bile uygulama birkaç saniyede fark eder ve kaçan mesajları indirir</string>
 	<key>Consegnato a</key>
 	<string>Teslim edilenler</string>
 	<key>Consenti l'accesso alle foto in Impostazioni → Privacy → Foto.</key>
@@ -428,6 +464,8 @@
 	<string>Kişi</string>
 	<key>Contatto: </key>
 	<string>Kişi: </string>
+	<key>Continua a leggere</key>
+	<string>Devamını oku</string>
 	<key>Controllo aggiornamenti: l'app ti avvisa quando esce una nuova versione</key>
 	<string>Güncelleme kontrolü: yeni sürüm çıktığında uygulama haber verir</string>
 	<key>Controllo della connessione...</key>
@@ -440,6 +478,10 @@
 	<string>Panoya kopyala</string>
 	<key>Copy</key>
 	<string>Kopyala</string>
+	<key>Corretti i rallentamenti dopo la sincronizzazione e i blocchi casuali dell'app</key>
+	<string>Senkronizasyon sonrası yavaşlama ve rastgele donmalar düzeltildi</string>
+	<key>Corretti l'arresto e il blocco dopo la sincronizzazione con molte chat, gruppi e messaggi: ora usa molta meno memoria</key>
+	<string>Çok sayıda sohbet, grup ve mesajla senkronizasyondan sonraki çökme ve donma düzeltildi: artık çok daha az bellek kullanıyor</string>
 	<key>Corretto errore di compilazione (metodo dealloc duplicato).</key>
 	<string>Bir derleme hatası düzeltildi (yinelenen dealloc yöntemi).</string>
 	<key>Corretto errore di compilazione del broadcast.</key>
@@ -448,6 +490,8 @@
 	<string>Durum yayınlarken 400 hatası düzeltildi (iPad).</string>
 	<key>Corretto l’errore 479 nell’invio dei messaggi (soprattutto su iPad): ora il contatto viene indirizzato col suo LID fin dal primo tentativo.</key>
 	<string>Gönderimde 479 hatası düzeltildi (özellikle iPad): kişi ilk denemeden itibaren LID ile adreslenir.</string>
+	<key>Corretto un arresto improvviso durante la prima sincronizzazione</key>
+	<string>İlk eşitleme sırasındaki ani kapanma düzeltildi</string>
 	<key>Corretto un crash alla fine di una chiamata in arrivo.</key>
 	<string>Gelen arama bittiğinde oluşan çökme düzeltildi.</string>
 	<key>Corretto: la schermata di benvenuto su iPad era storta (layout non calcolato), ora è centrata.</key>
@@ -466,6 +510,8 @@
 	<string>Oluştur</string>
 	<key>Crea un sondaggio con fino a 8 opzioni: gli altri votano toccando e vedi le barre dei voti in tempo reale.</key>
 	<string>En fazla 8 seçenekli bir anket oluştur: diğerleri dokunarak oy verir, sen de oy çubuklarını gerçek zamanlı görürsün.</string>
+	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
+	<string>Daha uzun geçmiş: son sohbetler senkronizasyondan sonra daha fazla mesaj gösterir</string>
 	<key>DNS non risolto: controlla la connessione.</key>
 	<string>DNS çözümlenemedi: bağlantını kontrol et.</string>
 	<key>Decline</key>
@@ -496,6 +542,8 @@
 	<string>Cihazın telefonla bağlantısı kaldırıldı. Yeniden bağla.</string>
 	<key>Documenti dell’app</key>
 	<string>Uygulama belgeleri</string>
+	<key>Documenti: mentre scarichi puoi toccare il documento per metterlo in pausa, riprenderlo o annullarlo</key>
+	<string>Belgeler: indirirken belgeye dokunarak duraklatabilir, devam ettirebilir veya iptal edebilirsin</string>
 	<key>Documento</key>
 	<string>Belge</string>
 	<key>Documento non più disponibile</key>
@@ -528,6 +576,10 @@
 	<string>Neler yapabilirsiniz</string>
 	<key>Edit</key>
 	<string>Düzenle</string>
+	<key>Elenchi delle Impostazioni: i titoli ora si leggono per intero (niente più "A…")</key>
+	<string>Ayar listeleri: başlıklar yeniden tam görünüyor (artık “A…” yok)</string>
+	<key>Elenco chat: mostra sempre le conversazioni recenti</key>
+	<string>Sohbet listesi: her zaman son konuşmaları gösterir</string>
 	<key>Elimina</key>
 	<string>Sil</string>
 	<key>Elimina per me</key>
@@ -580,12 +632,16 @@
 	<string>Fotoğraflar ve videolar</string>
 	<key>Foto o video</key>
 	<string>Fotoğraf veya video</string>
+	<key>Foto, sticker e vocali restano salvati; dopo l'accesso si scaricano quelli recenti della cronologia</key>
+	<string>Fotoğraf, çıkartma ve sesli mesajlar kayıtlı kalır; girişten sonra geçmişteki son olanlar indirilir</string>
 	<key>Foto, video e vocali</key>
 	<string>Fotoğraflar, videolar ve sesli notlar</string>
 	<key>Foto, video, album, note vocali, sticker, documenti, posizione e contatti</key>
 	<string>Fotoğraf, video, albüm, sesli mesaj, çıkartma, belge, konum ve kişi</string>
 	<key>Foto: se eri offline per ore ora vengono scaricate con più tentativi e riprovate dopo il login.</key>
 	<string>Fotoğraflar: saatlerce çevrimdışı kaldıysan artık daha fazla denemeyle indiriliyor ve girişten sonra yeniden deneniyor.</string>
+	<key>Foto: se ne mandi una sola puoi ritagliarla prima di inviarla</key>
+	<string>Fotoğraflar: tek bir fotoğraf gönderirken önce kırpabilirsin</string>
 	<key>Giallo</key>
 	<string>Sarı</string>
 	<key>Gli status dei tuoi contatti compariranno qui quando li pubblicano (24 ore).</key>
@@ -602,6 +658,8 @@
 	<string>Grup</string>
 	<key>Groups</key>
 	<string>Gruplar</string>
+	<key>Gruppi e stati: corretto il caso in cui i messaggi dei gruppi e gli stati dei contatti smettevano di arrivare (la chiave del mittente non veniva ritrovata)</key>
+	<string>Gruplar ve durumlar: gelmeyi bırakan grup mesajları ve kişi durumları düzeltildi (gönderenin anahtarı bulunamıyordu)</string>
 	<key>Gruppo</key>
 	<string>Grup</string>
 	<key>Guarda foto e video degli stati dei tuoi amici e pubblica i tuoi: ogni foto è in formato 3:4, uguale per tutti.</key>
@@ -622,12 +680,18 @@
 	<string>Optimize edilmiş indirmeler yavaş ağlarda medya kalitesini düşürür.</string>
 	<key>I link nei messaggi sono evidenziati in blu, come con un evidenziatore.</key>
 	<string>Mesajlardaki bağlantılar fosforlu kalemle gibi mavi vurgulanır.</string>
+	<key>I messaggi molto lunghi si accorciano con “Continua a leggere” e si espandono con un tocco</key>
+	<string>Çok uzun mesajlar “Devamını oku” ile kısaltılır ve dokununca açılır</string>
 	<key>I messaggi ricevuti in background vengono salvati subito: quando apri l’app sono già pronti.</key>
 	<string>Arka planda alınan mesajlar hemen kaydedilir: uygulamayı açtığınızda zaten hazırdır.</string>
 	<key>I sondaggi più vecchi, importati con la cronologia, ora sono veri sondaggi con i loro voti.</key>
 	<string>Geçmişle içe aktarılan eski anketler artık oylarıyla birlikte gerçek anketlerdir.</string>
 	<key>I tuoi stati (24 ore)</key>
 	<string>Durumların (24 saat)</string>
+	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
+	<string>Yuvarlatılmış köşeli uygulama simgesi ve gerçek arayüzle aynı açılış ekranı</string>
+	<key>Icona dell'app senza bordi neri</key>
+	<string>Siyah kenarsız uygulama simgesi</string>
 	<key>Icona dell’app: tolto il doppio effetto lucido/ombra di iOS 6.</key>
 	<string>Uygulama simgesi: iOS 6’nın çift parlama/gölge etkisi kaldırıldı.</string>
 	<key>Icone delle Impostazioni ridisegnate (Info, Chat, Aspetto, Sincronizza, Dispositivi collegati, Cloud).</key>
@@ -644,6 +708,8 @@
 	<string>“Şununla aç” menüsü artık yüklü tarayıcıları (Yozora ve diğerleri) telefondaki uygulamaları okuyarak kendisi buluyor.</string>
 	<key>Il mio status</key>
 	<string>Durumum</string>
+	<key>Il nome resta solo su questo telefono. Lascia vuoto per tornare al nome originale.</key>
+	<string>Ad yalnızca bu telefonda kalır. Orijinal ada dönmek için boş bırak.</string>
 	<key>Il popup in chat su iPhone ora appare sopra la barra di stato, senza sovrapporsi alla chat.</key>
 	<string>iPhone'da sohbet içi bildirim artık durum çubuğunun üzerinde görünür ve sohbetin üzerine binmez.</string>
 	<key>Il primo minuto dopo l’avvio è molto più fluido.</key>
@@ -656,12 +722,18 @@
 	<string>Sunucu erişimi reddetti (kod %@).</string>
 	<key>Il server ha rifiutato l'accesso (codice 405): WhatsApp ha cambiato la versione richiesta. Controllo se esiste un aggiornamento di WALegacy; intanto tocca il riquadro per riprovare.</key>
 	<string>Sunucu erişimi reddetti (kod 405): WhatsApp gereken sürümü değiştirdi. WALegacy güncellemesi var mı diye bakıyorum; bu arada yeniden denemek için kutuya dokun.</string>
+	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
+	<string>Sunucu girişi reddetti: birazdan yeniden denenecek.</string>
 	<key>Il server ha rifiutato la richiesta.</key>
 	<string>Sunucu isteği reddetti.</string>
 	<key>Il server non ha accettato la richiesta.</key>
 	<string>Sunucu isteği kabul etmedi.</string>
 	<key>Il server non ha risposto all'handshake (ServerHello).</key>
 	<string>Sunucu el sıkışmaya yanıt vermedi (ServerHello).</string>
+	<key>Il server non risponde</key>
+	<string>Sunucu yanıt vermiyor</string>
+	<key>Il server rifiuta il login più volte di seguito. Se hai scollegato WALegacy dal telefono (Dispositivi collegati) devi rifare il collegamento con il QR. Altrimenti aspetta: spesso passa da solo.</key>
+	<string>Sunucu girişi art arda birkaç kez reddetti. WALegacy'yi telefondan kaldırdıysan (Bağlı cihazlar) QR ile yeniden bağlanman gerekir. Aksi halde bekle: çoğu zaman kendiliğinden geçer.</string>
 	<key>Il telefono ha scollegato questo dispositivo. Rifai il collegamento.</key>
 	<string>Telefon bu cihazın bağlantısını kaldırdı. Yeniden bağla.</string>
 	<key>Il tuo nome</key>
@@ -714,6 +786,8 @@
 	<string>Aramada: çizilmiş simgeli parlak düğme ızgarası (sessiz, tuş takımı, hoparlör, ekle, beklet, kişiler) ve kırmızı Bitir düğmesi.</string>
 	<key>In palestra</key>
 	<string>Spor salonunda</string>
+	<key>In pausa %d%% · tocca</key>
+	<string>Duraklatıldı %d%% · dokun</string>
 	<key>In riunione</key>
 	<string>Toplantıda</string>
 	<key>Incoming %@</key>
@@ -728,12 +802,18 @@
 	<string>Bilgi</string>
 	<key>Info contatto</key>
 	<string>Kişi bilgisi</string>
+	<key>Info contatto: puoi cambiare il nome del contatto (resta solo sul telefono)</key>
+	<string>Kişi bilgisi: kişi adını değiştirebilirsin (yalnızca bu telefonda kalır)</string>
 	<key>Info e foto profilo ora vengono pubblicate davvero; la foto si ritaglia come in WhatsApp.</key>
 	<string>Bilgi metni ve profil fotoğrafı artık gerçekten yayınlanıyor; fotoğraf WhatsApp’taki gibi kırpılıyor.</string>
 	<key>Info gruppo</key>
 	<string>Grup bilgisi</string>
 	<key>Info messaggio</key>
 	<string>Mesaj bilgisi</string>
+	<key>Info messaggio: foto profilo quadrate e centrate, e il nome del contatto al posto del numero</key>
+	<string>Mesaj bilgisi: kare ve ortalanmış profil fotoğrafları, numara yerine kişi adı</string>
+	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
+	<string>Mesaj bilgisi: eski mesajlarda 0 yerine “Kullanılamıyor” görünür</string>
 	<key>Inoltra a…</key>
 	<string>Şuna ilet…</string>
 	<key>Inoltra ora mostra le tue chat (con ricerca), non più la rubrica.</key>
@@ -752,6 +832,8 @@
 	<string>ClientHello gönderilemedi.</string>
 	<key>Invio non riuscito: %@</key>
 	<string>Gönderilemedi: %@</string>
+	<key>L'app si apre subito, senza schermata con il logo</key>
+	<string>Uygulama logo ekranı olmadan anında açılır</string>
 	<key>La nuova cornetta è usata anche in alto nella chat e nel profilo del contatto.</key>
 	<string>Yeni ahize sohbetin üstünde ve kişi profilinde de kullanılıyor.</string>
 	<key>La ricerca nella lista chat ora trova anche le parole scritte dentro i messaggi, non solo i nomi.</key>
@@ -790,6 +872,8 @@
 	<string>Fotoğraf arşivi</string>
 	<key>Libreria foto non disponibile.</key>
 	<string>Fotoğraf arşivi kullanılamıyor.</string>
+	<key>Lo stato non è più disponibile (dura 24 ore).</key>
+	<string>Durum artık mevcut değil (24 saat sürer).</string>
 	<key>Lo stato viene salvato sul dispositivo; la sincronizzazione richiede un backend.</key>
 	<string>Durum cihazda kayıtlı; eşitleme için bir arka uç gerekir.</string>
 	<key>Localizzazione non attiva.</key>
@@ -814,6 +898,8 @@ Client WhatsApp nativo per iOS 6.</key>
 iOS 6 için yerel WhatsApp istemcisi.</string>
 	<key>Mai più un salvataggio vuoto sopra le chat esistenti, con copia di backup automatica.</key>
 	<string>Boş bir kayıt artık mevcut sohbetlerin üzerine yazmaz; otomatik yedek kopya alınır.</string>
+	<key>Mantiene l’app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po’ più di batteria.</key>
+	<string>Ekran kapalıyken veya Home'a bastıktan sonra bile mesaj ve aramaları almak için uygulamayı bağlı tutar. Biraz daha fazla pil kullanır.</string>
 	<key>Me</key>
 	<string>Ben</string>
 	<key>Media condivisi</key>
@@ -830,6 +916,10 @@ iOS 6 için yerel WhatsApp istemcisi.</string>
 	<string>Beklerken…</string>
 	<key>Mentre sei in una chat, se ti scrive un altro contatto compare un popup in alto: toccalo per aprire quella chat.</key>
 	<string>Bir sohbetteyken başka bir kişi yazarsa üstte bir bildirim çıkar: o sohbeti açmak için dokunun.</string>
+	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
+	<string>Durumda bahsedilme: önizlemeli kart olarak görünür, dokunursanız durum açılır</string>
+	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
+	<string>Durum etiketleri: uyumsuz mesaj yerine artık “Seni bir durumda etiketledi” görünür</string>
 	<key>Message</key>
 	<string>Mesaj</string>
 	<key>Messaggi</key>
@@ -842,6 +932,12 @@ iOS 6 için yerel WhatsApp istemcisi.</string>
 	<string>Yıldızlı mesajlar</string>
 	<key>Messaggi con stella: tieni premuto un messaggio e scegli Stella; l’elenco è in Impostazioni.</key>
 	<string>Yıldızlı mesajlar: bir mesaja uzun basıp Yıldız’ı seçin; liste Ayarlar’da.</string>
+	<key>Messaggi e chiamate in background: l'app resta collegata per ore (interruttore in Impostazioni › Chats)</key>
+	<string>Arka planda mesaj ve aramalar: uygulama saatlerce bağlı kalır (Ayarlar › Sohbetler içinde düğme)</string>
+	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
+	<string>Bekleyen mesajlar: bir ara veya geceden sonra uygulama bu sürede gelen tüm mesajları indirir</string>
+	<key>Messaggi modificati da un amico: ora vedi il testo modificato invece di "messaggio non compatibile"</key>
+	<string>Arkadaşın düzenlediği mesajlar: artık “uyumlu değil” yerine düzenlenmiş metni görürsün</string>
 	<key>Messaggi non supportati (es. sticker con audio) mostrati come tali</key>
 	<string>Desteklenmeyen mesajlar (ör. sesli çıkartmalar) bu şekilde gösterilir</string>
 	<key>Messaggi, risposte, modifiche, reazioni e link. Nei gruppi vedi chi ha letto ogni messaggio. Scorri a destra per rispondere, a sinistra per eliminare.</key>
@@ -868,6 +964,8 @@ iOS 6 için yerel WhatsApp istemcisi.</string>
 	<string>Gönderilen mesajları düzenle (15 dakika içinde): uzun basıp Düzenle’yi seçin.</string>
 	<key>Modifica messaggio</key>
 	<string>Mesajı düzenle</string>
+	<key>Modifica nome</key>
+	<string>Adı düzenle</string>
 	<key>Modificato </key>
 	<string>Düzenlendi </string>
 	<key>Mostra anteprima</key>
@@ -912,6 +1010,8 @@ iOS 6 için yerel WhatsApp istemcisi.</string>
 	<string>Yeni Grup</string>
 	<key>New app identifier, new welcome text and an About and licenses screen. After this update you must scan the QR code again.</key>
 	<string>Yeni uygulama kimliği, yeni karşılama metni ve Hakkında ve lisanslar ekranı. Bu güncellemeden sonra QR kodunu yeniden taramanız gerekir.</string>
+	<key>Niente più forme grigie di caricamento a ogni apertura; schermate di avvio corrette su iPad</key>
+	<string>Her açılışta gri yükleme şekilleri yok; iPad'de doğru açılış ekranları</string>
 	<key>No recent calls.
 Start one from the phone or video buttons at the top of a chat.</key>
 	<string>Son arama yok.
@@ -926,6 +1026,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Bağlı değil: düzenleme gönderilmedi.</string>
 	<key>Non disponibile in questa chiamata.</key>
 	<string>Bu aramada kullanılamıyor.</string>
+	<key>Non disponibile per i messaggi vecchi</key>
+	<string>Eski mesajlar için kullanılamıyor</string>
 	<key>Non disponibile su questo dispositivo.</key>
 	<string>Bu cihazda kullanılamıyor.</string>
 	<key>Non posso parlare</key>
@@ -940,6 +1042,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>WhatsApp'a bağlı değil: cihazı QR koduyla bağla.</string>
 	<key>Non sei collegato.</key>
 	<string>Bağlı değil.</string>
+	<key>Non sei collegato: riprova tra poco.</key>
+	<string>Bağlı değilsin: birazdan tekrar dene.</string>
 	<key>Non sei connesso a WhatsApp.</key>
 	<string>WhatsApp'a bağlı değil.</string>
 	<key>Non sei connesso a WhatsApp. Controlla il Registro connessione.</key>
@@ -954,6 +1058,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Arka planda bildirimler ve afişten hızlı yanıt</string>
 	<key>Notifiche raggruppate: se ne arrivano tante, vedi un riepilogo invece di una per messaggio.</key>
 	<string>Gruplanmış bildirimler: çok sayıda gelirse mesaj başına bir bildirim yerine bir özet görürsün.</string>
+	<key>Notifiche su iOS 8 e successivi: l'app ora chiede il permesso per mostrarle</key>
+	<string>iOS 8 ve üzerinde bildirimler: uygulama artık göstermek için izin istiyor</string>
 	<key>Notte</key>
 	<string>Gece</string>
 	<key>Novità e correzioni</key>
@@ -984,6 +1090,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Ayarlar'da sürüm geçmişiyle birlikte yeni Haberler ve düzeltmeler bölümü.</string>
 	<key>Nuove icone della barra in basso, schermata di sincronizzazione con iPhone 4S, nessun suono mentre registri un vocale.</key>
 	<string>Yeni alt çubuk simgeleri, iPhone 4S senkronizasyon ekranı, sesli mesaj kaydederken ses yok.</string>
+	<key>Nuovi messaggi: %lu</key>
+	<string>Yeni mesajlar: %lu</string>
 	<key>Nuovo broadcast</key>
 	<string>Yeni yayın listesi</string>
 	<key>Nuovo broadcast dal tasto in alto a destra e colore delle bolle diverso per ogni chat (dal profilo del contatto).</key>
@@ -1036,6 +1144,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Kalem</string>
 	<key>Personalizza</key>
 	<string>Özelleştir</string>
+	<key>Personalizza durante la sincronizzazione è più fluido e il telefono è disegnato a contorno</key>
+	<string>Senkronizasyon sırasında Özelleştir daha akıcı ve telefon çerçeve olarak çizildi</string>
 	<key>Personalizza intanto i colori ›</key>
 	<string>Beklerken renklerini özelleştir ›</string>
 	<key>Personalizzato</key>
@@ -1058,6 +1168,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Varsayılan</string>
 	<key>Preparo le chat… (%lu contatti)</key>
 	<string>Sohbetler hazırlanıyor… (%lu kişi)</string>
+	<key>Prestazioni: il registro scrive meno sul telefono, così l'app rallenta meno</key>
+	<string>Performans: günlük telefona daha az yazar, uygulama daha az yavaşlar</string>
 	<key>Profile</key>
 	<string>Profil</string>
 	<key>Prova audio chiamata</key>
@@ -1068,10 +1180,14 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Paylaş</string>
 	<key>Pubblica uno stato dalla scheda Status</key>
 	<string>Durum sekmesinden bir durum paylaş</string>
+	<key>Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti</key>
+	<string>Senkronize düğmesi artık gerçekten çalışıyor: hemen yeniden bağlanır ve kaçırılan tüm mesajları indirir</string>
 	<key>Puoi scaricare i documenti ricevuti (PDF, zip, rar, Word, Excel…): tocca la bolla, il file viene salvato in Documents/WALegacy Downloads e si apre con l’anteprima o con “Apri in”.</key>
 	<string>Alınan belgeleri (PDF, zip, rar, Word, Excel…) indirebilirsiniz: balona dokunun, dosya Documents/WALegacy Downloads içine kaydedilir ve önizleme veya “Bununla aç” ile açılır.</string>
 	<key>Puoi selezionare al massimo %d elementi.</key>
 	<string>En fazla %d öğe seçebilirsin.</string>
+	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
+	<string>Wi-Fi veya ağ geri geldiğinde uygulama yeniden bağlanır ve kaçırılan mesajları kendiliğinden eşitler</string>
 	<key>Quando torni nell’app controllo subito che la connessione risponda e, se non risponde, mi ricollego: niente più messaggi che non si aggiornano.</key>
 	<string>Uygulamaya döndüğünüzde bağlantının yanıt verip vermediğini hemen kontrol eder, vermiyorsa yeniden bağlanır: güncellenmeyen mesaj kalmaz.</string>
 	<key>Questo dispositivo</key>
@@ -1098,24 +1214,34 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Tepkiler ve anket oyları: LID adresli kişiler için gönderim düzeltildi, bağlantı kaydı daha ayrıntılı.</string>
 	<key>Reazioni, sondaggi (crea e vota) e messaggi con stella</key>
 	<string>Tepkiler, anketler (oluştur ve oy ver) ve yıldızlı mesajlar</string>
+	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
+	<string>Tepkiler, anket oyları ve düzenlemeler resmi istemcilerle aynı özelliklerle gönderilir</string>
 	<key>Reazioni: il doppio tocco non fa più scorrere la chat verso l’alto; ricezione delle reazioni corretta.</key>
 	<string>Tepkiler: çift dokunma artık sohbeti yukarı kaydırmıyor; tepki alma düzeltildi.</string>
 	<key>Registrazione... rilascia per inviare</key>
 	<string>Kaydediliyor... göndermek için bırak</string>
 	<key>Registro connessione</key>
 	<string>Bağlantı günlüğü</string>
+	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
+	<string>Bağlantı günlüğü Ayarlar'da her zaman görünür: sorun bildirmek için kullanın</string>
 	<key>Registro copiato negli appunti.</key>
 	<string>Günlük panoya kopyalandı.</string>
 	<key>Reply</key>
 	<string>Yanıtla</string>
+	<key>Resta attiva in background</key>
+	<string>Arka planda etkin kal</string>
 	<key>Rete cambiata</key>
 	<string>Ağ değişti</string>
 	<key>Rete: %@. Canale cifrato end-to-end.</key>
 	<string>Ağ: %@. Uçtan uca şifreli kanal.</string>
+	<key>Ricevo i messaggi in sospeso...</key>
+	<string>Bekleyen mesajlar alınıyor...</string>
 	<key>Richiesta inviata. L’elenco si aggiorna a breve.</key>
 	<string>İstek gönderildi. Liste birazdan güncellenecek.</string>
 	<key>Riconnessione tra %d s…</key>
 	<string>%d sn içinde yeniden bağlanılıyor…</string>
+	<key>Rifai il collegamento</key>
+	<string>Yeniden bağla</string>
 	<key>Rifiuta</key>
 	<string>Reddet</string>
 	<key>Riprendi</key>
@@ -1124,6 +1250,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Varsayılan duvar kağıdını geri yükle</string>
 	<key>Riprova</key>
 	<string>Tekrar dene</string>
+	<key>Riprova tra poco: l'app continuerà a ricollegarsi da sola.</key>
+	<string>Birazdan tekrar dene: uygulama kendiliğinden yeniden bağlanmaya devam eder.</string>
 	<key>Rispondi</key>
 	<string>Yanıtla</string>
 	<key>Rispondi a %@</key>
@@ -1138,6 +1266,10 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Yanıt gönderildi ✓</string>
 	<key>Risposta rapida: il banner di un’altra chat ha il pulsante Rispondi (iOS 6 non permette di rispondere dalla notifica).</key>
 	<string>Hızlı yanıt: başka bir sohbetin afişinde Yanıtla düğmesi var (iOS 6 bildirimden yanıt vermeye izin vermez).</string>
+	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
+	<string>Yanıtlar ve alıntılar uygulama kapatıldıktan sonra da korunur</string>
+	<key>Ritaglia</key>
+	<string>Kırp</string>
 	<key>Rosa</key>
 	<string>Pembe</string>
 	<key>Rosso</key>
@@ -1190,6 +1322,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>İndir</string>
 	<key>Scaricati da WALegacy</key>
 	<string>WALegacy ile indirilenler</string>
+	<key>Scarico %d%% · tocca</key>
+	<string>İndiriliyor %d%% · dokun</string>
 	<key>Scarico gli stati degli ultimi 24 ore.</key>
 	<string>Son 24 saatin durumları indiriliyor.</string>
 	<key>Scarico la cronologia dal telefono…</key>
@@ -1230,6 +1364,8 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Fotoğraf ve videolu sohbette daha akıcı kaydırma.</string>
 	<key>Scorrimento e apertura delle chat più fluidi, soprattutto con molti messaggi.</key>
 	<string>Özellikle çok mesaj varken daha akıcı kaydırma ve sohbet açma.</string>
+	<key>Scorrimento più fluido nelle chat</key>
+	<string>Sohbetlerde daha akıcı kaydırma</string>
 	<key>Scrivi</key>
 	<string>Yaz</string>
 	<key>Scrivi testo</key>
@@ -1278,6 +1414,10 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Sunucu eşitleniyor...</string>
 	<key>Sincronizzazione server…</key>
 	<string>Sunucu eşitleme…</string>
+	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
+	<string>Eşitleme: sohbetler geldikçe kaydedilir, uygulama durursa kaybolmaz</string>
+	<key>Sincronizzazione: lettura dei contatti più leggera (meno crash su iPad con poca memoria)</key>
+	<string>Senkronizasyon: daha hafif kişi okuma (az belleği olan iPad'lerde daha az çökme)</string>
 	<key>Sincronizzazione…</key>
 	<string>Eşitleniyor…</string>
 	<key>Sincronizzo i contatti…</key>
@@ -1308,14 +1448,34 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Durumlar</string>
 	<key>Stati con foto e video, dispositivi collegati</key>
 	<string>Fotoğraf ve videolu durumlar, bağlı cihazlar</string>
+	<key>Stati dei contatti: vengono importati anche quelli già pubblicati e la schermata si aggiorna da sola</key>
+	<string>Kişi durumları: önceden yayınlananlar da alınır ve ekran kendiliğinden güncellenir</string>
+	<key>Stati eliminati dagli altri: spariscono anche qui</key>
+	<string>Başkalarının sildiği durumlar: burada da kaybolur</string>
+	<key>Stati già salvati: ricompaiono anche dopo un aggiornamento dell'app</key>
+	<string>Kayıtlı durumlar: uygulama güncellemesinden sonra da geri gelir</string>
 	<key>Stati video: ora si guardano, con tasto play.</key>
 	<string>Video durumları: artık oynat düğmesiyle izlenebiliyor.</string>
+	<key>Stati: al posto di numeri casuali ora vedi il nome del contatto</key>
+	<string>Durumlar: rastgele numaralar yerine artık kişinin adı görünür</string>
 	<key>Stati: corretta la pubblicazione (chiavi inviate a tutti i dispositivi dei destinatari) e l’app non si blocca più durante l’invio.</key>
 	<string>Durumlar: paylaşım düzeltildi (anahtarlar tüm alıcıların cihazlarına gönderiliyor) ve uygulama gönderirken artık donmuyor.</string>
 	<key>Stati: foto in formato 3:4 senza deformazioni, uguali per tutti.</key>
 	<string>Durumlar: fotoğraflar bozulmadan 3:4 biçiminde, herkes için aynı.</string>
+	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
+	<string>Durumlar: kişilerinizin yeni durumları yine geliyor (sunucu artık yeni bir biçimde gönderiyor)</string>
+	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
+	<string>Durumlar: tüm küçük resimler artık aynı boyutta</string>
+	<key>Stati: puoi mettere il cuore (like) a uno stato degli altri</key>
+	<string>Durumlar: başkalarının durumlarına kalp (beğeni) bırakabilirsin</string>
+	<key>Stati: si aggiornano in tempo reale e non si bloccano più</key>
+	<string>Durumlar: gerçek zamanlı güncellenir ve takılmaz</string>
+	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
+	<string>Durumlar: yenilemek ve yenileri almak için aşağı çekin</string>
 	<key>Stato</key>
 	<string>Durum</string>
+	<key>Stato di %@</key>
+	<string>%@ kişisinin durumu</string>
 	<key>Stato pubblicato: lo vedranno i tuoi contatti per 24 ore.</key>
 	<string>Durum paylaşıldı: kişilerin 24 saat boyunca görecek.</string>
 	<key>Status</key>
@@ -1344,6 +1504,12 @@ Sohbetin üstündeki telefon veya video düğmelerinden başlat.</string>
 	<string>Geliştirici araçları etkin.</string>
 	<key>Strumenti sviluppatore nascosti.</key>
 	<string>Geliştirici araçları gizli.</string>
+	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
+	<string>iOS 7 ve sonrasında metinler iOS 6 ile aynı boyutta olur ve kutularından taşmaz</string>
+	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
+	<string>iOS 7 ve sonrasında uygulama okunaklı metinlerle klasik iOS 6 görünümünü korur</string>
+	<key>Su iOS 7 e successivi sistemati gli spazi tra icone, testi e frecce nelle impostazioni</key>
+	<string>iOS 7 ve üzerinde ayarlardaki simge, metin ve ok boşlukları düzeltildi</string>
 	<key>Suoni in-app</key>
 	<string>Uygulama içi sesler</string>
 	<key>Suono nuovo per i messaggi in arrivo mentre usi l’app: un “pop” morbido nella chat aperta e un doppio din-don per le altre chat.</key>
@@ -1372,6 +1538,8 @@ WALegacy è un’app non ufficiale, indipendente e gratuita. Non è affiliata, a
 
 4. Componenti di terze parti. L’app include componenti open source, elencati in Impostazioni &gt; Informazioni e licenze, ciascuno con la propria licenza.
 
+5. Licenza del codice. Il codice sorgente di WALegacy è pubblico solo per trasparenza su sicurezza e privacy, ma tutti i diritti sono riservati: non può essere copiato, modificato o ridistribuito senza il permesso dell’autore. Il testo completo è nel file LICENSE su GitHub.
+
 Toccando “Accetto” dichiari di aver letto e accettato questi termini.</key>
 	<string>LİSANS VE KULLANIM KOŞULLARI
 
@@ -1384,6 +1552,8 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 3. Yasal kullanım. Uygulamayı spam veya taciz için kullanmamayı kabul edersiniz.
 
 4. Üçüncü taraf bileşenler. Uygulama açık kaynak bileşenler içerir (Ayarlar &gt; Hakkında ve lisanslar).
+
+5. Kaynak kod lisansı. WALegacy kaynak kodu yalnızca güvenlik ve gizlilik şeffaflığı için herkese açıktır; tüm hakları saklıdır. Yazarın izni olmadan kopyalanamaz, değiştirilemez veya yeniden dağıtılamaz. Tam metin GitHub’daki LICENSE dosyasındadır.
 
 “Kabul ediyorum”a dokunarak bu koşulları okuduğunuzu ve kabul ettiğinizi beyan edersiniz.</string>
 	<key>TLS: contesto non creato.</key>
@@ -1398,6 +1568,8 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Telefon</string>
 	<key>Telefono principale</key>
 	<string>Ana telefon</string>
+	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
+	<string>Klasik tema: balonların arkasındaki kare çerçeveler kaldırıldı</string>
 	<key>Termina</key>
 	<string>Bitir</string>
 	<key>Termini di licenza</key>
@@ -1464,6 +1636,18 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Yeşil</string>
 	<key>Verifico che il dispositivo sia online.</key>
 	<string>Cihazın çevrimiçi olduğundan emin olunuyor.</string>
+	<key>Versione 1.0.1</key>
+	<string>Sürüm 1.0.1</string>
+	<key>Versione 1.0.2</key>
+	<string>Sürüm 1.0.2</string>
+	<key>Versione 1.0.3</key>
+	<string>Sürüm 1.0.3</string>
+	<key>Versione 1.0.4</key>
+	<string>Sürüm 1.0.4</string>
+	<key>Versione 1.0.5</key>
+	<string>Sürüm 1.0.5</string>
+	<key>Versione 1.0.6</key>
+	<string>Sürüm 1.0.6</string>
 	<key>Video call</key>
 	<string>Görüntülü arama</string>
 	<key>Video non disponibile.</key>
@@ -1494,6 +1678,8 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>WhatsApp'a hoş geldin</string>
 	<key>WhatsApp ha rifiutato la creazione del gruppo.</key>
 	<string>WhatsApp grubu oluşturmayı reddetti.</string>
+	<key>WhatsApp rifiuta l’accesso</key>
+	<string>WhatsApp girişi reddediyor</string>
 	<key>Wi-Fi non disponibile: ora usi i dati cellulare.</key>
 	<string>Wi-Fi kullanılamıyor: hücresel veri kullanılıyor.</string>
 	<key>Yesterday</key>
@@ -1588,6 +1774,8 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>son görülme dün %@</string>
 	<key>È disponibile una nuova versione di WALegacy (%@, build %d). Aggiornala per continuare a usare WhatsApp senza problemi.</key>
 	<string>WALegacy’nin yeni bir sürümü var (%@, derleme %d). WhatsApp’ı sorunsuz kullanmaya devam etmek için güncelle.</string>
+	<key>“Continua a leggere” è ora in grassetto e sottolineato</key>
+	<string>“Devamını oku” artık kalın ve altı çizili</string>
 	<key>①  Vocale ascoltato</key>
 	<string>①  Sesli mesaj oynatıldı</string>
 	<key>◀  Scorri a sinistra per annullare</key>
@@ -1596,127 +1784,149 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>★ Mesaj yıldızlandı</string>
 	<key>⚠ Messaggio non decifrato: chiedi di rinviarlo.</key>
 	<string>⚠ Mesaj çözülemedi: yeniden göndermesini isteyin.</string>
+	<key>🎤 Vocale non più disponibile</key>
+	<string>🎤 Sesli mesaj artık yok</string>
+	<key>🎥 Video non più disponibile</key>
+	<string>🎥 Video artık yok</string>
+	<key>📣 Ti ha menzionato in uno stato</key>
+	<string>📣 Seni bir durumda etiketledi</string>
+	<key>📷 Foto non più disponibile</key>
+	<string>📷 Fotoğraf artık yok</string>
 	<key>🗑  Rilascia per eliminare</key>
 	<string>🗑  Silmek için bırak</string>
 	<key>🚫 Hai eliminato questo messaggio</key>
 	<string>🚫 Bu mesajı sildin</string>
 	<key>🚫 Questo messaggio è stato eliminato</key>
 	<string>🚫 Bu mesaj silindi</string>
-	<key>Su iOS 7 e successivi l'app mantiene il look classico iOS 6 con testi leggibili</key>
-	<string>iOS 7 ve sonrasında uygulama okunaklı metinlerle klasik iOS 6 görünümünü korur</string>
-	<key>Versione 1.0.1</key>
-	<string>Sürüm 1.0.1</string>
-	<key>Su iOS 7 e successivi i testi hanno la stessa grandezza di iOS 6 e restano dentro i riquadri</key>
-	<string>iOS 7 ve sonrasında metinler iOS 6 ile aynı boyutta olur ve kutularından taşmaz</string>
-	<key>Continua a leggere</key>
-	<string>Devamını oku</string>
-	<key>Versione 1.0.2</key>
-	<string>Sürüm 1.0.2</string>
-	<key>Corretto un arresto improvviso durante la prima sincronizzazione</key>
-	<string>İlk eşitleme sırasındaki ani kapanma düzeltildi</string>
-	<key>L'app si apre subito, senza schermata con il logo</key>
-	<string>Uygulama logo ekranı olmadan anında açılır</string>
-	<key>I messaggi molto lunghi si accorciano con “Continua a leggere” e si espandono con un tocco</key>
-	<string>Çok uzun mesajlar “Devamını oku” ile kısaltılır ve dokununca açılır</string>
-	<key>Sincronizzazione: le chat vengono salvate man mano, anche se l'app si blocca non le perdi</key>
-	<string>Eşitleme: sohbetler geldikçe kaydedilir, uygulama durursa kaybolmaz</string>
-	<key>Resta attiva in background</key>
-	<string>Arka planda etkin kal</string>
-	<key>Mantiene l’app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po’ più di batteria.</key>
-	<string>Ekran kapalıyken veya Home'a bastıktan sonra bile mesaj ve aramaları almak için uygulamayı bağlı tutar. Biraz daha fazla pil kullanır.</string>
-	<key>Messaggi e chiamate in background: l'app resta collegata per ore (interruttore in Impostazioni › Chats)</key>
-	<string>Arka planda mesaj ve aramalar: uygulama saatlerce bağlı kalır (Ayarlar › Sohbetler içinde düğme)</string>
-	<key>Corretti l'arresto e il blocco dopo la sincronizzazione con molte chat, gruppi e messaggi: ora usa molta meno memoria</key>
-	<string>Çok sayıda sohbet, grup ve mesajla senkronizasyondan sonraki çökme ve donma düzeltildi: artık çok daha az bellek kullanıyor</string>
-	<key>Niente più forme grigie di caricamento a ogni apertura; schermate di avvio corrette su iPad</key>
-	<string>Her açılışta gri yükleme şekilleri yok; iPad'de doğru açılış ekranları</string>
-	<key>“Continua a leggere” è ora in grassetto e sottolineato</key>
-	<string>“Devamını oku” artık kalın ve altı çizili</string>
-	<key>Su iOS 7 e successivi sistemati gli spazi tra icone, testi e frecce nelle impostazioni</key>
-	<string>iOS 7 ve üzerinde ayarlardaki simge, metin ve ok boşlukları düzeltildi</string>
-	<key>Personalizza durante la sincronizzazione è più fluido e il telefono è disegnato a contorno</key>
-	<string>Senkronizasyon sırasında Özelleştir daha akıcı ve telefon çerçeve olarak çizildi</string>
-	<key>App più veloce e leggera: meno memoria con tante foto e liste più scorrevoli</key>
-	<string>Daha hızlı ve hafif uygulama: çok fotoraf varken daha az bellek, daha akıcı listeler</string>
-	<key>Notifiche su iOS 8 e successivi: l'app ora chiede il permesso per mostrarle</key>
-	<string>iOS 8 ve üzerinde bildirimler: uygulama artık göstermek için izin istiyor</string>
-	<key>Gruppi e stati: corretto il caso in cui i messaggi dei gruppi e gli stati dei contatti smettevano di arrivare (la chiave del mittente non veniva ritrovata)</key>
-	<string>Gruplar ve durumlar: gelmeyi bırakan grup mesajları ve kişi durumları düzeltildi (gönderenin anahtarı bulunamıyordu)</string>
-	<key>Elenchi delle Impostazioni: i titoli ora si leggono per intero (niente più "A…")</key>
-	<string>Ayar listeleri: başlıklar yeniden tam görünüyor (artık “A…” yok)</string>
-	<key>Chat: corretta la sovrapposizione tra video, foto e messaggi vocali</key>
-	<string>Sohbet: video, fotoğraf ve sesli mesajların üst üste binmesi düzeltildi</string>
-	<key>Messaggi modificati da un amico: ora vedi il testo modificato invece di "messaggio non compatibile"</key>
-	<string>Arkadaşın düzenlediği mesajlar: artık “uyumlu değil” yerine düzenlenmiş metni görürsün</string>
-	<key>Stati dei contatti: vengono importati anche quelli già pubblicati e la schermata si aggiorna da sola</key>
-	<string>Kişi durumları: önceden yayınlananlar da alınır ve ekran kendiliğinden güncellenir</string>
-	<key>Info messaggio: foto profilo quadrate e centrate, e il nome del contatto al posto del numero</key>
-	<string>Mesaj bilgisi: kare ve ortalanmış profil fotoğrafları, numara yerine kişi adı</string>
-	<key>Pulsante Sincronizza ora davvero efficace: ti ricollega subito e scarica tutti i messaggi mancanti</key>
-	<string>Senkronize düğmesi artık gerçekten çalışıyor: hemen yeniden bağlanır ve kaçırılan tüm mesajları indirir</string>
-	<key>Ricevo i messaggi in sospeso...</key>
-	<string>Bekleyen mesajlar alınıyor...</string>
-	<key>Nuovi messaggi: %lu</key>
-	<string>Yeni mesajlar: %lu</string>
-	<key>Il server non risponde</key>
-	<string>Sunucu yanıt vermiyor</string>
-	<key>Riprova tra poco: l'app continuerà a ricollegarsi da sola.</key>
-	<string>Birazdan tekrar dene: uygulama kendiliğinden yeniden bağlanmaya devam eder.</string>
-	<key>Stati: al posto di numeri casuali ora vedi il nome del contatto</key>
-	<string>Durumlar: rastgele numaralar yerine artık kişinin adı görünür</string>
-	<key>Corretti i rallentamenti dopo la sincronizzazione e i blocchi casuali dell'app</key>
-	<string>Senkronizasyon sonrası yavaşlama ve rastgele donmalar düzeltildi</string>
-	<key>Icona dell'app con gli angoli arrotondati e schermata di avvio identica all'interfaccia reale</key>
-	<string>Yuvarlatılmış köşeli uygulama simgesi ve gerçek arayüzle aynı açılış ekranı</string>
-	<key>Cronologia più lunga: le chat recenti mostrano più messaggi dopo la sincronizzazione</key>
-	<string>Daha uzun geçmiş: son sohbetler senkronizasyondan sonra daha fazla mesaj gösterir</string>
-	<key>Info messaggio: per i messaggi vecchi appare "Non disponibile" invece di 0</key>
-	<string>Mesaj bilgisi: eski mesajlarda 0 yerine “Kullanılamıyor” görünür</string>
-	<key>Accesso: il collegamento non viene più cancellato al primo rifiuto del server, solo se si ripete</key>
-	<string>Giriş: bağlantı artık sunucunun ilk reddinde silinmez, yalnızca tekrarlanırsa</string>
-	<key>Reazioni, voti dei sondaggi e modifiche inviati con gli stessi attributi dei client ufficiali</key>
-	<string>Tepkiler, anket oyları ve düzenlemeler resmi istemcilerle aynı özelliklerle gönderilir</string>
-	<key>Non disponibile per i messaggi vecchi</key>
-	<string>Eski mesajlar için kullanılamıyor</string>
-	<key>Il server ha rifiutato l'accesso: riprovo tra poco.</key>
-	<string>Sunucu girişi reddetti: birazdan yeniden denenecek.</string>
-	<key>Quando torna il Wi-Fi o la rete l'app si ricollega e sincronizza da sola i messaggi mancanti</key>
-	<string>Wi-Fi veya ağ geri geldiğinde uygulama yeniden bağlanır ve kaçırılan mesajları kendiliğinden eşitler</string>
-	<key>Menzione in uno stato: ora vedi "Ti ha menzionato in uno stato" invece di messaggio incompatibile</key>
-	<string>Durum etiketleri: uyumsuz mesaj yerine artık “Seni bir durumda etiketledi” görünür</string>
-	<key>Stati: le miniature hanno tutte la stessa dimensione</key>
-	<string>Durumlar: tüm küçük resimler artık aynı boyutta</string>
-	<key>📣 Ti ha menzionato in uno stato</key>
-	<string>📣 Seni bir durumda etiketledi</string>
-	<key>Versione 1.0.3</key>
-	<string>Sürüm 1.0.3</string>
-	<key>Versione 1.0.4</key>
-	<string>Sürüm 1.0.4</string>
-	<key>Versione 1.0.5</key>
-	<string>Sürüm 1.0.5</string>
-	<key>Registro connessione sempre visibile in Impostazioni: serve per segnalare i problemi</key>
-	<string>Bağlantı günlüğü Ayarlar'da her zaman görünür: sorun bildirmek için kullanın</string>
-	<key>Stati: trascina verso il basso per aggiornare e scaricare quelli nuovi</key>
-	<string>Durumlar: yenilemek ve yenileri almak için aşağı çekin</string>
-	<key>Menzione in uno stato: appare come scheda con anteprima e toccandola si apre lo stato</key>
-	<string>Durumda bahsedilme: önizlemeli kart olarak görünür, dokunursanız durum açılır</string>
-	<key>Risposte e citazioni restano anche dopo aver chiuso l'app</key>
-	<string>Yanıtlar ve alıntılar uygulama kapatıldıktan sonra da korunur</string>
-	<key>Chat: il titolo resta sempre "Chats", la sincronizzazione avviene comunque</key>
-	<string>Sohbetler: başlık her zaman "Chats" kalır; senkronizasyon yine de çalışır</string>
-	<key>Tema classic: tolti i riquadri quadrati dietro le bolle</key>
-	<string>Klasik tema: balonların arkasındaki kare çerçeveler kaldırıldı</string>
-	<key>Accesso: il registro annota se le credenziali vengono salvate, per risolvere il problema su alcuni iPhone</key>
-	<string>Giriş: günlük, bilgilerin kaydedilip kaydedilmediğini not eder; bazı iPhone'lardaki sorunu çözmek için</string>
-	<key>Stato di %@</key>
-	<string>%@ kişisinin durumu</string>
-	<key>@ Hai ricevuto una menzione.</key>
-	<string>@ Bahsedildiniz.</string>
-	<key>Lo stato non è più disponibile (dura 24 ore).</key>
-	<string>Durum artık mevcut değil (24 saat sürer).</string>
-	<key>Messaggi in coda: dopo una pausa o una notte l'app scarica tutti i messaggi arrivati nel frattempo</key>
-	<string>Bekleyen mesajlar: bir ara veya geceden sonra uygulama bu sürede gelen tüm mesajları indirir</string>
-	<key>Stati: i nuovi stati dei contatti arrivano di nuovo (il server li invia in un formato nuovo)</key>
-	<string>Durumlar: kişilerinizin yeni durumları yine geliyor (sunucu artık yeni bir biçimde gönderiyor)</string>
+	<key>Stati: il like (cuore) ora arriva davvero alla persona, inviato come fanno le app ufficiali</key>
+	<string>Durumlar: beğeni (kalp) artık gerçekten kişiye ulaşıyor, resmî uygulamalar gibi gönderiliyor</string>
+	<key>Personalizza durante la sincronizzazione: pulsante rifatto, non si sovrappone più al testo</key>
+	<string>Senkronizasyon sırasında Özelleştir: yeni düğme, artık metinle çakışmıyor</string>
+	<key>Sincronizzazione: meno download in parallelo e nessun nuovo tentativo sui file scaduti (meno crash su dispositivi con poca memoria)</key>
+	<string>Senkronizasyon: daha az paralel indirme ve süresi dolmuş dosyalarda yeniden deneme yok (az belleği olan cihazlarda daha az çökme)</string>
+	<key>Tutti i media: griglia sistemata, niente più spazi vuoti</key>
+	<string>Tüm medya: ızgara düzeltildi, boş boşluk yok</string>
+	<key>Chat: scorrimento senza micro-scatti (gli aggiornamenti aspettano che ti fermi)</key>
+	<string>Sohbetler: mikro takılmasız kaydırma (güncellemeler durana kadar bekler)</string>
+	<key>Foto della cronologia: non si scaricano più; restano quelle inviate o ricevute dopo l'accesso, da qui o da un altro telefono</key>
+	<string>Geçmiş fotoğrafları: artık indirilmiyor; girişten sonra gönderilen veya alınan fotoğraflar kalır, buradan veya başka telefondan</string>
+	<key>Chat: corretta la scritta "Apri" che compariva a caso da sola sull'iPad mentre scrivi</key>
+	<string>Sohbetler: iPad'de yazarken rastgele beliren "Aç" yazısı düzeltildi</string>
+	<key>Messaggi scritti dal telefono: ora mostrano due spunte, non più una sola</key>
+	<string>Telefonda yazılan mesajlar: artık tek değil iki tik gösteriyor</string>
+	<key>Ritaglio foto: ora si trascinano anche i lati, maniglie più grandi e ritaglio iniziale visibile</key>
+	<string>Fotoğraf kırpma: kenarlar da sürüklenebilir, daha büyük tutamaçlar ve görünür başlangıç kırpması</string>
+	<key>Fotocamera: la foto scattata ora si invia subito, il ritaglio resta solo per le foto già esistenti</key>
+	<string>Kamera: yeni çekilen fotoğraf hemen gönderilir, kırpma yalnızca mevcut fotoğraflar içindir</string>
+	<key>Ritaglio foto: parte dall'intera foto, poi trascini angoli e lati; il tasto Reimposta torna all'intera foto</key>
+	<string>Fotoğraf kırpma: tüm fotoğrafla başlar, sonra köşeleri ve kenarları sürükle; Sıfırla düğmesi tüm fotoğrafa döner</string>
+	<key>Reimposta</key>
+	<string>Sıfırla</string>
+	<key>Foto nelle chat: non restano più grigie, si caricano quando apri la chat</key>
+	<string>Sohbetlerdeki fotoğraflar: artık gri kalmıyor, sohbeti açınca yükleniyor</string>
+	<key>Ritaglio foto: angoli e lati ora si spostano subito al tocco</key>
+	<string>Fotoğraf kırpma: köşeler ve kenarlar dokununca hemen hareket ediyor</string>
+	<key>Dopo un aggiornamento: l'avviso "WhatsApp rifiuta l'accesso" non compare più subito, solo se il problema dura oltre 15 minuti</key>
+	<string>Güncellemeden sonra: "WhatsApp girişi reddediyor" uyarısı artık hemen çıkmıyor, yalnızca sorun 15 dakikadan uzun sürerse</string>
+	<key>Ritaglio foto: ora si spostano anche le maniglie in alto (la foto ha dei margini)</key>
+	<string>Fotoğraf kırpma: üstteki tutamaçlar da artık hareket ediyor (fotoğrafın kenar boşlukları var)</string>
+	<key>Novità e correzioni: il titolo non mostra più il numero «1.0»</key>
+	<string>Yenilikler ve düzeltmeler: başlık artık «1.0» numarasını göstermiyor</string>
+	<key>Versione 1.0.7</key>
+	<string>Sürüm 1.0.7</string>
+	<key>Stato: il «+» di «Aggiungi al mio status» è ora disegnato e ben centrato</key>
+	<string>Durum: «Durumuma ekle» içindeki «+» artık çizili ve tam ortalı</string>
+	<key>Blocco contatti: chiede conferma e il blocco ora vale anche sui server di WhatsApp; i messaggi di un contatto bloccato non compaiono più</key>
+	<string>Kişi engelleme: onay ister ve engel artık WhatsApp sunucularında da geçerli; engellenen kişinin mesajları artık görünmez</string>
+	<key>Bloccare questo contatto?</key>
+	<string>Bu kişi engellensin mi?</string>
+	<key>Non riceverai più i suoi messaggi e le sue chiamate.</key>
+	<string>Artık mesajlarını ve aramalarını almayacaksın.</string>
+	<key>Blocca</key>
+	<string>Engelle</string>
+	<key>Connessione più stabile: le conferme di lettura partono a intervalli e non più a raffica, così il server non chiude la connessione</key>
+	<string>Daha kararlı bağlantı: okundu bilgileri art arda değil aralıklı gönderilir, böylece sunucu bağlantıyı kapatmaz</string>
+	<key>Sblocco contatti: se il server non risponde l'app riprova in altri formati</key>
+	<string>Kişi engelini kaldırma: sunucu yanıt vermezse uygulama başka biçimlerle yeniden dener</string>
+	<key>Dopo un aggiornamento l'app ricontrolla il login salvato prima di mostrare la schermata iniziale</key>
+	<string>Güncellemeden sonra uygulama karşılama ekranını göstermeden önce kayıtlı girişi yeniden kontrol eder</string>
+	<key>Stile iMessage: terza opzione in «Stile delle bolle», con le foto senza bordo colorato</key>
+	<string>iMessage stili: «Balon stili»nde üçüncü seçenek, renkli çerçevesiz fotoğraflarla</string>
+	<key>Foto e video si scaricano anche sui vecchi iPhone con certificati datati (errore SSL)</key>
+	<string>Fotoğraflar ve videolar eski sertifikalı eski iPhone'larda da iniyor (SSL hatası)</string>
+	<key>Elenco gruppi applicato in un colpo solo: la sincronizzazione non si blocca più su iPhone 4/4S</key>
+	<string>Grup listesi tek seferde uygulanır: senkronizasyon artık iPhone 4/4S'te donmaz</string>
+	<key>Dopo un riavvio i messaggi arrivati nel frattempo compaiono subito, senza dover scrivere prima</key>
+	<string>Yeniden başlatmadan sonra bu sürede gelen mesajlar önce yazmadan hemen görünür</string>
+	<key>Accesso rifiutato dal server: l'app aspetta di più prima di riprovare</key>
+	<string>Sunucu girişi reddetti: uygulama yeniden denemeden önce daha uzun bekler</string>
+	<key>L'aggiornamento chiude la vecchia copia dell'app, così non ci sono due connessioni in conflitto</key>
+	<string>Güncelleme eski uygulama kopyasını kapatır, böylece iki çakışan bağlantı olmaz</string>
+	<key>Nel registro di diagnostica i numeri di telefono sono nascosti</key>
+	<string>Telefon numaraları tanılama günlüğünde gizlenir</string>
+	<key>Cydia: la revisione 1.0.7-126 compare come aggiornamento</key>
+	<string>Cydia: 1.0.7-126 revizyonu güncelleme olarak görünür</string>
+	<key>Stile iMessage vero (come iOS 6): bolle azzurre e grigie con coda, testo nero, sfondo iMessage applicato in automatico (tornando ad un altro stile rimetti lo sfondo di prima) e foto senza bordo colorato</key>
+	<string>Gerçek iMessage stili (iOS 6 gibi): kuyruklu açık mavi ve gri balonlar, siyah metin, iMessage arka planı otomatik uygulanır (başka stile geçince önceki arka plan geri gelir) ve renkli çerçevesiz fotoğraflar</string>
+	<key>Aggiornamento da Cydia: il servizio in background viene fermato durante l'installazione, così la vecchia copia non si ricollega con lo stesso login</key>
+	<string>Cydia'dan güncelleme: kurulum sırasında arka plan hizmeti durdurulur, böylece eski kopya aynı girişle yeniden bağlanmaz</string>
+	<key>Accesso rifiutato dal server: l'app aspetta sempre di più prima di riprovare, senza insistere a raffica</key>
+	<string>Sunucu girişi reddetti: uygulama yeniden denemeden önce giderek daha uzun bekler, art arda ısrar etmez</string>
+	<key>Sondaggi: accanto a ogni opzione compaiono le foto profilo di chi ha votato</key>
+	<string>Anketler: her seçeneğin yanında oy verenlerin profil fotoğrafları görünür</string>
+	<key>Gruppi: toccando la foto profilo accanto a un messaggio si apre la scheda di quella persona, con il tasto «Scrivi» per aprire la chat privata</key>
+	<string>Gruplar: bir mesajın yanındaki profil fotoğrafına dokunmak kişinin bilgilerini açar, özel sohbet için «Yaz» düğmesiyle</string>
+	<key>Scrivi</key>
+	<string>Yaz</string>
+	<key>Diagnostica: se l'app si blocca per più di mezzo secondo, il registro scrive per quanto e cosa stava facendo, così si può trovare la causa</key>
+	<string>Tanılama: uygulama yarım saniyeden uzun donarsa, günlük süreyi ve ne yaptığını kaydeder, böylece neden bulunabilir</string>
+	<key>Arresto improvviso (SIGNAL 11): gli invii verso il server ora avvengono uno alla volta, così non si corrompe la memoria</key>
+	<string>Ani çökme (SIGNAL 11): sunucuya gönderimler artık tek tek yapılır, bellek bozulmaz</string>
+	<key>Salvataggio chat: se la cartella Documenti rifiuta la scrittura (errore «Cocoa error 4») l'app prova altri metodi e una cartella alternativa, e scrive nel registro il motivo</key>
+	<string>Sohbetleri kaydetme: Belgeler klasörü yazmayı reddederse («Cocoa error 4») uygulama başka yöntemleri ve alternatif bir klasörü dener, nedenini günlüğe yazar</string>
+	<key>Il tasto «Scrivi» nella scheda del contatto ha ora l'icona di un fumetto, non più quella del telefono</key>
+	<string>Kişi bilgisindeki «Yaz» düğmesi artık telefon yerine konuşma balonu simgesine sahip</string>
+	<key>Icona di Cydia con gli angoli arrotondati</key>
+	<string>Köşeleri yuvarlatılmış Cydia simgesi</string>
+	<key>Meno memoria usata dalle foto sui dispositivi con 512 MB (iPad mini, iPhone 4/4S): iOS non chiude più l'app per memoria esaurita</key>
+	<string>512 MB cihazlarda (iPad mini, iPhone 4/4S) fotoğraflar daha az bellek kullanır: iOS uygulamayı artık bellek bittiği için kapatmaz</string>
+	<key>Download di foto e video: corretto un blocco dell'app con CPU al 100% quando il server non rispondeva</key>
+	<string>Fotoğraf ve video indirme: sunucu yanıt vermediğinde CPU'nun %100 olduğu donma düzeltildi</string>
+	<key>Stile iMessage tolto per ora: non somigliava abbastanza a quello vero di iOS 6</key>
+	<string>iMessage stili şimdilik kaldırıldı: gerçek iOS 6 stiline yeterince benzemiyordu</string>
+	<key>Licenza: il codice resta visibile per trasparenza ma non è più GPL, è «source available» (tutti i diritti riservati)</key>
+	<string>Lisans: kod şeffaflık için görünür kalır ama artık GPL değil, kaynak erişilebilir (tüm hakları saklıdır)</string>
+	<key>Seleziona</key>
+	<string>Seç</string>
+	<key>Inoltra</key>
+	<string>İlet</string>
+	<key>Salvati %d elementi nella galleria.</key>
+	<string>%d öğe galeriye kaydedildi.</string>
+	<key>Salvati %d su %d. Controlla l'accesso alle foto in Impostazioni → Privacy.</key>
+	<string>%d / %d kaydedildi. Ayarlar → Gizlilik bölümünde foto erişimini kontrol et.</string>
+	<key>Sondaggi: puoi votare più opzioni (tocca di nuovo per togliere il voto) e accanto al voto compare la tua foto profilo, non più una lettera</key>
+	<string>Anketler: birden fazla seçeneğe oy verebilirsin (oyu kaldırmak için tekrar dokun) ve oyunun yanında harf yerine profil fotoğrafın görünür</string>
+	<key>Reazioni: ora compare la tua foto profilo, non più una lettera</key>
+	<string>Tepkiler: artık harf yerine profil fotoğrafın görünüyor</string>
+	<key>Selezione multipla: tieni premuto un messaggio e scegli «Seleziona», poi tocca gli altri. Puoi salvare foto e video nella galleria, inoltrare o mettere la stella a tutti insieme</key>
+	<string>Çoklu seçim: bir mesaja uzun basıp “Seç” de, sonra diğerlerine dokun. Fotoğraf ve videoları galeriye kaydedebilir, hepsini birden iletebilir veya yıldızlayabilirsin</string>
+	<key>Scheda contatto: l'icona del tasto «Scrivi» non tocca più il testo</key>
+	<string>Kişi kartı: “Mesaj” düğmesinin simgesi artık metne değmiyor</string>
+	<key>Impostazioni &gt; News e correzioni mostra la versione giusta (1.0.8)</key>
+	<string>Ayarlar &gt; Yenilikler ve düzeltmeler artık doğru sürümü (1.0.8) gösteriyor</string>
+	<key>Termini di servizio: aggiunta la licenza del codice (codice pubblico solo per trasparenza, tutti i diritti riservati)</key>
+	<string>Kullanım koşulları: kaynak kod lisansı eklendi (kod yalnızca şeffaflık için açık, tüm hakları saklıdır)</string>
+	<key>Inoltrato</key>
+	<string>İletildi</string>
+	<key>Puoi scegliere al massimo %d opzioni.</key>
+	<string>En fazla %d seçenek seçebilirsin.</string>
+	<key>Seleziona una o più opzioni</key>
+	<string>Bir veya daha fazla seçenek seç</string>
+	<key>Messaggi inoltrati: sopra compare «Inoltrato», sia quando inoltri tu sia quando te lo inoltra un altro (per i testi lo vede anche chi lo riceve)</key>
+	<string>İletilen mesajlar: üstte “İletildi” görünür; hem sen iletince hem sana iletilince (metinlerde alıcı da görür)</string>
+	<key>Sondaggi: le barre dei voti sono tutte verdi; il voto segue il tipo di sondaggio (una sola scelta o più opzioni) e, se ne scegli più d'una, vengono spuntate tutte</key>
+	<string>Anketler: tüm oy çubukları yeşil; oy anket türüne uyar (tek seçim veya birden fazla) ve birden fazla seçince hepsi işaretlenir</string>
+	<key>Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora è più sicuro</key>
+	<string>Bekleme modundan sonra çökme (iPhone 5, iOS 10): arka planda uyanma artık daha güvenli</string>
 </dict>
 </plist>

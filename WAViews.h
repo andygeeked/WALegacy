@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 #import "WAModels.h"
 
@@ -18,6 +19,7 @@ NSString *WAClipText(WAMessage *m, NSString *t);
 + (CGFloat)heightForMessage:(WAMessage *)m width:(CGFloat)w;
 - (void)configure:(WAMessage *)m width:(CGFloat)w;
 - (BOOL)reactionHitAtPoint:(CGPoint)p inView:(UIView *)v;
+- (BOOL)avatarHitAtPoint:(CGPoint)p inView:(UIView *)v;       // tap on the sender picture next to a group message
 - (int)tileIndexAtPoint:(CGPoint)p inView:(UIView *)table;     // album tile under a point (table coordinates), or -1
 @end
 

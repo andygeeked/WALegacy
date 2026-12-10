@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // WACallVideo: video for calls on iOS 6 / armv7, tuned for A5/A6 CPUs.
 //   Capture: AVCaptureVideoDataOutput (BGRA) on a session the call screen already owns, 10 fps, longest side 192 px
 //   Codec:   JPEG per frame (ImageIO), ~4-7 kB per frame = 40-70 kbit/s. iOS 6 has no public H.264 encoder API (VideoToolbox is private until iOS 8);

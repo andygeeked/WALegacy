@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WASignal.h"
 #import "WANoise.h"
 #import "WACryptoCore.h"

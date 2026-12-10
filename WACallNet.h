@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // WACallNet: UDP transport for calls on iOS 6 / armv7.
 //   - STUN (RFC 5389) binding requests: server-reflexive address discovery + ICE-style connectivity checks
 //     (USERNAME, MESSAGE-INTEGRITY, FINGERPRINT), so the NAT pinhole is opened in both directions

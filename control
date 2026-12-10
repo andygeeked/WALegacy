@@ -1,6 +1,6 @@
 Package: com.andylabs.walegacy
 Name: WALegacy
-Version: 1.0.5
+Version: 1.0.8
 Architecture: iphoneos-arm
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
 Maintainer: AndyOldTech <WALEGACY@proton.me>
@@ -8,5 +8,5 @@ Author: AndyOldTech <WALEGACY@proton.me>
 Homepage: https://andygeeked.github.io/WALegacy/
 Depiction: https://andygeeked.github.io/WALegacy/repo/depiction.html
 Section: Applications
-Icon: file:///Applications/WALegacy.app/Icon@2x.png
+Icon: file:///Applications/WALegacy.app/CydiaIcon.png
 Depends: firmware (>= 6.0)

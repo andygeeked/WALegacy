@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 
 // First-run "Syncing Server..." screen (linen background, phone -> cloud animation). Used by the pairing flow and as overlay of the chat list during the initial sync.

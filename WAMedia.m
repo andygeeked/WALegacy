@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAMedia.h"
 #import "WANoise.h"
 #import "WACryptoCore.h"
@@ -7,6 +8,46 @@
 #import <ImageIO/ImageIO.h>
 #import <UIKit/UIKit.h>
 #import <CoreGraphics/CoreGraphics.h>
+
+// Old iOS versions miss newer root certificates, so downloads/uploads from the WhatsApp media servers fail with "a secure connection cannot be established".
+// Only when the system refuses the certificate (the challenge is raised only then) and only for WhatsApp hosts the connection is still allowed: the media files are end-to-end
+// encrypted and checked with a MAC, so a forged server cannot read or alter them.
+static BOOL WATrustedHost(NSString *h) { h = [h lowercaseString]; return [h hasSuffix:@".whatsapp.net"] || [h hasSuffix:@".whatsapp.com"] || [h hasSuffix:@".fbcdn.net"]; }
+static void WAAnswerTrust(NSURLAuthenticationChallenge *ch) {
+  NSURLProtectionSpace *ps = [ch protectionSpace];
+  if ([[ps authenticationMethod] isEqualToString:NSURLAuthenticationMethodServerTrust] && WATrustedHost([ps host]) && [ps serverTrust])
+    [[ch sender] useCredential:[NSURLCredential credentialForTrust:[ps serverTrust]] forAuthenticationChallenge:ch];
+  else [[ch sender] continueWithoutCredentialForAuthenticationChallenge:ch];
+}
+@interface WATrustConn : NSObject { NSMutableData *_data; NSHTTPURLResponse *_resp; NSError *_err; volatile BOOL _done; }
++ (NSData *)fetch:(NSURLRequest *)rq response:(NSHTTPURLResponse **)resp error:(NSError **)err;
+@end
+@implementation WATrustConn
+// Normal request first. Only when the old trust store rejects the certificate (SSL error) the request is repeated with a connection
+// that accepts WhatsApp's own hosts. The waiting is a plain sleep (no run loop), so it never keeps the CPU busy.
++ (NSData *)fetch:(NSURLRequest *)rq response:(NSHTTPURLResponse **)resp error:(NSError **)err {
+  NSURLResponse *r0 = nil; NSError *e0 = nil;
+  NSData *d0 = [NSURLConnection sendSynchronousRequest:rq returningResponse:&r0 error:&e0];
+  if (d0 && !e0) { if (resp) *resp = [r0 isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)r0 : nil; if (err) *err = nil; return d0; }
+  BOOL ssl = e0 && [[e0 domain] isEqualToString:NSURLErrorDomain] && (([e0 code] <= -1200 && [e0 code] >= -1206) || [e0 code] == -2000);
+  if (!ssl) { if (resp) *resp = nil; if (err) *err = e0; return nil; }
+  WATrustConn *t = [[WATrustConn alloc] init]; t->_data = [NSMutableData data];
+  NSURLConnection *c = [[NSURLConnection alloc] initWithRequest:rq delegate:t startImmediately:NO];
+  NSOperationQueue *oq = [[NSOperationQueue alloc] init]; [oq setMaxConcurrentOperationCount:1]; [c setDelegateQueue:oq]; [c start];
+  NSDate *dead = [NSDate dateWithTimeIntervalSinceNow:[rq timeoutInterval] > 0 ? [rq timeoutInterval] * 2 : 120];
+  while (!t->_done && [dead timeIntervalSinceNow] > 0) [NSThread sleepForTimeInterval:0.05];
+  if (!t->_done) { [c cancel]; t->_err = [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorTimedOut userInfo:nil]; t->_done = YES; }
+  [oq cancelAllOperations];
+  if (resp) *resp = t->_resp; if (err) *err = t->_err;
+  return t->_err ? nil : t->_data;
+}
+- (void)connection:(NSURLConnection *)c didReceiveAuthenticationChallenge:(NSURLAuthenticationChallenge *)ch { WAAnswerTrust(ch); }
+- (void)connection:(NSURLConnection *)c willSendRequestForAuthenticationChallenge:(NSURLAuthenticationChallenge *)ch { WAAnswerTrust(ch); }
+- (void)connection:(NSURLConnection *)c didReceiveResponse:(NSURLResponse *)r { _resp = [r isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)r : nil; [_data setLength:0]; }
+- (void)connection:(NSURLConnection *)c didReceiveData:(NSData *)d { if (!_done) [_data appendData:d]; }
+- (void)connection:(NSURLConnection *)c didFailWithError:(NSError *)e { _err = e; _done = YES; }
+- (void)connectionDidFinishLoading:(NSURLConnection *)c { _done = YES; }
+@end
 
 @implementation WAMedia
 
@@ -83,7 +124,7 @@ static NSData *Expand(NSData *mediaKey, NSString *info) {
       NSMutableURLRequest *rq = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:cu] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:60];
       [rq setValue:@"https://web.whatsapp.com" forHTTPHeaderField:@"Origin"];
       NSHTTPURLResponse *resp = nil; NSError *ne = nil;
-      NSData *enc = [NSURLConnection sendSynchronousRequest:rq returningResponse:&resp error:&ne];
+      NSData *enc = [WATrustConn fetch:rq response:&resp error:&ne];
       if (!enc) err = [NSString stringWithFormat:@"download fallito (%@): %@", [[NSURL URLWithString:cu] host], [ne localizedDescription] ? [ne localizedDescription] : @"rete"];
       else if ([resp statusCode] != 200) err = [NSString stringWithFormat:@"download: HTTP %ld", (long)[resp statusCode]];
       else {
@@ -112,7 +153,7 @@ static NSString *B64URL(NSData *d) {
   [rq setValue:@"application/octet-stream" forHTTPHeaderField:@"Content-Type"];
   [rq setValue:@"https://web.whatsapp.com" forHTTPHeaderField:@"Origin"];
   NSHTTPURLResponse *resp = nil; NSError *ne = nil;
-  NSData *body = [NSURLConnection sendSynchronousRequest:rq returningResponse:&resp error:&ne];
+  NSData *body = [WATrustConn fetch:rq response:&resp error:&ne];
   if (!body) { *err = [NSString stringWithFormat:@"upload fallito: %@", [ne localizedDescription] ? [ne localizedDescription] : @"rete"]; return nil; }
   if ([resp statusCode] != 200) { *err = [NSString stringWithFormat:@"upload: HTTP %ld", (long)[resp statusCode]]; return nil; }
   id j = [NSJSONSerialization JSONObjectWithData:body options:0 error:NULL];
@@ -186,5 +227,77 @@ static UIImage *ThumbFromSource(CGImageSourceRef src, int maxSide) {
   if (![path length]) return nil;
   UIImage *u = ThumbFromSource(CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], NULL), maxSide);
   return u ? u : [UIImage imageWithContentsOfFile:path];
+}
+@end
+
+
+@implementation WADocDownload {
+  NSDictionary *_media; NSMutableArray *_cands; NSUInteger _ci;
+  NSMutableData *_buf; NSURLConnection *_conn;
+  void (^_progress)(NSUInteger, NSUInteger); void (^_done)(NSData *, NSString *);
+  BOOL _paused, _finished; NSUInteger _expected; int _status;
+}
+@synthesize paused = _paused;
+- (NSUInteger)received { return [_buf length]; }
+- (NSUInteger)expected { return _expected; }
+- (id)initWithMedia:(NSDictionary *)media expected:(NSUInteger)expected progress:(void (^)(NSUInteger, NSUInteger))progress completion:(void (^)(NSData *, NSString *))done {
+  self = [super init];
+  if (self) {
+    _media = media; _expected = expected; _progress = [progress copy]; _done = [done copy]; _buf = [NSMutableData data];
+    _cands = [NSMutableArray array];
+    NSString *url = [media objectForKey:@"url"], *dp = [media objectForKey:@"directPath"];
+    if ([url length]) [_cands addObject:url];
+    if ([dp length]) { NSString *fb = [@"https://mmg.whatsapp.net" stringByAppendingString:dp]; if (![_cands containsObject:fb]) [_cands addObject:fb]; }
+  }
+  return self;
+}
+- (void)finishWith:(NSData *)plain error:(NSString *)err {
+  if (_finished) return; _finished = YES;
+  void (^d)(NSData *, NSString *) = _done; _done = nil; _progress = nil;
+  if (d) d(plain, err);
+}
+- (void)open {
+  if (_finished) return;
+  if (_ci >= [_cands count]) { [self finishWith:nil error:@"nessun indirizzo di download"]; return; }
+  NSMutableURLRequest *rq = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[_cands objectAtIndex:_ci]] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:60];
+  [rq setValue:@"https://web.whatsapp.com" forHTTPHeaderField:@"Origin"];
+  if ([_buf length] > 0) [rq setValue:[NSString stringWithFormat:@"bytes=%lu-", (unsigned long)[_buf length]] forHTTPHeaderField:@"Range"];
+  _conn = [[NSURLConnection alloc] initWithRequest:rq delegate:self startImmediately:NO];
+  [_conn scheduleInRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
+  [_conn start];
+}
+- (void)start { _paused = NO; [self open]; }
+- (void)pause { if (_finished || _paused) return; _paused = YES; [_conn cancel]; _conn = nil; }
+- (void)resume { if (_finished || !_paused) return; _paused = NO; [self open]; }
+- (void)cancel { if (_finished) return; [_conn cancel]; _conn = nil; _buf = nil; [self finishWith:nil error:@"__cancelled"]; }
+- (void)tryNextOr:(NSString *)err {
+  _conn = nil;
+  if (_ci + 1 < [_cands count]) { _ci++; _buf = [NSMutableData data]; [self open]; return; }
+  [self finishWith:nil error:err];
+}
+- (void)connection:(NSURLConnection *)c didReceiveResponse:(NSURLResponse *)r {
+  if (c != _conn) return;
+  NSHTTPURLResponse *h = (NSHTTPURLResponse *)r; _status = (int)[h statusCode];
+  if (_status == 200) { [_buf setLength:0]; if ([h expectedContentLength] > 0) _expected = (NSUInteger)[h expectedContentLength]; }
+  else if (_status == 206) { NSUInteger cl = (NSUInteger)[h expectedContentLength]; if ([h expectedContentLength] > 0) _expected = [_buf length] + cl; }
+  else { [_conn cancel]; [self tryNextOr:[NSString stringWithFormat:@"download: HTTP %d", _status]]; }
+}
+- (void)connection:(NSURLConnection *)c didReceiveData:(NSData *)d {
+  if (c != _conn || (_status != 200 && _status != 206)) return;
+  [_buf appendData:d]; if (_progress) _progress([_buf length], _expected);
+}
+- (void)connection:(NSURLConnection *)c didReceiveAuthenticationChallenge:(NSURLAuthenticationChallenge *)ch { WAAnswerTrust(ch); }
+- (void)connection:(NSURLConnection *)c willSendRequestForAuthenticationChallenge:(NSURLAuthenticationChallenge *)ch { WAAnswerTrust(ch); }
+- (void)connection:(NSURLConnection *)c didFailWithError:(NSError *)e {
+  if (c != _conn) return;
+  [self tryNextOr:[NSString stringWithFormat:@"download fallito: %@", [e localizedDescription] ? [e localizedDescription] : @"rete"]];
+}
+- (void)connectionDidFinishLoading:(NSURLConnection *)c {
+  if (c != _conn) return;
+  _conn = nil; NSData *enc = _buf; _buf = nil;
+  dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+    NSString *e2 = nil; NSData *plain = [WAMedia decrypt:enc mediaKey:[_media objectForKey:@"mediaKey"] kind:[_media objectForKey:@"kind"] error:&e2];
+    dispatch_async(dispatch_get_main_queue(), ^{ [self finishWith:plain error:(plain ? nil : (e2 ? e2 : @"decifratura fallita"))]; });
+  });
 }
 @end

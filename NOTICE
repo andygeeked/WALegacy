@@ -1,13 +1,6 @@
 WALegacy - unofficial WhatsApp companion client for iOS 6
-Copyright (C) 2026 andygeeked (created by AndyOldTech)
+Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the
-GNU General Public License as published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
-even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
-Public License (LICENSE) for more details.
-
-Modified versions must keep this notice, state that they were changed, and be released under the
-same licence with their source code.
+The source code is public only for transparency (so that anyone can check what the app does). It is NOT free or
+open-source software: you may read it, but you may not copy, modify or redistribute it without the author's written
+permission. See LICENSE for the exact terms. Third-party components keep their own licences (THIRD_PARTY_LICENSES.md).

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WACallManager.h"
 #import "WACallNet.h"
 #import "WACallAudio.h"

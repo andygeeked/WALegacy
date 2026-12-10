@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 #import "WAModels.h"
 
@@ -8,6 +9,7 @@
 
 // Contact / group info screen opened by the (i) button in a chat.
 @interface ContactInfoViewController : UITableViewController
+@property (nonatomic) BOOL writeShortcut;           // opened from a group: the first button writes to this person
 - (id)initWithChat:(WAChat *)chat;
 @end
 
@@ -35,4 +37,9 @@
 // closes by itself after the last one.
 @interface StatusPlayerViewController : UIViewController
 - (id)initWithStatuses:(NSArray *)statuses startIndex:(NSUInteger)start;
+@end
+
+// Crop screen for a single photo: drag the corners to resize, drag inside to move. done(nil) = cancelled.
+@interface WAPhotoCropViewController : UIViewController
+- (id)initWithImage:(UIImage *)img done:(void (^)(UIImage *cropped))done;
 @end

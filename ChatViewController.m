@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "ChatViewController.h"
 #import "WAUI.h"
 #import "WAViews.h"
@@ -346,11 +347,14 @@ static NSString *DocMimeFor(NSString *name) {
   NSUInteger _winLimit, _winLastN; BOOL _winLoading;          // only the newest messages are laid out at first: opening a long chat was slow
   UIImageView *_wpView;
   WAMessage *_editTarget; UIView *_searchBox; UISearchBar *_sbar; NSArray *_hits; NSInteger _hitPos;
+  WAMessage *_dlMsg;                                        // document whose download sheet is open
   UIDocumentInteractionController *_dic;                    // keeps the document preview / "Open in..." controller alive
   WAChat *_chat;
   UITableView *_table;
   NSArray *_items;             // messages interleaved with transient date-separator rows
   UIView *_bar, *_replyBar, *_unknownBar, *_blockBar;
+  BOOL _selMode; NSMutableArray *_sel; UIToolbar *_selBar; UILabel *_selCount;   // multi-select mode
+  NSMutableArray *_saveQueue; NSInteger _saveTotal, _saveFail;                    // batch save to the gallery
   UIButton *_emojiBtn;
   WAEmojiPanel *_emojiPanel;
   BOOL _emojiOn;
@@ -758,6 +762,7 @@ static UIImage *SearchGlyph(void) {
   [WAUI setCurrentChat:_chat.chatId];
   [super viewWillAppear:animated];
   [WAStore shared].openChatId = _chat.chatId;
+  [[WAStore shared] loadPhotosForChat:_chat];
   { UIImage *wp = [WASettings chatWallpaperForId:_chat.chatId]; _wpView.image = wp; _wpView.hidden = (wp == nil); }
   _chat.unread = 0;
   [self rebuildItems];
@@ -778,6 +783,7 @@ static UIImage *SearchGlyph(void) {
 - (void)viewDidAppear:(BOOL)animated {
   [super viewDidAppear:animated];
   [UIView animateWithDuration:0.15 animations:^{ _titleBox.alpha = 1; }];
+  if ([UIApplication sharedApplication].applicationState == UIApplicationStateActive) [[WAPairing live] sendReadForChat:_chat];
 }
 
 - (void)refreshStatus { _statusLabel.text = [self statusLine]; }
@@ -894,6 +900,9 @@ static UIImage *SearchGlyph(void) {
 }
 
 - (void)blockUnknown {
+  UIAlertView *a = [[UIAlertView alloc] initWithTitle:WAT(@"Bloccare questo contatto?") message:WAT(@"Non riceverai più i suoi messaggi e le sue chiamate.") delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Blocca"), nil]; a.tag = 7702; [a show];      // ask first; the real block happens in alertView:clickedButtonAtIndex:
+}
+- (void)doBlockUnknown {
   [WASettings setBlocked:YES name:_chat.name phone:_chat.phone];
   [self setUnknownVisible:NO];
   [self updateBlockedBar];
@@ -909,6 +918,7 @@ static UIImage *SearchGlyph(void) {
   CGFloat uh = _unknownShown ? kUnknownH : 0;
   CGFloat barY = h - kBarH - _kbOver;
   _bar.frame = CGRectMake(0, barY, w, kBarH);
+  if (_selBar) _selBar.frame = _bar.frame;
   _replyBar.frame = CGRectMake(0, barY - rh, w, rh);
   _unknownBar.frame = CGRectMake(0, 0, w, uh);
   _table.frame = CGRectMake(0, uh, w, MAX(0, barY - rh - uh));          // never extends under the input bar / reply bar
@@ -963,6 +973,12 @@ static BOOL sSwipeDeleting;
 }
 - (void)storeChangedNow {
   if (sSwipeDeleting) return;
+  if (_table && (_table.dragging || _table.decelerating)) {       // never rebuild or reload while the finger scrolls: that was the micro-stutter; redo it once the list is still
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(storeChangedNow) object:nil];
+    [self performSelector:@selector(storeChangedNow) withObject:nil afterDelay:0.4];
+    return;
+  }
+  if (self.isViewLoaded && self.view.window && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) [[WAPairing live] sendReadForChat:_chat];
   [self updateBlockedBar];
   if (![[WAStore shared].chats containsObject:_chat]) {          // this chat was deleted from the list
     AppDelegate *ad = (AppDelegate *)[UIApplication sharedApplication].delegate;
@@ -1069,6 +1085,8 @@ static BOOL sSwipeDeleting;
   if (!c) c = [[WAMessageCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"m"];
   WAMessage *m = [self itemAtRow:ip.row];
   if (m) [c configure:m width:t.bounds.size.width];
+  c.contentView.userInteractionEnabled = !_selMode;          // while selecting, the whole row takes the tap
+  c.contentView.backgroundColor = (_selMode && m && [_sel containsObject:m]) ? [UIColor colorWithRed:0.20 green:0.50 blue:1.0 alpha:0.30] : [UIColor clearColor];
   return c;
 }
 
@@ -1102,6 +1120,7 @@ static BOOL sSwipeDeleting;
   [_field resignFirstResponder];
   WAMessage *m = [self itemAtRow:ip.row];
   if (!m || m.kind == WAKindDate || m.kind == WAKindSystem) return;
+  if (_selMode) { [self toggleSelect:m]; return; }
   // Slight delay so a double-tap (reaction) can cancel the single-tap action.
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
   [self performSelector:@selector(openMessage:) withObject:m afterDelay:0.3];
@@ -1132,6 +1151,18 @@ static BOOL Owned(WAChat *c, WAMessage *m) { return m.kind == WAKindAlbum ? ([m.
 - (void)openMessage:(WAMessage *)m {
   if (m.kind == WAKindAlbum) { if (Owned(_chat, m)) [self openAlbum:m]; return; }
   if (![_chat.messages containsObject:m]) return;
+  if (_chat.isGroup && !m.outgoing && [m.senderPhone length]) {      // tap on the sender picture: that person's info, with a shortcut to write to them
+    NSIndexPath *aip = [_table indexPathForRowAtPoint:_lastTap]; WAMessageCell *ac = aip ? (WAMessageCell *)[_table cellForRowAtIndexPath:aip] : nil;
+    if ([ac respondsToSelector:@selector(avatarHitAtPoint:inView:)] && [ac avatarHitAtPoint:_lastTap inView:_table]) {
+      WAChat *pc = [[WAStore shared] chatForPhone:m.senderPhone create:NO];
+      if (!pc) {                                                  // no private chat yet: show the info of a temporary one, nothing is added to the chat list until "Scrivi" is tapped
+        NSString *ph = m.senderPhone, *cn = [WAContacts nameForPhone:ph];
+        pc = [[WAChat alloc] init]; pc.chatId = [@"tmp" stringByAppendingString:ph]; pc.phone = ph; pc.messages = [NSMutableArray array];
+        pc.name = cn ? cn : ([m.senderName length] ? m.senderName : [@"+" stringByAppendingString:ph]);
+      }
+      if (pc) { [_field resignFirstResponder]; ContactInfoViewController *civ = [[ContactInfoViewController alloc] initWithChat:pc]; civ.writeShortcut = YES; [self.navigationController pushViewController:civ animated:YES]; return; }
+    }
+  }
   if (!m.outgoing && m.replyStatus && [m.replyId length]) {         // status mention: tap opens that status
     WAStatus *hit = nil; for (WAStatus *ws in [WAStatusStore shared].items) if ([ws.sid isEqualToString:m.replyId]) { hit = ws; break; }
     if (hit) {
@@ -1162,6 +1193,11 @@ static BOOL Owned(WAChat *c, WAMessage *m) { return m.kind == WAKindAlbum ? ([m.
     [self presentMoviePlayerViewControllerAnimated:mv];
   } else if (m.kind == WAKindDocument) {
     NSString *fp = [m docFullPath];
+    if (!fp && m.dlBusy && m.docTask) {                                  // downloading: pause / resume / cancel
+      _dlMsg = m;
+      UIActionSheet *as = [[UIActionSheet alloc] initWithTitle:m.docName delegate:self cancelButtonTitle:WAT(@"Continua") destructiveButtonTitle:WAT(@"Annulla download") otherButtonTitles:(m.docPaused ? WAT(@"Riprendi") : WAT(@"Pausa")), nil];
+      as.tag = 7790; [as showInView:self.view]; return;
+    }
     if (!fp) { [[WAPairing live] downloadDocument:m chat:_chat]; return; }
     _dic = [UIDocumentInteractionController interactionControllerWithURL:[NSURL fileURLWithPath:fp]];
     _dic.delegate = self; _dic.name = m.docName;
@@ -1316,6 +1352,7 @@ static NSString *Snippet(WAMessage *m) {
 
 - (void)swipeReply:(UIPanGestureRecognizer *)g {
   static UILabel *arrow = nil; static UIView *moving = nil; static NSIndexPath *sip = nil; static int dir = 0;
+  if (_selMode) return;
   CGFloat raw = [g translationInView:_table].x;
   if (g.state == UIGestureRecognizerStateBegan) {
     sip = [_table indexPathForRowAtPoint:[g locationInView:_table]];
@@ -1369,6 +1406,7 @@ static NSString *Snippet(WAMessage *m) {
 
 - (void)actionSheet:(UIActionSheet *)s clickedButtonAtIndex:(NSInteger)i {
   if (i == s.cancelButtonIndex) { if (s.tag == kSheetMessage || s.tag == kSheetDelete) _target = nil; return; }
+  if (s.tag == 7790) { WAMessage *dm = _dlMsg; _dlMsg = nil; if (!dm) return; if (i == s.destructiveButtonIndex) [[WAPairing live] cancelDocument:dm chat:_chat]; else if (dm.docPaused) [[WAPairing live] resumeDocument:dm chat:_chat]; else [[WAPairing live] pauseDocument:dm chat:_chat]; return; }
   if (s.tag == kSheetLinks) { if (i >= 0 && i < (NSInteger)[_links count]) [WALinkOpener open:[_links objectAtIndex:i]]; return; }
   if (s.tag == kSheetMessage) { [self messageMenuChose:[s buttonTitleAtIndex:i]]; return; }
   if (s.tag == kSheetClear) { if (i == s.destructiveButtonIndex) [[WAStore shared] clearChat:_chat]; return; }
@@ -1413,9 +1451,33 @@ static NSString *Snippet(WAMessage *m) {
   [self presentViewController:nav animated:YES completion:nil];
 }
 
+// One single photo can be cropped before it is sent.
+- (void)cropThenSend:(UIImage *)raw {
+  if (!raw) return;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(350 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+    WAPhotoCropViewController *cv = [[WAPhotoCropViewController alloc] initWithImage:raw done:^(UIImage *cropped) {
+      if (!cropped) return;
+      @autoreleasepool {
+        UIImage *img = [WAUI scaled:cropped max:1024]; if (!img) return;
+        WAMessage *m = [[WAMessage alloc] init]; m.kind = WAKindImage; m.outgoing = YES; m.image = img; m.date = [NSDate date]; [self deliver:m];
+      }
+    }];
+    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:cv];
+    nav.navigationBar.barStyle = UIBarStyleBlack;
+    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) nav.modalPresentationStyle = UIModalPresentationFormSheet;
+    if (self.presentedViewController) return;
+    [self presentViewController:nav animated:YES completion:nil];
+  });
+}
+
 - (void)sendAssets:(NSArray *)assets index:(NSUInteger)i {
   if (i >= [assets count]) return;
   ALAsset *a = [assets objectAtIndex:i];
+  if ([assets count] == 1 && ![[a valueForProperty:ALAssetPropertyType] isEqual:ALAssetTypeVideo]) {
+    CGImageRef r0 = [[a defaultRepresentation] fullScreenImage];
+    UIImage *one = r0 ? [UIImage imageWithCGImage:r0] : nil;
+    if (one) { [self cropThenSend:one]; return; }
+  }
   void (^next)(void) = ^{ dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(300 * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{ [self sendAssets:assets index:i + 1]; }); };
   if (![[a valueForProperty:ALAssetPropertyType] isEqual:ALAssetTypeVideo]) {
     @autoreleasepool {
@@ -1469,16 +1531,16 @@ static NSString *Snippet(WAMessage *m) {
   UIImage *raw = [info objectForKey:UIImagePickerControllerOriginalImage];
   NSString *mt = [info objectForKey:UIImagePickerControllerMediaType];
   NSURL *movie = [mt isEqualToString:@"public.movie"] ? [info objectForKey:UIImagePickerControllerMediaURL] : nil;
+  BOOL fromCamera = (p.sourceType == UIImagePickerControllerSourceTypeCamera);      // a photo just taken is sent as it is; only an existing photo can be cropped
   p.delegate = nil;
   void (^send)(void) = ^{
     if (movie) { [self sendVideoAtURL:movie]; return; }
     if (!raw) return;
     @autoreleasepool {
-      UIImage *img = [WAUI scaled:raw max:1024];
-      if (!img) return;
-      WAMessage *m = [[WAMessage alloc] init];
-      m.kind = WAKindImage; m.outgoing = YES; m.image = img; m.date = [NSDate date];
-      [self deliver:m];
+      if (fromCamera) {
+        UIImage *img = [WAUI scaled:raw max:1024];
+        if (img) { WAMessage *m = [[WAMessage alloc] init]; m.kind = WAKindImage; m.outgoing = YES; m.image = img; m.date = [NSDate date]; [self deliver:m]; }
+      } else [self cropThenSend:raw];
     }
   };
   if (_pop) {
@@ -1775,7 +1837,7 @@ static NSArray *Emojis(void) {
 }
 
 - (void)longPress:(UILongPressGestureRecognizer *)g {
-  if (g.state != UIGestureRecognizerStateBegan) return;
+  if (g.state != UIGestureRecognizerStateBegan || _selMode) return;
   NSIndexPath *ip = [_table indexPathForRowAtPoint:[g locationInView:_table]];
   WAMessage *m = ip ? [self itemAtRow:ip.row] : nil;
   if (!m || m.kind == WAKindSystem || m.kind == WAKindDate) return;
@@ -1794,6 +1856,7 @@ static NSArray *Emojis(void) {
     if ([LinksIn(m.text) count]) [s addButtonWithTitle:WAT(@"Apri link")];
     if (_chat.isGroup && m.outgoing) [s addButtonWithTitle:WAT(@"Info")];
   }
+  if (m.kind != WAKindUnsupported) [s addButtonWithTitle:WAT(@"Seleziona")];
   s.cancelButtonIndex = [s addButtonWithTitle:WAT(@"Cancel")];
   s.tag = kSheetMessage;
   s.actionSheetStyle = UIActionSheetStyleBlackTranslucent;
@@ -1815,6 +1878,7 @@ static NSArray *Emojis(void) {
   if (full) UIImageWriteToSavedPhotosAlbum(full, self, @selector(savedItem:didFinishSavingWithError:contextInfo:), NULL);
 }
 - (void)savedItem:(id)item didFinishSavingWithError:(NSError *)e contextInfo:(void *)c {
+  if (_saveTotal > 0) { if (e) _saveFail++; [self saveNext]; return; }       // part of a multiple save: one message at the end
   [WAUI alert:e ? WAT(@"Non salvato. Consenti l'accesso alle foto in Impostazioni \u2192 Privacy.") : WAT(@"Salvato nella galleria.")];
 }
 
@@ -1837,7 +1901,9 @@ static NSArray *Emojis(void) {
 - (void)messageMenuChose:(NSString *)title {
   WAMessage *m = _target;
   if (!m || !Owned(_chat, m)) { _target = nil; return; }
-  if ([title isEqualToString:WAT(@"Elimina")]) {
+  if ([title isEqualToString:WAT(@"Seleziona")]) {
+    _target = nil; [self enterSelectWith:m];
+  } else if ([title isEqualToString:WAT(@"Elimina")]) {
     dispatch_async(dispatch_get_main_queue(), ^{ [self askDeleteScope:m]; });   // after the first sheet is gone
   } else if ([title isEqualToString:WAT(@"Reply")]) {
     _target = nil;
@@ -1875,6 +1941,7 @@ static NSArray *Emojis(void) {
 }
 
 - (void)alertView:(UIAlertView *)a clickedButtonAtIndex:(NSInteger)i {
+  if (a.tag == 7702) { if (i != a.cancelButtonIndex) [self doBlockUnknown]; return; }
   if (a.tag != 7701) return;
   WAMessage *m = _editTarget; _editTarget = nil;
   if (i == a.cancelButtonIndex || !m || !Owned(_chat, m)) return;
@@ -1947,22 +2014,148 @@ static NSArray *Emojis(void) {
   WAChatPickerViewController *p = [[WAChatPickerViewController alloc] init];
   p.chatHandler = ^(WAChat *dest) {
     dest.archived = NO;
-    WAMessage *cp = [[WAMessage alloc] init];
-    [m ensureImage]; cp.kind = m.kind; cp.text = m.text; cp.image = m.image; cp.audioPath = m.audioPath;
-    cp.audioTitle = m.audioTitle; cp.audioArtist = m.audioArtist; cp.audioAlbum = m.audioAlbum; cp.duration = m.duration;
-    cp.latitude = m.latitude; cp.longitude = m.longitude;
-    cp.videoPath = m.videoPath; cp.contactName = m.contactName; cp.contactPhone = m.contactPhone; cp.contactSaved = m.contactSaved;
-    cp.docName = m.docName; cp.docMime = m.docMime; cp.docFile = m.docFile; cp.docSize = m.docSize;
-    cp.outgoing = YES; cp.date = [NSDate date];
-    [[WAConnection shared] sendMessage:cp inChat:dest];
+    [[WAConnection shared] sendMessage:[self forwardCopyOf:m] inChat:dest];
   };
   [self presentViewController:[[UINavigationController alloc] initWithRootViewController:p] animated:YES completion:nil];
+}
+
+- (WAMessage *)forwardCopyOf:(WAMessage *)m {
+  WAMessage *cp = [[WAMessage alloc] init];
+  [m ensureImage]; cp.kind = m.kind; cp.text = m.text; cp.image = m.image; cp.audioPath = m.audioPath;
+  cp.audioTitle = m.audioTitle; cp.audioArtist = m.audioArtist; cp.audioAlbum = m.audioAlbum; cp.duration = m.duration;
+  cp.latitude = m.latitude; cp.longitude = m.longitude;
+  cp.videoPath = m.videoPath; cp.contactName = m.contactName; cp.contactPhone = m.contactPhone; cp.contactSaved = m.contactSaved;
+  cp.docName = m.docName; cp.docMime = m.docMime; cp.docFile = m.docFile; cp.docSize = m.docSize;
+  cp.outgoing = YES; cp.date = [NSDate date]; cp.forwarded = YES;
+  return cp;
+}
+
+#pragma mark - multiple selection (long press > Seleziona)
+
+static BOOL CanSaveMsg(WAMessage *m) { return m.kind == WAKindImage && !m.sticker && ([m.videoPath length] || m.image || [m.mediaFile length]); }
+static BOOL CanForwardMsg(WAMessage *m) { return m.kind != WAKindUnsupported && m.kind != WAKindSystem && m.kind != WAKindDate; }
+
+// the selected messages in chat order, albums opened up into their photos
+- (NSArray *)selectedMessages {
+  NSMutableArray *out = [NSMutableArray array];
+  for (WAMessage *it in _items) {
+    if (![_sel containsObject:it]) continue;
+    if (it.kind == WAKindAlbum) [out addObjectsFromArray:it.albumItems]; else [out addObject:it];
+  }
+  return out;
+}
+
+- (void)enterSelectWith:(WAMessage *)m {
+  if (_selMode) return;
+  _selMode = YES; _sel = [NSMutableArray arrayWithObject:m];
+  [_field resignFirstResponder];
+  _selBar = [[UIToolbar alloc] initWithFrame:_bar.frame];
+  _selBar.barStyle = UIBarStyleBlackOpaque;
+  _selBar.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+  _selCount = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 34, 24)];
+  _selCount.backgroundColor = [UIColor clearColor]; _selCount.textColor = [UIColor whiteColor]; _selCount.textAlignment = NSTextAlignmentCenter;
+  _selCount.font = [UIFont boldSystemFontOfSize:16];
+  [self.view addSubview:_selBar];
+  [self refreshSelect];
+  [_table reloadData];
+}
+
+- (void)exitSelect {
+  if (!_selMode) return;
+  _selMode = NO; _sel = nil;
+  [_selBar removeFromSuperview]; _selBar = nil; _selCount = nil;
+  [_table reloadData];
+}
+
+- (void)toggleSelect:(WAMessage *)m {
+  if ([_sel containsObject:m]) [_sel removeObject:m]; else [_sel addObject:m];
+  if (![_sel count]) { [self exitSelect]; return; }
+  [self refreshSelect];
+  [_table reloadData];
+}
+
+- (void)refreshSelect {
+  NSArray *msgs = [self selectedMessages];
+  BOOL anySave = NO, anyFwd = NO, allStar = [msgs count] > 0;
+  for (WAMessage *x in msgs) { if (CanSaveMsg(x)) anySave = YES; if (CanForwardMsg(x)) anyFwd = YES; if (!x.starred) allStar = NO; }
+  _selCount.text = [NSString stringWithFormat:@"%d", (int)[msgs count]];
+  UIBarButtonItem *cancel = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Annulla") style:UIBarButtonItemStyleBordered target:self action:@selector(exitSelect)];
+  UIBarButtonItem *flex = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
+  UIBarButtonItem *flex2 = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
+  UIBarButtonItem *cnt = [[UIBarButtonItem alloc] initWithCustomView:_selCount];
+  UIBarButtonItem *save = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Salva") style:UIBarButtonItemStyleBordered target:self action:@selector(selSave)];
+  save.enabled = anySave;
+  UIBarButtonItem *fwd = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Inoltra") style:UIBarButtonItemStyleBordered target:self action:@selector(selForward)];
+  fwd.enabled = anyFwd;
+  UIBarButtonItem *star = [[UIBarButtonItem alloc] initWithTitle:allStar ? @"\u2606" : @"\u2605" style:UIBarButtonItemStyleBordered target:self action:@selector(selStar)];
+  [_selBar setItems:[NSArray arrayWithObjects:cancel, flex, cnt, flex2, save, fwd, star, nil] animated:NO];
+}
+
+- (void)selStar {
+  NSArray *msgs = [self selectedMessages]; if (![msgs count]) return;
+  BOOL allStar = YES; for (WAMessage *x in msgs) if (!x.starred) allStar = NO;
+  for (WAMessage *x in msgs) x.starred = !allStar;
+  [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:_chat];
+  [self exitSelect];
+  [self showToast:allStar ? WAT(@"Stella tolta") : WAT(@"\u2605 Messaggio con stella")];
+}
+
+- (void)selForward {
+  NSMutableArray *msgs = [NSMutableArray array];
+  for (WAMessage *x in [self selectedMessages]) if (CanForwardMsg(x)) [msgs addObject:x];
+  if (![msgs count] || self.presentedViewController) return;
+  WAChatPickerViewController *p = [[WAChatPickerViewController alloc] init];
+  p.chatHandler = ^(WAChat *dest) {
+    dest.archived = NO;
+    [self exitSelect];
+    NSUInteger i;
+    for (i = 0; i < [msgs count]; i++) {
+      WAMessage *cp = [self forwardCopyOf:[msgs objectAtIndex:i]];
+      if (i == 0) { [[WAConnection shared] sendMessage:cp inChat:dest]; continue; }
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)i * 400 * (int64_t)NSEC_PER_MSEC), dispatch_get_main_queue(), ^{      // one after the other, in order
+        [[WAConnection shared] sendMessage:cp inChat:dest];
+      });
+    }
+  };
+  [self presentViewController:[[UINavigationController alloc] initWithRootViewController:p] animated:YES completion:nil];
+}
+
+- (void)selSave {
+  NSMutableArray *q = [NSMutableArray array];
+  for (WAMessage *x in [self selectedMessages]) if (CanSaveMsg(x)) [q addObject:x];
+  if (![q count]) return;
+  _saveQueue = q; _saveTotal = [q count]; _saveFail = 0;
+  [self exitSelect];
+  [self saveNext];
+}
+
+// one item at a time (so a 512 MB device never holds many full-size photos at once); the result comes back in savedItem:
+- (void)saveNext {
+  while ([_saveQueue count]) {
+    WAMessage *m = [_saveQueue objectAtIndex:0]; [_saveQueue removeObjectAtIndex:0];
+    if ([m.videoPath length]) {
+      if ([[NSFileManager defaultManager] fileExistsAtPath:m.videoPath] && UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(m.videoPath)) {
+        UISaveVideoAtPathToSavedPhotosAlbum(m.videoPath, self, @selector(savedItem:didFinishSavingWithError:contextInfo:), NULL); return;
+      }
+    } else {
+      UIImage *full = nil;
+      if ([m.mediaFile length]) full = [UIImage imageWithContentsOfFile:[[WASettings documentsPath] stringByAppendingPathComponent:m.mediaFile]];
+      if (!full) { [m ensureImage]; full = m.image; }
+      if (full) { UIImageWriteToSavedPhotosAlbum(full, self, @selector(savedItem:didFinishSavingWithError:contextInfo:), NULL); return; }
+    }
+    _saveFail++;
+  }
+  NSInteger ok = _saveTotal - _saveFail, tot = _saveTotal;
+  _saveTotal = 0; _saveQueue = nil;
+  if (_saveFail == 0) [WAUI alert:[NSString stringWithFormat:WAT(@"Salvati %d elementi nella galleria."), (int)ok]];
+  else if (ok == 0) [WAUI alert:WAT(@"Non salvato. Consenti l'accesso alle foto in Impostazioni \u2192 Privacy.")];
+  else [WAUI alert:[NSString stringWithFormat:WAT(@"Salvati %d su %d. Controlla l'accesso alle foto in Impostazioni \u2192 Privacy."), (int)ok, (int)tot]];
 }
 
 #pragma mark - reactions (double-tap = heart, long press > React... = picker)
 
 - (void)doubleTap:(UITapGestureRecognizer *)g {
-  if (g.state != UIGestureRecognizerStateRecognized) return;
+  if (g.state != UIGestureRecognizerStateRecognized || _selMode) return;
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
   CGPoint p = [g locationInView:_table];
   NSIndexPath *ip = [_table indexPathForRowAtPoint:p];

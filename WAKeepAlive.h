@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 
 // Keeps the app running when it goes to the background, so WhatsApp messages keep arriving for hours (not only for the

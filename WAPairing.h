@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 
 // Multi-device ("companion") pairing over wss://web.whatsapp.com/ws/chat:
@@ -39,6 +40,12 @@
 - (void)subscribePresenceOf:(NSString *)digits;
 - (void)fetchAboutOf:(NSString *)digits;
 + (void)appendLog:(NSString *)s;
+- (void)pauseDocument:(WAMessage *)m chat:(WAChat *)c;
+- (void)resumeDocument:(WAMessage *)m chat:(WAChat *)c;
+- (void)cancelDocument:(WAMessage *)m chat:(WAChat *)c;
+- (BOOL)sendStatusLike:(NSString *)emoji statusId:(NSString *)sid author:(NSString *)phone;     // heart on a status
+- (void)relinkNow;                                                     // erase the saved login on purpose and show the QR code
+- (void)sendReadForChat:(WAChat *)c;                                // blue ticks for the other person (chat on screen)
 - (void)rejectCall:(NSString *)cid creator:(NSString *)creator;
 - (void)resumePendingMedia;
 - (void)downloadDocument:(WAMessage *)m chat:(WAChat *)c;     // tap on a document bubble: download + decrypt + save to Documents/WALegacy Downloads

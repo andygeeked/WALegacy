@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAUI.h"
 #import "SocketManager.h"
 #import "WACrypto.h"

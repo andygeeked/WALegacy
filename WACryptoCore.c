@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #include "WACryptoCore.h"
 #include "Curve25519.h"
 #include <CommonCrypto/CommonCryptor.h>

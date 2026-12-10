@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 
 // Phase 1 diagnostics: TLS 1.2 via SecureTransport + WebSocket upgrade + real Noise XX handshake step

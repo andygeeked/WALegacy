@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "MediaViewControllers.h"
 #import <AudioToolbox/AudioToolbox.h>
 #import "WAUI.h"

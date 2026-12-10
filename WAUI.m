@@ -1,4 +1,6 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAUI.h"
+#import "WAModels.h"
 #import <CoreText/CoreText.h>
 #import <QuartzCore/QuartzCore.h>
 
@@ -134,8 +136,9 @@ static void ThemeWalk(UIViewController *vc, UIColor *tint, int depth) {
 
 // 50x40 point bubble with a pointer tail at the bottom corner. Tail side: right = outgoing, left = incoming.
 // Cap insets keep the rounded corners and the tail in the fixed (unstretched) regions.
+static int sBubR;                       // non-zero: corner radius override (iMessage style)
 + (UIImage *)bubbleTop:(UIColor *)top bottom:(UIColor *)bot border:(UIColor *)border tailRight:(BOOL)right round:(BOOL)rnd {
-  CGFloat W = 50, H = 40, tw = [self tailWidth], r = rnd ? 15 : 4;   // classic iOS 6 look: almost square corners (or round)
+  CGFloat W = 50, H = 40, tw = [self tailWidth], r = sBubR ? sBubR : (rnd ? 15 : 4);   // classic iOS 6 look: almost square corners (or round)
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(W, H), NO, 0);
   CGContextRef c = UIGraphicsGetCurrentContext();
   if (!right) { CGContextTranslateCTM(c, W, 0); CGContextScaleCTM(c, -1, 1); }
@@ -160,16 +163,18 @@ static void ThemeWalk(UIViewController *vc, UIColor *tint, int depth) {
   [p stroke];
   UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
   UIGraphicsEndImageContext();
-  UIEdgeInsets ins = rnd ? (right ? UIEdgeInsetsMake(16, 16, 17, 22) : UIEdgeInsetsMake(16, 22, 17, 16)) : (right ? UIEdgeInsetsMake(12, 10, 14, 18) : UIEdgeInsetsMake(12, 18, 14, 10));
+  UIEdgeInsets ins = sBubR ? (right ? UIEdgeInsetsMake(19, 19, 20, 24) : UIEdgeInsetsMake(19, 24, 20, 19)) : rnd ? (right ? UIEdgeInsetsMake(16, 16, 17, 22) : UIEdgeInsetsMake(16, 22, 17, 16)) : (right ? UIEdgeInsetsMake(12, 10, 14, 18) : UIEdgeInsetsMake(12, 18, 14, 10));
   return [img resizableImageWithCapInsets:ins resizingMode:UIImageResizingModeStretch];
 }
 
 // Aero bubble colours: {top, bottom, border} RGB. The gloss is a separate layer in the cell (a gloss baked into a stretchable image shows up as a white line).
-static const int kBub[10][9] = {
+static const int kBub[12][9] = {
   {228,250,200, 198,238,152, 139,181,99}, {214,236,255, 150,198,246, 96,146,200}, {208,248,244, 130,224,214, 76,170,162},
   {234,220,255, 194,164,240, 140,112,190}, {255,222,238, 244,164,204, 196,110,152}, {255,232,200, 250,190,120, 200,140,70},
   {255,250,200, 246,226,120, 196,176,70}, {255,212,208, 240,140,132, 190,88,80}, {240,242,245, 200,205,212, 150,156,166},
-  {255,255,255, 229,229,229, 184,184,184}};
+  {255,255,255, 229,229,229, 184,184,184},
+  {196,228,253, 146,200,246, 74,140,204},      // 10: iMessage style (iOS 6), sent: light sky blue
+  {240,240,242, 214,214,219, 150,150,160}};     // 11: iMessage style (iOS 6), received: light grey
 + (NSArray *)bubbleColorNames { return [NSArray arrayWithObjects:WAT(@"Verde"), WAT(@"Azzurro"), WAT(@"Turchese"), WAT(@"Viola"), WAT(@"Rosa"), WAT(@"Arancio"), WAT(@"Giallo"), WAT(@"Rosso"), WAT(@"Grigio"), WAT(@"Bianco"), nil]; }
 static int BubIdx(BOOL out) {
   NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:out ? @"wa_bubout" : @"wa_bubin"];
@@ -196,7 +201,37 @@ static NSString *sCurChat = nil;
   [[NSNotificationCenter defaultCenter] postNotificationName:@"WABubbleColorChanged" object:nil];
   [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil];
 }
-+ (UIImage *)bubbleForOutgoing:(BOOL)out { int o = [self chatBubbleIndex:sCurChat outgoing:out]; return [self bubbleIndex:(o >= 0 ? o : BubIdx(out)) outgoing:out]; }
++ (BOOL)imessageAvailable { return NO; }   // hidden until the bubbles can be faithful to iOS 6
++ (int)bubbleStyle { NSUserDefaults *d = [NSUserDefaults standardUserDefaults]; return ([d boolForKey:@"wa_bubimsg"] && [self imessageAvailable]) ? 2 : ([d boolForKey:@"wa_bubround"] ? 1 : 0); }
++ (UIImage *)imessageWallpaper {              // light blue-grey linen, like the iOS 6 Messages backdrop (drawn in code)
+  CGSize sz = CGSizeMake(320, 480);
+  UIGraphicsBeginImageContextWithOptions(sz, YES, 1);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  [WA_RGB(214, 220, 234) setFill]; CGContextFillRect(c, CGRectMake(0, 0, sz.width, sz.height));
+  CGFloat x, y;
+  for (y = 0; y < sz.height; y += 2) { [[UIColor colorWithWhite:(((int)y / 2) % 2) ? 1 : 0.2 alpha:0.07] setFill]; CGContextFillRect(c, CGRectMake(0, y, sz.width, 1)); }
+  for (x = 0; x < sz.width; x += 2) { [[UIColor colorWithWhite:(((int)x / 2) % 2) ? 1 : 0.2 alpha:0.06] setFill]; CGContextFillRect(c, CGRectMake(x, 0, 1, sz.height)); }
+  UIImage *im = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  return im;
+}
++ (void)setBubbleStyle:(int)s {
+  NSUserDefaults *d = [NSUserDefaults standardUserDefaults]; int old = [self bubbleStyle];
+  [d setBool:(s >= 1) forKey:@"wa_bubround"]; [d setBool:(s == 2) forKey:@"wa_bubimsg"];
+  NSFileManager *fm = [NSFileManager defaultManager]; NSString *dir = [WASettings documentsPath];
+  NSString *wp = [dir stringByAppendingPathComponent:@"wp_globaldefault.jpg"], *bk = [dir stringByAppendingPathComponent:@"wp_before_imessage.jpg"];
+  if (s == 2 && old != 2) {                    // iMessage picked: remember the current wallpaper, then use the iMessage one
+    [fm removeItemAtPath:bk error:NULL]; if ([fm fileExistsAtPath:wp]) [fm copyItemAtPath:wp toPath:bk error:NULL];
+    [d setBool:[fm fileExistsAtPath:wp] forKey:@"wa_imsgprevwp"]; [d setBool:YES forKey:@"wa_imsgwp"];
+    [WASettings setChatWallpaper:[self imessageWallpaper] forId:@"globaldefault"];
+  } else if (s != 2 && old == 2 && [d boolForKey:@"wa_imsgwp"]) {      // leaving iMessage: put the previous wallpaper back
+    [d setBool:NO forKey:@"wa_imsgwp"];
+    if ([d boolForKey:@"wa_imsgprevwp"] && [fm fileExistsAtPath:bk]) { [fm removeItemAtPath:wp error:NULL]; [fm copyItemAtPath:bk toPath:wp error:NULL]; [[NSNotificationCenter defaultCenter] postNotificationName:@"WAThemeChanged" object:nil]; }
+    else [WASettings setChatWallpaper:nil forId:@"globaldefault"];
+  }
+  [d synchronize];
+}
++ (UIImage *)bubbleStyle:(int)s colorIndex:(int)i outgoing:(BOOL)out { return s == 2 ? [self bubbleIndex:(out ? 10 : 11) outgoing:out round:YES] : [self bubbleIndex:i outgoing:out round:(s == 1)]; }
++ (UIImage *)bubbleForOutgoing:(BOOL)out { if ([self bubbleStyle] == 2) return [self bubbleIndex:(out ? 10 : 11) outgoing:out round:YES]; int o = [self chatBubbleIndex:sCurChat outgoing:out]; return [self bubbleIndex:(o >= 0 ? o : BubIdx(out)) outgoing:out]; }
 + (UIImage *)trashIcon:(CGFloat)s color:(UIColor *)col {
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(s, s), NO, 0);
   CGContextRef c = UIGraphicsGetCurrentContext();
@@ -217,12 +252,14 @@ static NSString *sCurChat = nil;
   return [self bubbleIndex:i outgoing:out round:[[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"]];
 }
 + (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out round:(BOOL)round {
-  static UIImage *cache[2][2][10];
+  static UIImage *cache[2][2][12];
   int rs = round ? 1 : 0;
-  if (i < 0 || i > 9) i = out ? 0 : 9;
+  if (i < 0 || i > 11) i = out ? 0 : 9;
   if (!cache[rs][out ? 1 : 0][i]) {
     const int *q = kBub[i];
+    sBubR = (i >= 10) ? 18 : 0;
     cache[rs][out ? 1 : 0][i] = [self bubbleTop:WA_RGB(q[0], q[1], q[2]) bottom:WA_RGB(q[3], q[4], q[5]) border:WA_RGB(q[6], q[7], q[8]) tailRight:out round:round];
+    sBubR = 0;
   }
   return cache[rs][out ? 1 : 0][i];
 }
@@ -305,6 +342,11 @@ static NSString *sCurChat = nil;
   [p stroke];
   NSString *ini = [name length] ? [[name substringToIndex:1] uppercaseString] : @"?";
   [[UIColor whiteColor] set];
+  if ([ini isEqualToString:@"+"]) {                         // a drawn plus, exactly centred and nudged slightly down (the "+" glyph sits too high)
+    CGFloat L = floorf(s * 0.46), th = MAX(3, floorf(s * 0.11)), cx = s / 2, cy = s / 2 + s * 0.04;
+    CGContextSetShadowWithColor(c, CGSizeMake(0, -1), 0, [UIColor colorWithWhite:0 alpha:0.25].CGColor);
+    CGContextFillRect(c, CGRectMake(cx - L / 2, cy - th / 2, L, th)); CGContextFillRect(c, CGRectMake(cx - th / 2, cy - L / 2, th, L));
+  } else
   [ini drawInRect:CGRectMake(0, s * 0.2, s, s * 0.7) withFont:[UIFont boldSystemFontOfSize:s * 0.5]
     lineBreakMode:NSLineBreakByClipping alignment:NSTextAlignmentCenter];
   UIImage *img = UIGraphicsGetImageFromCurrentImageContext();

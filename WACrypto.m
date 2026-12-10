@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WACrypto.h"
 #import "WACryptoCore.h"
 #import "Curve25519.h"

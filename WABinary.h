@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 // WhatsApp binary XML ("WABinary"), ported from Baileys src/WABinary. A node is an NSDictionary:
 //   @"tag" NSString, @"attrs" NSDictionary<NSString*,NSString*>, @"content" nil | NSString | NSData | NSArray of nodes

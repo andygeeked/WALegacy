@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // Portable crypto + Noise_XX_25519_AESGCM_SHA256 as used by the WhatsApp multi-device WebSocket.
 // Self-contained C (no CommonCrypto: iOS 6 has no public AES-GCM), host-tested against known vectors.
 // Uses Curve25519.c for the DH.

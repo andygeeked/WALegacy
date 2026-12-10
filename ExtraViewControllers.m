@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <MediaPlayer/MediaPlayer.h>
 #import "ExtraViewControllers.h"
 #import "WAIcons.h"
@@ -46,6 +47,13 @@ static UIImage *WAStatusThumb(UIImage *im) {
   for (NSUInteger i = 0; i < [p length]; i++) { unichar ch = [p characterAtIndex:i]; if (ch >= '0' && ch <= '9') [d appendFormat:@"%C", ch]; }
   return d;
 }
+- (void)writeTapped {
+  WAChat *dest = [_chat.phone length] ? [[WAStore shared] chatForPhone:_chat.phone create:NO] : _chat;      // already have a chat: continue there
+  if (!dest) { dest = [[WAStore shared] chatForPhone:_chat.phone create:YES]; dest.hiddenUntilMessage = YES; }    // new: it shows in the list only after the first message
+  if (!dest) dest = _chat;
+  dest.archived = NO;
+  [(AppDelegate *)[UIApplication sharedApplication].delegate pushChat:dest];
+}
 - (void)notifySwitch:(UISwitch *)sw { [WAPairing setNotifyOnline:sw.on forPhone:[self phoneDigits]]; }
 - (void)aboutChanged { [self.tableView reloadData]; }
 - (NSString *)phone {
@@ -59,9 +67,10 @@ static UIImage *WAStatusThumb(UIImage *im) {
   [b setTitleColor:WA_RGB(56, 84, 135) forState:UIControlStateNormal];
   [b setTitleShadowColor:[UIColor whiteColor] forState:UIControlStateNormal]; b.titleLabel.shadowOffset = CGSizeMake(0, 1);
   b.titleLabel.font = [UIFont boldSystemFontOfSize:14];
-  b.contentEdgeInsets = UIEdgeInsetsMake(0, 22, 0, 0);
+  b.contentEdgeInsets = UIEdgeInsetsMake(0, 31, 0, 2);       // room for the icon so it never touches the text
+  b.titleLabel.adjustsFontSizeToFitWidth = YES; b.titleLabel.minimumScaleFactor = 0.7;
   UIImageView *iv = [[UIImageView alloc] initWithImage:[WAIcons actionGlyph:icon]];
-  iv.frame = CGRectMake(12, (f.size.height - 18) / 2, 18, 18); [b addSubview:iv];
+  iv.frame = CGRectMake(8, (f.size.height - 18) / 2, 18, 18); iv.contentMode = UIViewContentModeCenter; [b addSubview:iv];
   [b addTarget:self action:sel forControlEvents:UIControlEventTouchUpInside];
   return b;
 }
@@ -92,11 +101,13 @@ static UIImage *WAStatusThumb(UIImage *im) {
   [h addSubview:sub];
   // quick actions
   CGFloat bw = (W - 16 * 2 - 8 * 2) / 3, by = PH + 12;
-  [h addSubview:[self actionButton:WAT(@"Call") icon:0 frame:CGRectMake(16, by, bw, 42) action:@selector(callTapped)]];
+  if (_writeShortcut) [h addSubview:[self actionButton:WAT(@"Scrivi") icon:3 frame:CGRectMake(16, by, bw, 42) action:@selector(writeTapped)]];
+  else [h addSubview:[self actionButton:WAT(@"Call") icon:0 frame:CGRectMake(16, by, bw, 42) action:@selector(callTapped)]];
   [h addSubview:[self actionButton:WAT(@"Video") icon:1 frame:CGRectMake(16 + bw + 8, by, bw, 42) action:@selector(videoTapped)]];
   [h addSubview:[self actionButton:_chat.muted ? WAT(@"Unmute") : WAT(@"Mute") icon:2 frame:CGRectMake(16 + 2 * (bw + 8), by, bw, 42) action:@selector(muteTapped:)]];
   { int bt = 9011; for (UIView *v in [h subviews]) if ([v isKindOfClass:[UIButton class]]) v.tag = bt++; }
   self.tableView.tableHeaderView = h;
+  if (!_chat.isGroup) self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Modifica nome") style:UIBarButtonItemStyleBordered target:self action:@selector(editNameTapped)];
   if (!_chat.isGroup) {
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(aboutChanged) name:WAPresenceChanged object:nil];
     [[WAPairing live] fetchAboutOf:[self phoneDigits]];
@@ -120,6 +131,19 @@ static UIImage *WAStatusThumb(UIImage *im) {
 
 - (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 
+- (void)editNameTapped {
+  UIAlertView *av = [[UIAlertView alloc] initWithTitle:WAT(@"Modifica nome") message:WAT(@"Il nome resta solo su questo telefono. Lascia vuoto per tornare al nome originale.") delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Salva"), nil];
+  av.alertViewStyle = UIAlertViewStylePlainTextInput; av.tag = 9411; [av textFieldAtIndex:0].text = _chat.name; [av textFieldAtIndex:0].autocapitalizationType = UITextAutocapitalizationTypeWords; [av show];
+}
+- (void)applyNewName:(NSString *)t {
+  t = [t stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  [WAChat setAlias:t forChatId:_chat.chatId];
+  if (![t length]) { NSString *orig = nil; for (NSDictionary *d in [WAContacts cached]) if ([[d objectForKey:@"phone"] hasSuffix:_chat.phone ? _chat.phone : @"-"]) orig = [d objectForKey:@"name"]; _chat.name = orig ? orig : (_chat.phone ? [@"+" stringByAppendingString:_chat.phone] : _chat.name); }
+  else _chat.name = t;
+  UILabel *n = (UILabel *)[self.tableView.tableHeaderView viewWithTag:9003]; n.text = _chat.name;
+  [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+  [[WAStore shared] saveNow];
+}
 - (void)callTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
 - (void)videoTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
 - (void)muteTapped:(UIButton *)b {
@@ -209,12 +233,17 @@ static UIImage *WAStatusThumb(UIImage *im) {
 }
 
 - (void)alertView:(UIAlertView *)av clickedButtonAtIndex:(NSInteger)i {
+  if (av.tag == 9420) { if (i == av.cancelButtonIndex) [self.tableView reloadData]; else [WASettings setBlocked:YES name:_chat.name phone:_chat.phone]; return; }
   if (i == av.cancelButtonIndex) return;
+  if (av.tag == 9411) { [self applyNewName:[av textFieldAtIndex:0].text]; return; }
   [[WAPairing live] groupLeave:_chat.groupJid];
   [self.navigationController popToRootViewControllerAnimated:YES];
 }
 
-- (void)block:(UISwitch *)sw { [WASettings setBlocked:sw.on name:_chat.name phone:_chat.phone]; }
+- (void)block:(UISwitch *)sw {
+  if (!sw.on) { [WASettings setBlocked:NO name:_chat.name phone:_chat.phone]; return; }
+  UIAlertView *a = [[UIAlertView alloc] initWithTitle:WAT(@"Bloccare questo contatto?") message:WAT(@"Non riceverai più i suoi messaggi e le sue chiamate.") delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Blocca"), nil]; a.tag = 9420; [a show];      // ask before blocking
+}
 
 - (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)ip {
   return (ip.section == 0 && _chat.isGroup && ip.row < (NSInteger)[_chat.members count]) ? 54 : 44;
@@ -399,24 +428,37 @@ static UIImage *WPDraw(int i, CGSize sz) {
   [super viewDidLoad];
   self.collectionView.backgroundColor = [WAUI linen];
   [self.collectionView registerClass:[UICollectionViewCell class] forCellWithReuseIdentifier:@"i"];
-  _imgs = [NSMutableArray array];
-  for (WAMessage *m in _chat.messages) if (m.kind == WAKindImage) { [m ensureImage]; if (m.image) [_imgs addObject:m.image]; }
+  _imgs = [NSMutableArray array];                                // WAMessage items, loaded lazily cell by cell (no big up-front decode)
+  for (WAMessage *m in _chat.messages) {
+    if (m.kind == WAKindImage) [_imgs addObject:m];
+    else if (m.kind == WAKindAlbum) for (WAMessage *it in m.albumItems) if (it.kind == WAKindImage) [_imgs addObject:it];
+  }
 }
-
+- (void)viewWillLayoutSubviews {
+  [super viewWillLayoutSubviews];
+  CGFloat w = self.collectionView.bounds.size.width, gap = 2; int cols = MAX(3, (int)floorf((w - gap) / (78 + gap)));
+  CGFloat side = floorf((w - gap * (cols + 1)) / cols);
+  UICollectionViewFlowLayout *l = (UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout;
+  if (l.itemSize.width != side) { l.itemSize = CGSizeMake(side, side); [l invalidateLayout]; }       // square cells that exactly fill each row
+}
 - (NSInteger)collectionView:(UICollectionView *)cv numberOfItemsInSection:(NSInteger)s { return [_imgs count]; }
 - (UICollectionViewCell *)collectionView:(UICollectionView *)cv cellForItemAtIndexPath:(NSIndexPath *)ip {
   UICollectionViewCell *c = [cv dequeueReusableCellWithReuseIdentifier:@"i" forIndexPath:ip];
+  c.backgroundColor = [UIColor colorWithWhite:0.80 alpha:1];     // a cell is always visible, even while its picture is missing
   UIImageView *iv = (UIImageView *)[c.contentView viewWithTag:7];
   if (!iv) {
     iv = [[UIImageView alloc] initWithFrame:c.contentView.bounds];
-    iv.tag = 7; iv.contentMode = UIViewContentModeScaleAspectFill; iv.clipsToBounds = YES;
+    iv.tag = 7; iv.contentMode = UIViewContentModeScaleAspectFill; iv.clipsToBounds = YES; iv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [c.contentView addSubview:iv];
   }
-  iv.image = [_imgs objectAtIndex:ip.item];
+  iv.frame = c.contentView.bounds;
+  WAMessage *m = [_imgs objectAtIndex:ip.item]; [m ensureImage];
+  iv.image = m.image;
   return c;
 }
 - (void)collectionView:(UICollectionView *)cv didSelectItemAtIndexPath:(NSIndexPath *)ip {
-  PhotoViewerViewController *v = [[PhotoViewerViewController alloc] initWithImage:[_imgs objectAtIndex:ip.item]];
+  WAMessage *m = [_imgs objectAtIndex:ip.item]; [m ensureImage]; if (!m.image) return;
+  PhotoViewerViewController *v = [[PhotoViewerViewController alloc] initWithImage:m.image];
   [self presentViewController:[[UINavigationController alloc] initWithRootViewController:v] animated:YES completion:nil];
 }
 @end
@@ -442,6 +484,7 @@ static UIImage *StatusFrame34(UIImage *im) {
 @implementation StatusStoriesViewController {
   NSArray *_mine, *_others;
   UIPopoverController *_pop;
+  BOOL _stDirty;
 }
 
 - (id)init {
@@ -452,7 +495,7 @@ static UIImage *StatusFrame34(UIImage *im) {
 
 - (void)viewDidLoad {
   [super viewDidLoad];
-  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(rebuildStatuses) name:WAStoreChanged object:nil];   // new statuses show up while the screen is open
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(storeChangedForStatuses) name:WAStoreChanged object:nil];   // new statuses show up while the screen is open
   if ([UIRefreshControl class]) {                               // pull down: reconnect, fetch what the server kept for us, refresh the list
     UIRefreshControl *rc = [[UIRefreshControl alloc] init];
     [rc addTarget:self action:@selector(pullRefresh:) forControlEvents:UIControlEventValueChanged];
@@ -478,7 +521,15 @@ static UIImage *StatusFrame34(UIImage *im) {
   [super viewWillAppear:animated];
   [self rebuildStatuses];
 }
+// WAStoreChanged can be posted from any thread, many times a second: hop to the main thread, coalesce, and only redraw while the list is on screen.
+- (void)storeChangedForStatuses {
+  if (![NSThread isMainThread]) { dispatch_async(dispatch_get_main_queue(), ^{ [self storeChangedForStatuses]; }); return; }
+  if (!self.isViewLoaded || !self.view.window) { _stDirty = YES; return; }
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(rebuildStatuses) object:nil];
+  [self performSelector:@selector(rebuildStatuses) withObject:nil afterDelay:0.3];
+}
 - (void)rebuildStatuses {
+  _stDirty = NO;
   [[WAStatusStore shared] purgeExpired];
   NSMutableArray *a = [NSMutableArray array], *b = [NSMutableArray array];
   NSMutableDictionary *by = [NSMutableDictionary dictionary];
@@ -844,7 +895,7 @@ static const NSTimeInterval kStoryDuration = 5.0;
   NSMutableArray *_fills;
   UILabel *_name, *_caption;
   UIButton *_close, *_trash;
-  UIView *_rbar; UITextField *_rfield; CGFloat _kb;
+  UIView *_rbar; UITextField *_rfield; CGFloat _kb; UIButton *_heart;
   NSTimer *_timer;
   NSDate *_started;
   NSTimeInterval _elapsed;
@@ -896,13 +947,17 @@ static const NSTimeInterval kStoryDuration = 5.0;
   lp.minimumPressDuration = 0.25; [_stage addGestureRecognizer:lp];
   _rbar = [[UIView alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height - 48, self.view.bounds.size.width, 48)];
   _rbar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin; _rbar.backgroundColor = [UIColor colorWithWhite:0 alpha:0.6];
-  _rfield = [[UITextField alloc] initWithFrame:CGRectMake(10, 8, self.view.bounds.size.width - 90, 32)];
+  _rfield = [[UITextField alloc] initWithFrame:CGRectMake(10, 8, self.view.bounds.size.width - 136, 32)];
   _rfield.autoresizingMask = UIViewAutoresizingFlexibleWidth; _rfield.borderStyle = UITextBorderStyleRoundedRect; _rfield.placeholder = WAT(@"Rispondi allo stato\u2026");
   _rfield.font = [UIFont systemFontOfSize:15]; _rfield.returnKeyType = UIReturnKeySend; _rfield.delegate = self;
   [_rbar addSubview:_rfield];
   UIButton *sb = [UIButton buttonWithType:UIButtonTypeRoundedRect]; sb.frame = CGRectMake(self.view.bounds.size.width - 74, 8, 66, 32); sb.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
   [sb setTitle:WAT(@"Invia") forState:UIControlStateNormal]; [sb addTarget:self action:@selector(sendReply) forControlEvents:UIControlEventTouchUpInside];
-  [_rbar addSubview:sb]; _rbar.hidden = YES;
+  [_rbar addSubview:sb];
+  _heart = [UIButton buttonWithType:UIButtonTypeCustom]; _heart.frame = CGRectMake(self.view.bounds.size.width - 120, 6, 40, 36); _heart.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
+  _heart.titleLabel.font = [UIFont systemFontOfSize:24]; [_heart setTitle:@"\u2661" forState:UIControlStateNormal]; [_heart setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+  [_heart addTarget:self action:@selector(likeTapped) forControlEvents:UIControlEventTouchUpInside]; [_rbar addSubview:_heart];
+  _rbar.hidden = YES;
   [self.view addSubview:_rbar];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(kbChanged:) name:UIKeyboardWillChangeFrameNotification object:nil];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(kbChanged:) name:UIKeyboardWillHideNotification object:nil];
@@ -924,6 +979,22 @@ static const NSTimeInterval kStoryDuration = 5.0;
 - (void)resumeTimer { if (_paused) { _paused = NO; _started = [NSDate date]; } }
 - (void)textFieldDidBeginEditing:(UITextField *)f { [self pauseTimer]; }
 - (void)textFieldDidEndEditing:(UITextField *)f { if (![_rfield.text length]) [self resumeTimer]; }
+static NSMutableSet *sLikedStatuses;
+- (void)updateHeart {
+  WAStatus *s = (_idx >= 0 && _idx < (NSInteger)[_items count]) ? [_items objectAtIndex:_idx] : nil;
+  BOOL liked = s && [s.sid length] && [sLikedStatuses containsObject:s.sid];
+  [_heart setTitle:(liked ? @"\u2665" : @"\u2661") forState:UIControlStateNormal];
+  [_heart setTitleColor:(liked ? [UIColor colorWithRed:1 green:0.25 blue:0.35 alpha:1] : [UIColor whiteColor]) forState:UIControlStateNormal];
+}
+- (void)likeTapped {
+  if (_idx < 0 || _idx >= (NSInteger)[_items count]) return;
+  WAStatus *s = [_items objectAtIndex:_idx]; if (s.mine || ![s.sid length]) return;
+  if (!sLikedStatuses) sLikedStatuses = [NSMutableSet set];
+  BOOL was = [sLikedStatuses containsObject:s.sid];
+  if (![[WAPairing live] sendStatusLike:(was ? @"" : @"\u2764\ufe0f") statusId:s.sid author:s.phone]) { [WAUI alert:WAT(@"Non sei collegato: riprova tra poco.")]; return; }
+  if (was) [sLikedStatuses removeObject:s.sid]; else [sLikedStatuses addObject:s.sid];
+  [self updateHeart];
+}
 - (BOOL)textFieldShouldReturn:(UITextField *)f { [self sendReply]; return NO; }
 - (void)sendReply {
   NSString *t = [_rfield.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
@@ -998,7 +1069,7 @@ static const NSTimeInterval kStoryDuration = 5.0;
   WAStatus *s = [_items objectAtIndex:i]; s.viewed = YES;
   _name.text = [NSString stringWithFormat:@"%@  \u2022  %@", s.mine ? WAT(@"Il tuo status") : s.name, [self ago:s.date]];
   _caption.text = s.caption; [self layoutCaption];
-  _trash.hidden = !s.mine; _rbar.hidden = s.mine; _rfield.placeholder = WAT(@"Rispondi allo stato\u2026"); [self layoutCaption];
+  _trash.hidden = !s.mine; _rbar.hidden = s.mine; _rfield.placeholder = WAT(@"Rispondi allo stato\u2026"); [self layoutCaption]; [self updateHeart];
   _elapsed = 0; _started = nil; [_timer invalidate]; _timer = nil;
   _isVideo = [s.videoPath length] > 0;
   if (!_playBtn) {
@@ -1164,5 +1235,133 @@ static const NSTimeInterval kStoryDuration = 5.0;
   NSArray *it = [_items objectAtIndex:b.tag]; NSString *raw = [it objectAtIndex:1], *png = [it objectAtIndex:2];
   void (^cb)(NSString *, NSString *) = self.completion;
   [self dismissViewControllerAnimated:YES completion:^{ if (cb) cb(raw, png); }];
+}
+@end
+
+#pragma mark - photo crop
+
+@interface WAPhotoCropOverlay : UIView
+@property (nonatomic, assign) CGRect crop, limit;
+@end
+@implementation WAPhotoCropOverlay {
+  int _mode;                 // 0 none, 1 move, 2..5 corners (TL, TR, BL, BR), 6..9 sides (L, R, T, B)
+  CGRect _start; CGPoint _touch0;
+}
+- (id)initWithFrame:(CGRect)f {
+  self = [super initWithFrame:f];
+  if (self) { self.backgroundColor = [UIColor clearColor]; self.opaque = NO; self.multipleTouchEnabled = NO;
+    self.userInteractionEnabled = YES; }
+  return self;
+}
+- (void)setCrop:(CGRect)c { _crop = c; [self setNeedsDisplay]; }
+- (void)drawRect:(CGRect)r {
+  CGContextRef g = UIGraphicsGetCurrentContext();
+  [[UIColor colorWithWhite:0 alpha:0.55] setFill];
+  UIRectFill(CGRectMake(0, 0, self.bounds.size.width, _crop.origin.y));
+  UIRectFill(CGRectMake(0, CGRectGetMaxY(_crop), self.bounds.size.width, self.bounds.size.height - CGRectGetMaxY(_crop)));
+  UIRectFill(CGRectMake(0, _crop.origin.y, _crop.origin.x, _crop.size.height));
+  UIRectFill(CGRectMake(CGRectGetMaxX(_crop), _crop.origin.y, self.bounds.size.width - CGRectGetMaxX(_crop), _crop.size.height));
+  [[UIColor whiteColor] setStroke]; CGContextSetLineWidth(g, 1);
+  CGContextStrokeRect(g, CGRectInset(_crop, 0.5, 0.5));
+  [[UIColor colorWithWhite:1 alpha:0.35] setStroke];
+  for (int i = 1; i < 3; i++) {
+    CGFloat x = _crop.origin.x + _crop.size.width * i / 3, y = _crop.origin.y + _crop.size.height * i / 3;
+    CGContextMoveToPoint(g, x, _crop.origin.y); CGContextAddLineToPoint(g, x, CGRectGetMaxY(_crop));
+    CGContextMoveToPoint(g, _crop.origin.x, y); CGContextAddLineToPoint(g, CGRectGetMaxX(_crop), y);
+  }
+  CGContextStrokePath(g);
+  [[UIColor whiteColor] setFill];
+  CGPoint cs[4] = { _crop.origin, CGPointMake(CGRectGetMaxX(_crop), _crop.origin.y), CGPointMake(_crop.origin.x, CGRectGetMaxY(_crop)), CGPointMake(CGRectGetMaxX(_crop), CGRectGetMaxY(_crop)) };
+  for (int i = 0; i < 4; i++) { CGContextFillEllipseInRect(g, CGRectMake(cs[i].x - 11, cs[i].y - 11, 22, 22)); }
+  CGFloat mx = CGRectGetMidX(_crop), my = CGRectGetMidY(_crop);
+  CGContextFillRect(g, CGRectMake(mx - 14, _crop.origin.y - 2, 28, 5)); CGContextFillRect(g, CGRectMake(mx - 14, CGRectGetMaxY(_crop) - 3, 28, 5));
+  CGContextFillRect(g, CGRectMake(_crop.origin.x - 2, my - 14, 5, 28)); CGContextFillRect(g, CGRectMake(CGRectGetMaxX(_crop) - 3, my - 14, 5, 28));
+}
+// Touches are handled directly (no gesture threshold): the handle under the finger moves at once.
+- (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event {
+  CGPoint start = [[touches anyObject] locationInView:self];
+  _touch0 = start;
+  CGPoint cs[4] = { _crop.origin, CGPointMake(CGRectGetMaxX(_crop), _crop.origin.y), CGPointMake(_crop.origin.x, CGRectGetMaxY(_crop)), CGPointMake(CGRectGetMaxX(_crop), CGRectGetMaxY(_crop)) };
+  _mode = 0; CGFloat best = 64;
+  for (int i = 0; i < 4; i++) { CGFloat d = hypotf(start.x - cs[i].x, start.y - cs[i].y); if (d < best) { best = d; _mode = 2 + i; } }
+  if (!_mode) {                                      // the four sides can be dragged too
+    CGFloat e = 34, dl = fabsf(start.x - CGRectGetMinX(_crop)), dr = fabsf(start.x - CGRectGetMaxX(_crop)), dt = fabsf(start.y - CGRectGetMinY(_crop)), db = fabsf(start.y - CGRectGetMaxY(_crop));
+    BOOL inX = start.x > CGRectGetMinX(_crop) - e && start.x < CGRectGetMaxX(_crop) + e, inY = start.y > CGRectGetMinY(_crop) - e && start.y < CGRectGetMaxY(_crop) + e;
+    CGFloat m = e;
+    if (inY && dl < m) { m = dl; _mode = 6; }
+    if (inY && dr < m) { m = dr; _mode = 7; }
+    if (inX && dt < m) { m = dt; _mode = 8; }
+    if (inX && db < m) { m = db; _mode = 9; }
+  }
+  if (!_mode && CGRectContainsPoint(_crop, start)) _mode = 1;
+  _start = _crop;
+}
+- (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event {
+  if (!_mode) return;
+  CGPoint pt = [[touches anyObject] locationInView:self], t = CGPointMake(pt.x - _touch0.x, pt.y - _touch0.y);
+  CGRect c = _start, L = _limit; const CGFloat MINS = 48;
+  CGFloat l = CGRectGetMinX(c), r = CGRectGetMaxX(c), tp = CGRectGetMinY(c), b = CGRectGetMaxY(c);
+  if (_mode == 1) {
+    c.origin.x = MAX(L.origin.x, MIN(CGRectGetMaxX(L) - c.size.width, c.origin.x + t.x));
+    c.origin.y = MAX(L.origin.y, MIN(CGRectGetMaxY(L) - c.size.height, c.origin.y + t.y));
+  } else {
+    BOOL moveL = (_mode == 2 || _mode == 4 || _mode == 6), moveR = (_mode == 3 || _mode == 5 || _mode == 7), moveT = (_mode == 2 || _mode == 3 || _mode == 8), moveB = (_mode == 4 || _mode == 5 || _mode == 9);
+    if (moveL) l = MAX(L.origin.x, MIN(r - MINS, l + t.x));
+    if (moveR) r = MIN(CGRectGetMaxX(L), MAX(l + MINS, r + t.x));
+    if (moveT) tp = MAX(L.origin.y, MIN(b - MINS, tp + t.y));
+    if (moveB) b = MIN(CGRectGetMaxY(L), MAX(tp + MINS, b + t.y));
+    c = CGRectMake(l, tp, r - l, b - tp);
+  }
+  self.crop = c;
+}
+- (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event { _mode = 0; }
+- (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event { _mode = 0; }
+@end
+
+@implementation WAPhotoCropViewController {
+  UIImage *_img; UIImageView *_iv; WAPhotoCropOverlay *_ov; void (^_done)(UIImage *); CGSize _laidOut; UIButton *_reset;
+}
+- (id)initWithImage:(UIImage *)img done:(void (^)(UIImage *))done {
+  self = [super init];
+  if (self) { _img = img; _done = [done copy]; self.title = WAT(@"Ritaglia"); }
+  return self;
+}
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  self.view.backgroundColor = [UIColor blackColor];
+  _iv = [[UIImageView alloc] initWithImage:_img]; _iv.contentMode = UIViewContentModeScaleAspectFit; [self.view addSubview:_iv];
+  _ov = [[WAPhotoCropOverlay alloc] initWithFrame:self.view.bounds]; [self.view addSubview:_ov];
+  self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Annulla") style:UIBarButtonItemStyleBordered target:self action:@selector(cancelTapped)];
+  self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Invia") style:UIBarButtonItemStyleDone target:self action:@selector(sendTapped)];
+  _reset = [UIButton buttonWithType:UIButtonTypeRoundedRect];
+  [_reset setTitle:WAT(@"Reimposta") forState:UIControlStateNormal];
+  [_reset addTarget:self action:@selector(resetTapped) forControlEvents:UIControlEventTouchUpInside];
+  [self.view addSubview:_reset];
+}
+- (void)resetTapped { _ov.crop = _ov.limit; }                       // back to the whole photo
+- (void)viewDidLayoutSubviews {
+  [super viewDidLayoutSubviews];
+  CGRect B = self.view.bounds; if (B.size.width < 10) return;
+  CGRect A = CGRectMake(26, 30, B.size.width - 52, B.size.height - 30 - 70);     // margins all around: a handle on the very edge of the screen (or under the bar) cannot be grabbed
+  _iv.frame = B; _ov.frame = B;
+  _reset.frame = CGRectMake((B.size.width - 120) / 2, B.size.height - 52, 120, 38); [self.view bringSubviewToFront:_reset];
+  CGSize is = _img.size; CGFloat sc = MIN(A.size.width / is.width, A.size.height / is.height);
+  CGRect fit = CGRectMake(A.origin.x + (A.size.width - is.width * sc) / 2, A.origin.y + (A.size.height - is.height * sc) / 2, is.width * sc, is.height * sc);
+  _iv.frame = fit;
+  _ov.limit = fit;
+  if (!CGSizeEqualToSize(_laidOut, B.size)) { _laidOut = B.size; _ov.crop = fit; }     // the crop starts on the whole photo; drag the corners or the sides inward
+}
+- (void)cancelTapped { void (^d)(UIImage *) = _done; _done = nil; [self dismissViewControllerAnimated:YES completion:^{ if (d) d(nil); }]; }
+- (void)sendTapped {
+  CGRect fit = _ov.limit, c = _ov.crop; CGFloat s = _img.size.width / fit.size.width;
+  CGRect r = CGRectMake((c.origin.x - fit.origin.x) * s, (c.origin.y - fit.origin.y) * s, c.size.width * s, c.size.height * s);
+  UIImage *out = nil;
+  @autoreleasepool {
+    UIGraphicsBeginImageContextWithOptions(r.size, YES, 1.0);
+    [_img drawInRect:CGRectMake(-r.origin.x, -r.origin.y, _img.size.width, _img.size.height)];     // drawing also applies the photo's orientation
+    out = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  }
+  void (^d)(UIImage *) = _done; _done = nil;
+  [self dismissViewControllerAnimated:YES completion:^{ if (d) d(out ? out : _img); }];
 }
 @end

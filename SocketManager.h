@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 
 // WebSocket client (RFC 6455) built directly on NSInputStream / NSOutputStream, with TLS for wss://.

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 #import "WAModels.h"
 
@@ -16,6 +17,11 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 + (UIImage *)bubbleOutgoing;
 + (NSArray *)bubbleColorNames;
 + (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out;
++ (int)bubbleStyle;                                  // 0 classic, 1 round, 2 iMessage
++ (void)setBubbleStyle:(int)s;
++ (BOOL)imessageAvailable;
++ (UIImage *)imessageWallpaper;
++ (UIImage *)bubbleStyle:(int)s colorIndex:(int)i outgoing:(BOOL)out;
 + (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out round:(BOOL)round;     // bubble image for a given colour preset (used by the picker preview)
 + (UIImage *)trashIcon:(CGFloat)size color:(UIColor *)color;    // drawn trash can (the emoji is not in the iOS 6 font)
 + (int)bubbleColorIndexOutgoing:(BOOL)out;

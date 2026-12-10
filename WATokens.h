@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // Generated from Baileys src/WABinary/constants.ts
 #ifndef WA_TOKENS_H
 #define WA_TOKENS_H

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <Foundation/Foundation.h>
 
 extern NSString *const WAReachabilityChanged;   // object: the WAReachability singleton

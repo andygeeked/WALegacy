@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAKeychain.h"
 #import <Security/Security.h>
 
@@ -44,6 +45,10 @@ static NSString *BackupPath(NSString *account, NSString *service) {
       (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, (__bridge id)kSecAttrAccessible, nil];
     st = SecItemUpdate((__bridge CFDictionaryRef)[self queryForAccount:account service:service],
                        (__bridge CFDictionaryRef)changes);
+    if (st != errSecSuccess) {                                                // update refused (item from an older build): replace it
+      SecItemDelete((__bridge CFDictionaryRef)[self queryForAccount:account service:service]);
+      st = SecItemAdd((__bridge CFDictionaryRef)add, NULL);
+    }
     if (st != errSecSuccess) { if (error) *error = KCError(st, @"SecItemUpdate"); return NO; }
     return YES;
   }
@@ -57,6 +62,18 @@ static NSString *BackupPath(NSString *account, NSString *service) {
   [q setObject:(__bridge id)kSecMatchLimitOne forKey:(__bridge id)kSecMatchLimit];
   CFTypeRef out = NULL;
   OSStatus st = SecItemCopyMatching((__bridge CFDictionaryRef)q, &out);
+  if (st == errSecSuccess && out) {
+    // setData: writes the file copy first and the Keychain second. After an app update the Keychain item can become read-only for the new build,
+    // so it keeps the OLD login while the file has the newest: the old one is refused by WhatsApp (401). The newest copy wins.
+    NSData *kc = (__bridge NSData *)out, *bk2 = [NSData dataWithContentsOfFile:BackupPath(account, service)];
+    if ([bk2 length] && ![bk2 isEqualToData:kc]) {
+      NSData *keep = bk2; CFRelease(out);
+      SecItemDelete((__bridge CFDictionaryRef)[self queryForAccount:account service:service]);
+      [self setData:keep account:account service:service error:NULL];
+      return keep;
+    }
+    if (![bk2 length]) [kc writeToFile:BackupPath(account, service) options:NSDataWritingAtomic error:NULL];
+  }
   if (st != errSecSuccess || !out) {
     if (out) CFRelease(out);
     NSData *bk = [NSData dataWithContentsOfFile:BackupPath(account, service)];            // Keychain lost or unreadable: use the backup copy

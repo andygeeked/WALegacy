@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #ifndef WAWEBP_H
 #define WAWEBP_H
 #include <stdint.h>

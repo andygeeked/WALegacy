@@ -1,0 +1,5 @@
+#!/bin/sh
+# Give the service back once the new version is in place (unless the user paused it).
+P=/Library/LaunchDaemons/com.andylegacylabs.walegacyd.plist
+[ -f "$P" ] && [ ! -f /var/mobile/walegacy.off ] && launchctl load "$P" 2>/dev/null
+exit 0

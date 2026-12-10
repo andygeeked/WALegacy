@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // Small WebP decoder (lossy VP8 key frames, lossless VP8L, alpha) for iOS 6, which cannot open WebP.
 // Written from the public VP8 (RFC 6386) and WebP lossless specifications. No loop filter (the picture is slightly softer at block edges).
 #include "WAWebP.h"

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <UIKit/UIKit.h>
 
 typedef enum { WAKindText = 0, WAKindImage, WAKindAudio, WAKindSystem, WAKindLocation, WAKindUnsupported, WAKindDate, WAKindContact, WAKindAlbum, WAKindPoll, WAKindDocument } WAKind;
@@ -33,6 +34,8 @@ typedef enum { WAMsgSending = 0, WAMsgSent, WAMsgDelivered, WAMsgRead } WAMsgSta
 @property (nonatomic, assign) BOOL starred;                // starred by the user ("Messaggi con stella")
 @property (nonatomic, assign) BOOL expanded;               // very long text shown in full (not saved)
 @property (nonatomic, assign) BOOL edited;                 // text was edited by the sender ("Modificato")
+@property (nonatomic, copy) NSString *rcptTo, *rcptPart;       // incoming: where the read receipt goes (chat/group jid, group participant)
+@property (nonatomic, assign) BOOL readSent;                    // read receipt already sent
 @property (nonatomic, strong) NSMutableArray *readBy;      // group: phones that read it
 @property (nonatomic, strong) NSMutableArray *deliveredTo; // group: phones it was delivered to
 @property (nonatomic, assign) BOOL replyStatus;            // quoted item is a status
@@ -58,9 +61,14 @@ typedef enum { WAMsgSending = 0, WAMsgSent, WAMsgDelivered, WAMsgRead } WAMsgSta
 @property (nonatomic, copy) NSString *contactPhone;
 @property (nonatomic, strong) NSDictionary *pendingDl;        // media still to download (kept in the saved chats)
 @property (nonatomic, assign) BOOL dlBusy;
+@property (nonatomic, strong) id docTask;                       // running document download (WADocDownload), not saved
+@property (nonatomic, assign) BOOL docPaused;
+@property (nonatomic, assign) double docProgress;               // 0...1 while a document downloads
 @property (nonatomic, copy) NSString *pollQuestion;
 @property (nonatomic, strong) NSData *pollSecret;
 @property (nonatomic, strong) NSMutableDictionary *pollVotes;   // voter key -> {name, opts:[NSNumber]}; "me" = this account
+@property (nonatomic, assign) BOOL forwarded;                   // shown with "Inoltrato" above it
+@property (nonatomic, assign) int pollMulti;                    // 0 = one choice only (or unknown); N = up to N options can be chosen
 @property (nonatomic, copy) NSString *pollCreator;             // creator jid as seen on the wire (incoming)
 + (WAMessage *)pollQuestion:(NSString *)q options:(NSArray *)opts secret:(NSData *)sec outgoing:(BOOL)o;
 @property (nonatomic, strong) NSArray *pollOptions;        // outgoing poll (transient): question is .text
@@ -77,10 +85,13 @@ typedef enum { WAMsgSending = 0, WAMsgSent, WAMsgDelivered, WAMsgRead } WAMsgSta
 @end
 
 @interface WAChat : NSObject
+@property (nonatomic) BOOL hiddenUntilMessage;       // opened with "Scrivi" from a group: not in the chat list until the first message (like WhatsApp)
 @property (nonatomic, copy) NSString *chatId;
 @property (nonatomic, copy) NSString *groupJid;            // real groups: "1203...@g.us"
 @property (nonatomic, copy) NSString *phone;               // digits of the WhatsApp number (real chats)
 @property (nonatomic, copy) NSString *name;
++ (NSString *)aliasForChatId:(NSString *)cid;
++ (void)setAlias:(NSString *)n forChatId:(NSString *)cid;
 @property (nonatomic, assign) BOOL isGroup;
 @property (nonatomic, assign) BOOL archived;
 @property (nonatomic, assign) BOOL muted;
@@ -113,6 +124,7 @@ extern NSString *const WATypingChanged;   // object: WAChat, userInfo: typing (N
 - (void)applyPollVote:(NSArray *)idxs voter:(NSString *)key name:(NSString *)name toMessageId:(NSString *)mid;
 - (WAMessage *)pollMessageWithId:(NSString *)mid;
 - (void)applyReaction:(NSString *)emoji toMessageId:(NSString *)mid who:(NSString *)who;   // incoming reaction (empty emoji = removed)
+- (void)loadPhotosForChat:(WAChat *)c;                // decode, in the background, the photos of a chat that is being opened
 - (void)trimMemory;                                  // drop decoded photos of chats that are not open
 - (void)mergeAliasChats;                              // fold chats keyed by a LID into the chat of the real number
 + (WAStore *)shared;
@@ -154,6 +166,7 @@ extern NSString *const WATypingChanged;   // object: WAChat, userInfo: typing (N
 + (void)replaceBlockedPhones:(NSArray *)digits;                       // list received from the server
 + (void)setBlocked:(BOOL)b name:(NSString *)name;
 + (UIImage *)profilePhoto;
++ (UIImage *)myPhoto;
 + (void)setProfilePhoto:(UIImage *)img;
 + (NSString *)documentsPath;
 @end
@@ -206,6 +219,7 @@ typedef void (^WAContactsBlock)(NSArray *contacts);
 @property (nonatomic, strong) NSMutableArray *items;   // newest first, expired items removed
 + (WAStatusStore *)shared;
 - (void)purgeExpired;
+- (void)removeStatusWithSid:(NSString *)sid;
 + (UIImage *)sampleImage:(int)i caption:(NSString *)cap;
 - (void)addMine:(UIImage *)img;
 - (void)addMine:(UIImage *)img sid:(NSString *)sid;

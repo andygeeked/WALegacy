@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 // Ogg/Opus <-> PCM glue around the bundled libopus (fixed point). Plain C, no Foundation.
 #include "WAOpus.h"
 #include <stdlib.h>

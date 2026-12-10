@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "ListViewControllers.h"
 #import "WAUI.h"
 #import "WASignal.h"
@@ -265,6 +266,7 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
     if ([WAStore shared].hideWhileSync) break;
     if (c.archived) archivedCount++;
     if (c.archived != _archive) continue;
+    if (c.hiddenUntilMessage && ![c.messages count]) continue;
     if (f == 1 && c.unread <= 0) continue;
     if (f == 2 && !c.isGroup) continue;
     if ([_query length] && [c.name rangeOfString:_query options:NSCaseInsensitiveSearch].location == NSNotFound) {
@@ -847,7 +849,7 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
   if (!c) { c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"r"]; c.selectionStyle = UITableViewCellSelectionStyleNone; c.textLabel.font = [UIFont boldSystemFontOfSize:19]; c.detailTextLabel.font = [UIFont systemFontOfSize:14]; }
   NSDictionary *r = [_m.reactions objectAtIndex:ip.row];
   NSString *who = [r objectForKey:@"who"]; BOOL me = [who isEqualToString:WAT(@"You")];
-  UIImage *ph = me ? [WASettings profilePhoto] : [WAStore personPhotoForPhone:[r objectForKey:@"phone"]];
+  UIImage *ph = me ? [WASettings myPhoto] : [WAStore personPhotoForPhone:[r objectForKey:@"phone"]];
   c.imageView.image = AvatarWithBadge(ph ? ph : [WAUI avatarForName:who size:48], [r objectForKey:@"emoji"]);
   c.textLabel.text = me ? WAT(@"Tu") : who;
   c.detailTextLabel.text = me ? WAT(@"Tua reazione") : WAT(@"Reazione");
@@ -910,8 +912,10 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
 
 #pragma mark - Blocked contacts
 
+@interface BlockedViewController () <UIAlertViewDelegate>
+@end
 @implementation BlockedViewController {
-  NSArray *_contacts;
+  NSArray *_contacts; NSInteger _blockRow;
 }
 - (id)init {
   self = [super initWithStyle:UITableViewStyleGrouped];
@@ -943,7 +947,13 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
   sw.on = [WASettings isBlocked:n];
   return c;
 }
+- (void)alertView:(UIAlertView *)a clickedButtonAtIndex:(NSInteger)i {
+  if (a.tag != 9421) return;
+  if (i == a.cancelButtonIndex || _blockRow < 0 || _blockRow >= (NSInteger)[_contacts count]) { [self.tableView reloadData]; return; }
+  NSDictionary *cd = [_contacts objectAtIndex:_blockRow]; [WASettings setBlocked:YES name:[cd objectForKey:@"name"] phone:[cd objectForKey:@"phone"]];
+}
 - (void)flip:(UISwitch *)sw {
+  if (sw.on && sw.tag < [_contacts count]) { _blockRow = sw.tag; UIAlertView *a = [[UIAlertView alloc] initWithTitle:WAT(@"Bloccare questo contatto?") message:WAT(@"Non riceverai più i suoi messaggi e le sue chiamate.") delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Blocca"), nil]; a.tag = 9421; [a show]; return; }       // ask before blocking
   if (sw.tag < [_contacts count]) { NSDictionary *cd = [_contacts objectAtIndex:sw.tag]; [WASettings setBlocked:sw.on name:[cd objectForKey:@"name"] phone:[cd objectForKey:@"phone"]]; }
 }
 @end

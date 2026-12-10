@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stop the background service first (it would restart the old copy within a minute), then the running app:
+# two copies logged in with the same device make WhatsApp refuse the login (401).
+P=/Library/LaunchDaemons/com.andylegacylabs.walegacyd.plist
+[ -f "$P" ] && launchctl unload "$P" 2>/dev/null
+killall -9 walegacyd 2>/dev/null
+killall -9 WALegacy 2>/dev/null
+sleep 1
+exit 0

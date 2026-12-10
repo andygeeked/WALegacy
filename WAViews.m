@@ -1,3 +1,4 @@
+// Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAIcons.h"
 #import "WAViews.h"
 #import "WAUI.h"
@@ -354,21 +355,35 @@ static const CGFloat kPollRow = 40, kPollFoot = 22;
   UIColor *green = [UIColor colorWithRed:0.18 green:0.66 blue:0.30 alpha:1], *blue = [UIColor colorWithRed:0.45 green:0.60 blue:0.80 alpha:1];
   CGFloat qh = [WAPollView questionHeight:_message width:w];
   [ink set]; [(_message.pollQuestion ? _message.pollQuestion : @"") drawInRect:CGRectMake(0, 0, w, qh) withFont:[UIFont boldSystemFontOfSize:[WAUI fs:15]] lineBreakMode:NSLineBreakByWordWrapping];
-  [sub set]; [WAT(@"Seleziona un'opzione") drawInRect:CGRectMake(0, qh + 3, w, 16) withFont:[UIFont systemFontOfSize:12] lineBreakMode:NSLineBreakByTruncatingTail];
+  [sub set]; [(_message.pollMulti > 1 ? WAT(@"Seleziona una o pi\u00f9 opzioni") : WAT(@"Seleziona un'opzione")) drawInRect:CGRectMake(0, qh + 3, w, 16) withFont:[UIFont systemFontOfSize:12] lineBreakMode:NSLineBreakByTruncatingTail];
   NSUInteger i, n = [_message.pollOptions count]; CGFloat y = qh + 24;
   for (i = 0; i < n; i++, y += kPollRow) {
-    BOOL sel = ((int)i == mine);
+    BOOL sel = [[[_message.pollVotes objectForKey:@"me"] objectForKey:@"opts"] containsObject:[NSNumber numberWithUnsignedInteger:i]];
     CGRect rc = CGRectMake(0, y + 5, 20, 20);
     if (sel) { [green setFill]; [[UIBezierPath bezierPathWithOvalInRect:rc] fill];
       UIBezierPath *t = [UIBezierPath bezierPath]; [t moveToPoint:CGPointMake(5, y + 15.5)]; [t addLineToPoint:CGPointMake(9, y + 19.5)]; [t addLineToPoint:CGPointMake(15.5, y + 11)];
       t.lineWidth = 2.4; t.lineCapStyle = kCGLineCapRound; t.lineJoinStyle = kCGLineJoinRound; [[UIColor whiteColor] setStroke]; [t stroke]; }
     else { UIBezierPath *o = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(rc, 1, 1)]; o.lineWidth = 1.6; [[UIColor colorWithWhite:0.62 alpha:1] setStroke]; [o stroke]; }
-    [ink set]; [[_message.pollOptions objectAtIndex:i] drawInRect:CGRectMake(28, y + 5, w - 28 - 34, 20) withFont:[UIFont systemFontOfSize:[WAUI fs:15]] lineBreakMode:NSLineBreakByTruncatingTail];
+    // profile pictures of the people who voted for this option (up to 3, overlapping)
+    NSMutableArray *vt = [NSMutableArray array];
+    for (NSString *vk in _message.pollVotes) { NSDictionary *vd = [_message.pollVotes objectForKey:vk]; if ([[vd objectForKey:@"opts"] containsObject:[NSNumber numberWithUnsignedInteger:i]]) [vt addObject:vk]; }
+    [vt sortUsingSelector:@selector(compare:)];
+    NSUInteger nv = MIN((NSUInteger)3, [vt count]); CGFloat av = 18, step = 12, avW = nv ? (av + (nv - 1) * step + 6) : 0, ax = w - 34 - avW + 2, k;
+    for (k = 0; k < nv; k++) {
+      NSString *vk = [vt objectAtIndex:k]; NSDictionary *vd = [_message.pollVotes objectForKey:vk];
+      UIImage *pi = [vk isEqualToString:@"me"] ? [WASettings myPhoto] : [WAStore personPhotoForPhone:vk];
+      NSString *vn = [[vd objectForKey:@"name"] length] ? [vd objectForKey:@"name"] : @"?";
+      if (!pi) pi = [WAUI avatarForName:vn size:av];
+      CGRect ar = CGRectMake(ax + k * step, y + 5, av, av);
+      CGContextSaveGState(cx); [[UIBezierPath bezierPathWithOvalInRect:ar] addClip]; [pi drawInRect:ar]; CGContextRestoreGState(cx);
+      UIBezierPath *ring = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(ar, 0.5, 0.5)]; ring.lineWidth = 1.5; [[UIColor whiteColor] setStroke]; [ring stroke];
+    }
+    [ink set]; [[_message.pollOptions objectAtIndex:i] drawInRect:CGRectMake(28, y + 5, w - 28 - 34 - avW, 20) withFont:[UIFont systemFontOfSize:[WAUI fs:15]] lineBreakMode:NSLineBreakByTruncatingTail];
     int cnt = i < 12 ? c[i] : 0;
     [sub set]; [[NSString stringWithFormat:@"%d", cnt] drawInRect:CGRectMake(w - 30, y + 6, 30, 18) withFont:[UIFont boldSystemFontOfSize:14] lineBreakMode:NSLineBreakByTruncatingTail alignment:NSTextAlignmentRight];
     CGRect track = CGRectMake(28, y + 29, w - 28, 6);
     [[UIColor colorWithWhite:0.0 alpha:0.10] setFill]; [[UIBezierPath bezierPathWithRoundedRect:track cornerRadius:3] fill];
-    if (cnt > 0 && tot > 0) { CGRect fr = track; fr.size.width = MAX(6, floorf(track.size.width * cnt / tot)); [(sel ? green : blue) setFill]; [[UIBezierPath bezierPathWithRoundedRect:fr cornerRadius:3] fill]; }
+    if (cnt > 0 && tot > 0) { CGRect fr = track; fr.size.width = MAX(6, floorf(track.size.width * cnt / tot)); [green setFill]; [[UIBezierPath bezierPathWithRoundedRect:fr cornerRadius:3] fill]; }
   }
   (void)cx;
   [sub set]; NSString *foot = tot == 1 ? WAT(@"1 voto") : [NSString stringWithFormat:WAT(@"%d voti"), tot];
@@ -504,7 +519,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   UIImageView *_bubble, *_pic, *_check, *_icon;
   CAGradientLayer *_gloss;
   NSMutableArray *_tiles; UILabel *_more;
-  UILabel *_text, *_time, *_react, *_sys, *_quoteName, *_quoteText, *_action, *_who; UIImageView *_avatar;
+  UILabel *_text, *_time, *_react, *_sys, *_quoteName, *_quoteText, *_action, *_who, *_fwd; UIImageView *_avatar;
   UIImageView *_play;
   UIView *_audioHolder, *_quoteBar; UIImageView *_quoteThumb;
   WAMessage *_msg;
@@ -551,7 +566,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     _quoteBar = [[UIView alloc] init];
     _quoteBar.backgroundColor = [UIColor colorWithRed:0.0 green:0.0 blue:0.0 alpha:0.06];
     _quoteBar.layer.cornerRadius = 4;
-    _quoteThumb = [[UIImageView alloc] init]; _quoteThumb.contentMode = UIViewContentModeScaleAspectFill; _quoteThumb.clipsToBounds = YES; _quoteThumb.layer.cornerRadius = 4; _quoteThumb.hidden = YES;
+    _quoteThumb = [[UIImageView alloc] init]; _quoteThumb.contentMode = UIViewContentModeScaleAspectFill; _quoteThumb.clipsToBounds = YES; _quoteThumb.layer.cornerRadius = 4; _quoteThumb.layer.shouldRasterize = YES; _quoteThumb.layer.rasterizationScale = [UIScreen mainScreen].scale; _quoteThumb.hidden = YES;
     _quoteName = [[UILabel alloc] init];
     _quoteName.font = [UIFont boldSystemFontOfSize:12]; _quoteName.backgroundColor = [UIColor clearColor];
     _quoteName.textColor = WA_RGB(56, 130, 60);
@@ -582,7 +597,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   return self;
 }
 
-+ (CGFloat)quoteHeight:(WAMessage *)m { return ([m.replyText length] ? 40 : 0) + (m.showSender && !m.outgoing && [m.senderName length] ? 16 : 0); }
++ (CGFloat)quoteHeight:(WAMessage *)m { return (m.forwarded ? 16 : 0) + ([m.replyText length] ? 40 : 0) + (m.showSender && !m.outgoing && [m.senderName length] ? 16 : 0); }
 
 + (CGSize)contentSize:(WAMessage *)m width:(CGFloat)w {
   CGSize r;
@@ -620,6 +635,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     if (lph > 0 && m.kind == WAKindText) { r.width = MAX(r.width, MIN(240, maxW - 28)); r.height += lph; }     // room for the link preview card under the text
   }
   if ([m.replyText length]) r.width = MAX(r.width, MIN(150, MAX(60, maxW - 28)));
+  if (m.forwarded) r.width = MAX(r.width, 84);
   if (m.showSender && !m.outgoing && [m.senderName length]) { CGFloat nw = [m.senderName sizeWithFont:[UIFont boldSystemFontOfSize:13]].width; r.width = MAX(r.width, MIN(ceilf(nw), maxW - 28)); }
   return r;
 }
@@ -630,7 +646,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   // UITableView asks for every row's height up front; text measuring is the slow part, so cache it per message/width/content
   static NSCache *hc = nil; if (!hc) { hc = [[NSCache alloc] init]; hc.countLimit = 4000; }
   NSString *key = [NSString stringWithFormat:@"%p|%d|%lu|%d|%.0f|%lu|%d|%lu", m, (int)w, (unsigned long)[m.text length], (int)m.kind,
-                   m.image ? m.image.size.width + m.image.size.height : 0.0, (unsigned long)[m.reactions count], (int)m.viewOnce + 2 * (int)m.edited + 4 * (int)m.starred, (unsigned long)([m.replyText length] + ([m.senderName length] && m.showSender ? 1000 : 0)) + (m.kind == WAKindText && [WALinkPreview heightForText:m.text] > 0 ? 100000UL : 0UL)];
+                   m.image ? m.image.size.width + m.image.size.height : 0.0, (unsigned long)[m.reactions count], (int)m.viewOnce + 2 * (int)m.edited + 4 * (int)m.starred + 8 * (int)m.forwarded, (unsigned long)([m.replyText length] + ([m.senderName length] && m.showSender ? 1000 : 0)) + (m.kind == WAKindText && [WALinkPreview heightForText:m.text] > 0 ? 100000UL : 0UL)];
   key = [key stringByAppendingFormat:@"|%@|%d|%d%d%d%d%d%d|%lu", m.msgId ? m.msgId : @"", (int)[m.date timeIntervalSince1970],     // pointers get reused by new messages: add what really identifies and shapes the bubble
          [m.videoPath length] > 0, m.sticker ? 1 : 0, m.outgoing ? 1 : 0, m.showSender ? 1 : 0, ([m.audioTitle length] || [m.audioArtist length] || [m.audioAlbum length]) ? 1 : 0, m.mediaTag > 0,
          (unsigned long)(m.kind == WAKindAudio || m.kind == WAKindDocument || m.kind == WAKindContact ? 0 : [m.text hash])];
@@ -650,6 +666,10 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
 
 // Big photos are shrunk once, off the main thread, to the size they are shown at: decoding/scaling a full-size JPEG while scrolling was the main cause of the stutter.
 // Index (0-3) of the album tile under a point given in the table's coordinates, or -1.
+- (BOOL)avatarHitAtPoint:(CGPoint)p inView:(UIView *)v {
+  if (!_avatar || _avatar.hidden) return NO;
+  return CGRectContainsPoint(CGRectInset(_avatar.frame, -8, -8), [self convertPoint:p fromView:v]);
+}
 - (BOOL)reactionHitAtPoint:(CGPoint)p inView:(UIView *)v {
   if (_react.hidden) return NO;
   return CGRectContainsPoint(CGRectInset(_react.frame, -10, -10), [self convertPoint:p fromView:v]);
@@ -730,11 +750,11 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
 - (void)configure:(WAMessage *)m width:(CGFloat)w {
   _msg = m; _cfgW = w;
   for (UIView *v in [_audioHolder subviews]) [v removeFromSuperview];
-  _text.hidden = _pic.hidden = _audioHolder.hidden = _react.hidden = YES; _who.hidden = YES; _lpCard.hidden = YES;
+  _text.hidden = _pic.hidden = _audioHolder.hidden = _react.hidden = YES; _who.hidden = YES; _fwd.hidden = YES; _lpCard.hidden = YES;
   for (UIView *tv in _tiles) tv.hidden = YES; _more.hidden = YES;
   _text.numberOfLines = 0; _text.lineBreakMode = NSLineBreakByWordWrapping;
   _quoteBar.hidden = _quoteName.hidden = _quoteText.hidden = _check.hidden = _icon.hidden = YES;
-  _quoteThumb.hidden = YES;
+  _quoteThumb.hidden = YES; _action.hidden = YES; _play.hidden = YES;      // a reused cell must not keep the "Open"/"Save contact" pill of its previous document or contact
   if (!m) return;
   if (m.kind == WAKindSystem || m.kind == WAKindDate) {
     BOOL isDate = (m.kind == WAKindDate);
@@ -773,10 +793,13 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   if (hasAv) { UIImage *pi = [m.senderPhone length] ? [WAStore personPhotoForPhone:m.senderPhone] : nil; _avatar.image = pi ? pi : [WAUI avatarForName:(m.senderName ? m.senderName : @"?") size:30]; _avatar.frame = CGRectMake(8, 4, 30, 30); }
   bx = floorf(bx); bw = ceilf(bw); bh = ceilf(bh);          // whole pixels: a fractional stretched image shows light hairlines
   _bubble.frame = CGRectMake(bx, 4, bw, bh);
-  _bubble.image = m.sticker ? nil : (m.outgoing ? [WAUI bubbleOutgoing] : [WAUI bubbleIncoming]);
-  _gloss.hidden = m.sticker; _pic.contentMode = m.sticker ? UIViewContentModeScaleAspectFit : UIViewContentModeScaleAspectFill;
+  // iMessage style: a photo fills its bubble (rounded corners, no coloured frame around it)
+  BOOL imsgPhoto = ([WAUI bubbleStyle] == 2 && m.kind == WAKindImage && !m.sticker && qh == 0 && !(m.showSender && !m.outgoing && [m.senderName length]));
+  _bubble.image = (m.sticker || imsgPhoto) ? nil : (m.outgoing ? [WAUI bubbleOutgoing] : [WAUI bubbleIncoming]);
+  BOOL imsg = ([WAUI bubbleStyle] == 2), imsgOut = NO;      // iOS 6 iMessage: black text on both the light blue and the grey bubbles
+  _gloss.hidden = m.sticker || imsgPhoto || imsg; _pic.contentMode = m.sticker ? UIViewContentModeScaleAspectFit : UIViewContentModeScaleAspectFill;
   [CATransaction begin]; [CATransaction setDisableActions:YES];
-  _gloss.masksToBounds = YES; _gloss.cornerRadius = [[NSUserDefaults standardUserDefaults] boolForKey:@"wa_bubround"] ? 14 : 3;      // the shine is clipped to the bubble corners (no square outline)
+  _gloss.masksToBounds = YES; _gloss.cornerRadius = ([WAUI bubbleStyle] >= 1) ? 14 : 3; _gloss.shouldRasterize = YES; _gloss.rasterizationScale = [UIScreen mainScreen].scale;     // drawn once, then reused while scrolling      // the shine is clipped to the bubble corners (no square outline)
   _gloss.frame = CGRectMake((m.outgoing ? 1 : tw + 1), 1, bw - tw - 2, floorf((bh - 2) * 0.48));
   [CATransaction commit];
   CGFloat cx = bx + (isText ? 14 : 8) + (m.outgoing ? 0 : tw), cy = 12 + qh;
@@ -788,6 +811,9 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     NSArray *pal = [NSArray arrayWithObjects:WA_RGB(196, 62, 54), WA_RGB(44, 120, 168), WA_RGB(52, 140, 70), WA_RGB(160, 90, 170), WA_RGB(200, 120, 30), WA_RGB(30, 130, 130), nil];
     _who.textColor = [pal objectAtIndex:hh % 6]; _who.text = m.senderName; _who.frame = CGRectMake(cx, 10, c.width, 16);
   }
+  if (!_fwd) { _fwd = [[UILabel alloc] init]; _fwd.font = [UIFont italicSystemFontOfSize:12]; _fwd.backgroundColor = [UIColor clearColor]; [self.contentView addSubview:_fwd]; }
+  _fwd.hidden = !m.forwarded;
+  if (m.forwarded) { _fwd.text = WAT(@"Inoltrato"); _fwd.textColor = [UIColor colorWithWhite:0.40 alpha:1]; _fwd.frame = CGRectMake(cx, 10 + sh, c.width, 15); sh += 16; }
   if ([m.replyText length]) {
     _quoteBar.hidden = _quoteName.hidden = _quoteText.hidden = NO;
     _quoteBar.frame = CGRectMake(cx - 4, 10 + sh, c.width + 8, 36);
@@ -801,9 +827,11 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     }
   }
   if (m.kind == WAKindImage) {
-    _pic.hidden = NO; _pic.image = [self displayImageFor:m size:c into:_pic]; _pic.backgroundColor = m.sticker ? [UIColor clearColor] : WA_RGB(210, 214, 220); _pic.frame = CGRectMake(cx, cy, c.width, c.height);
+    CGRect pf = imsgPhoto ? CGRectMake(m.outgoing ? bx : bx + tw, 4, c.width + 16, c.height + 16) : CGRectMake(cx, cy, c.width, c.height);
+    _pic.hidden = NO; _pic.image = [self displayImageFor:m size:pf.size into:_pic]; _pic.backgroundColor = m.sticker ? [UIColor clearColor] : WA_RGB(210, 214, 220); _pic.frame = pf;
+    _pic.layer.cornerRadius = imsgPhoto ? 14 : 0; _pic.layer.masksToBounds = imsgPhoto; _pic.layer.borderWidth = imsgPhoto ? 0.5 : 0; _pic.layer.borderColor = [WA_RGB(150, 156, 166) CGColor];
     if (m.sticker && [m.mediaFile length]) [self animateSticker:m];
-    if ([m.videoPath length]) { _play.hidden = NO; _play.frame = CGRectMake(cx + (c.width - 44) / 2, cy + (c.height - 44) / 2, 44, 44); }
+    if ([m.videoPath length]) { _play.hidden = NO; _play.frame = CGRectMake(CGRectGetMidX(_pic.frame) - 22, CGRectGetMidY(_pic.frame) - 22, 44, 44); }
   } else if (m.kind == WAKindAlbum) {
     CGFloat ts = 103, gap = 4; NSUInteger total = [m.albumItems count]; int i4;
     for (i4 = 0; i4 < 4 && (NSUInteger)i4 < total; i4++) {
@@ -816,7 +844,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   } else if (m.kind == WAKindContact) {
     _text.hidden = NO; _text.numberOfLines = 2;
     _text.text = [NSString stringWithFormat:@"%@\n%@", m.contactName ? m.contactName : @"", m.contactPhone ? m.contactPhone : @""];
-    _text.font = [UIFont systemFontOfSize:[WAUI fs:15]]; _text.textColor = [UIColor blackColor];
+    _text.font = [UIFont systemFontOfSize:[WAUI fs:15]]; _text.textColor = imsgOut ? [UIColor whiteColor] : [UIColor blackColor];
     _text.frame = CGRectMake(cx, cy, c.width, 40);
     if (!m.contactSaved && [m.contactPhone length]) {
       WAMessage *mm = m;
@@ -833,10 +861,10 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     double sz = m.docSize; NSString *ss = sz <= 0 ? @"" : (sz < 1024 ? [NSString stringWithFormat:@"%.0f B", sz] : (sz < 1048576 ? [NSString stringWithFormat:@"%.0f KB", sz / 1024] : [NSString stringWithFormat:@"%.1f MB", sz / 1048576]));
     NSString *info = [m.docError length] ? m.docError : ([ss length] ? [NSString stringWithFormat:@"%@ \u00b7 %@", [m docKindLabel], ss] : [m docKindLabel]);
     _text.text = [NSString stringWithFormat:@"%@\n%@", m.docName ? m.docName : @"", info];
-    _text.font = [UIFont systemFontOfSize:[WAUI fs:15]]; _text.textColor = [UIColor blackColor];
+    _text.font = [UIFont systemFontOfSize:[WAUI fs:15]]; _text.textColor = imsgOut ? [UIColor whiteColor] : [UIColor blackColor];
     _text.frame = CGRectMake(cx, cy, c.width, 40);
     _action.hidden = NO;
-    _action.text = [m docFullPath] ? WAT(@"Apri") : (m.dlBusy ? WAT(@"Download in corso...") : ([m.docError length] ? WAT(@"Riprova") : WAT(@"Scarica")));
+    _action.text = [m docFullPath] ? WAT(@"Apri") : (m.dlBusy ? (m.docPaused ? [NSString stringWithFormat:WAT(@"In pausa %d%% \u00b7 tocca"), (int)(m.docProgress * 100)] : (m.docProgress > 0.005 ? [NSString stringWithFormat:WAT(@"Scarico %d%% \u00b7 tocca"), (int)(m.docProgress * 100)] : WAT(@"Download in corso...")))  : ([m.docError length] ? WAT(@"Riprova") : WAT(@"Scarica")));
     _action.frame = CGRectMake(cx, cy + 44, c.width, 30);
   } else if (m.kind == WAKindPoll) {
     _audioHolder.hidden = NO;
@@ -867,7 +895,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   } else {
     _text.hidden = NO; _text.text = WAClipText(m, [WAUI emojiFix:m.text]);
     _text.font = [WAMessageCell textFont];
-    _text.textColor = [UIColor blackColor];
+    _text.textColor = imsgOut ? [UIColor whiteColor] : [UIColor blackColor];
     _text.frame = CGRectMake(cx, cy, c.width, c.height);
     if (m.kind == WAKindText && [m.text length] > 5 && [m.text rangeOfString:@"."].location != NSNotFound) {
       NSString *shown = WAClipText(m, [WAUI emojiFix:m.text]); NSArray *rs = [WALinkPreview linkResults:shown];
@@ -908,6 +936,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
       _text.frame = CGRectMake(cx + 24, cy, c.width - 24, c.height);
     }
   }
+  _time.textColor = (imsgOut && !imsgPhoto) ? [UIColor colorWithWhite:1 alpha:0.75] : [UIColor colorWithRed:0 green:0 blue:0 alpha:0.5];
   _time.text = m.edited ? [WAT(@"Modificato ") stringByAppendingString:[WAUI clock:m.date]] : [WAUI clock:m.date];
   if (m.starred) _time.text = [@"\u2605 " stringByAppendingString:_time.text];
   CGFloat right = bx + bw - (m.outgoing ? tw : 0) - 14;
