@@ -41,3 +41,27 @@ Author: AndyOldTech
 Icon: https://andygeeked.github.io/WALegacy/repo/icons/AppRenamer.png
 Name: Disguise
 
+Package: com.example.gmaillegacylogin
+Version: 1.0
+Architecture: iphoneos-arm
+Maintainer: AndyOldTech
+Installed-Size: 172
+Depends: mobilesubstrate
+Filename: debs/com.example.gmaillegacylogin_1.0_iphoneos-arm.deb
+Size: 32664
+MD5sum: 1d52fbbef3203a9c04db2f33de7cf186
+SHA1: 382a11e5aeb2b32493118114dfe088401944c07d
+SHA256: 8015bbc5c8a72c128052a603a717746c689cefd8fac610056f754a4a6fe60d69
+Section: Tweaks
+Description: Makes the old Gmail app work again on iOS 6 (login + new-mail notifications)
+ Google's servers no longer accept the sign-in of the old Gmail app on iOS 6.
+ This tweak fixes that: it lets you sign in through the web page, keeps your
+ session saved after restarting the app, and shows Gmail full screen (also on
+ iPad, with correct layout after rotation).
+ It also adds new-mail notifications: while Gmail stays open in the background
+ it checks your inbox every 2 minutes and shows a banner with sender and subject,
+ plus the red badge on the icon. No password is stored.
+ Works only in the Gmail app. Leave the app open (do not close it) to get notifications.
+Author: AndyOldTech
+Name: GmailLegacyLogin
+
