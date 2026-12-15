@@ -32,8 +32,7 @@ WhatsApp on your phone: Settings → Linked devices → Link a device.
 Poll votes, Reaction Works.
 
 ## License
-WALegacy is released under the **GNU General Public License v3.0 or later** (see `LICENSE` and `NOTICE`). Modified versions must stay open source under the same licence and keep the copyright notice. Third-party components and their licenses are listed in
-`THIRD_PARTY_LICENSES.md` and in the app (Settings → About and licenses). Read `DISCLAIMER.md` before using or redistributing it.
+WALegacy is licensed under the **WALegacy Source-Available License (All Rights Reserved)** (see `LICENSE` and `NOTICE`). The source code is published for transparency and security inspection only—you may not copy, modify, compile, or redistribute it without prior written permission (earlier versions remain under GPLv3; see section 5 of `LICENSE`). Third-party components and their licenses are listed in `THIRD_PARTY_LICENSES.md` and in the app (Settings → About and licenses). Read `DISCLAIMER.md` before using it.
 
 ---
 ## Italiano (breve)
