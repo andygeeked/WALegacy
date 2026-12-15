@@ -1,14 +1,14 @@
 Package: com.andylabs.walegacy
-Version: 1.0.8.1
+Version: 1.0.9
 Architecture: iphoneos-arm
 Maintainer: AndyOldTech <WALEGACY@proton.me>
-Installed-Size: 4892
+Installed-Size: 5540
 Depends: firmware (>= 6.0)
-Filename: debs/com.andylabs.walegacy_1.0.8.1_iphoneos-arm.deb
-Size: 1932260
-MD5sum: 263d84fd0b5c333dd8ae2bf18153395f
-SHA1: 61580df383745c68b457501c8b109d0e85cc8be5
-SHA256: 13ad0087eeea64811d1922b5d99a47615ccc3bb4be057d6386e7d1e2c0d2fd7c
+Filename: debs/com.andylabs.walegacy_1.0.9_iphoneos-arm.deb
+Size: 2355778
+MD5sum: 01e0d41bc896931c8a0b18ee7c2d7f98
+SHA1: b5174d49fe3cddfcad6a594491457151f14077ad
+SHA256: f5c71e48d7eb1b99d41ec71d63163d0038423438771e4975bb6b1933ec299041
 Section: Applications
 Homepage: https://andygeeked.github.io/WALegacy/
 Description: Unofficial native companion client for iOS 6 - fast, classic look. Chats, statuses, polls and voice notes on iPhone and iPad. Not affiliated with WhatsApp or Meta.
@@ -59,6 +59,38 @@ Description: Fixes the launch crash of Google Maps 4.3.0 on iOS 6 so the app wor
 Author: AndyOldTech
 Name: Google Maps Fix
 
+Package: com.andyoldtech.wikifix
+Version: 1.0.0
+Architecture: iphoneos-arm
+Maintainer: AndyOldTech
+Installed-Size: 84
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Filename: debs/com.andyoldtech.wikifix_1.0.0_iphoneos-arm.deb
+Size: 16650
+MD5sum: 5c9c5c48ab19260107bdcb2e9d6f2c96
+SHA1: a58dd2cd87c571f241a734fce4486e2307baea1a
+SHA256: e383ac2a4d2476420f0764d65236005f13a36fa37377c0514c296cd1ebcf01ff
+Section: Tweaks
+Description: Fixes the Wikipedia app on iOS 6 (articles, search descriptions, styles)
+Author: AndyOldTech
+Name: WikiFix
+
+Package: com.andyoldtech.wikifix
+Version: 1.0.2
+Architecture: iphoneos-arm
+Maintainer: AndyOldTech
+Installed-Size: 84
+Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
+Filename: debs/com.andyoldtech.wikifix_1.0.2_iphoneos-arm.deb
+Size: 17824
+MD5sum: 47feb10eedf61234a2b6123ee72bd764
+SHA1: e657326212d095ba31559456f450e6a7cf8a4d06
+SHA256: 187b45532e1a6349c5ba7d95884966b3e3efbe2e0d1642658586b1da0cddbc78
+Section: Tweaks
+Description: Fixes the Wikipedia app on iOS 6 (articles, search descriptions, styles)
+Author: AndyOldTech
+Name: WikiFix
+
 Package: com.example.gmaillegacylogin
 Version: 1.0
 Architecture: iphoneos-arm
@@ -82,20 +114,4 @@ Description: Makes the old Gmail app work again on iOS 6 (login + new-mail notif
  Works only in the Gmail app. Leave the app open (do not close it) to get notifications.
 Author: AndyOldTech
 Name: GmailLegacyLogin
-
-Package: com.andyoldtech.wikifix
-Version: 1.0.2
-Architecture: iphoneos-arm
-Maintainer: AndyOldTech
-Installed-Size: 84
-Depends: mobilesubstrate, firmware (>= 6.0), firmware (<< 7.0)
-Filename: debs/com.andyoldtech.wikifix_1.0.2_iphoneos-arm.deb
-Size: 17824
-MD5sum: 47feb10eedf61234a2b6123ee72bd764
-SHA1: e657326212d095ba31559456f450e6a7cf8a4d06
-SHA256: 187b45532e1a6349c5ba7d95884966b3e3efbe2e0d1642658586b1da0cddbc78
-Section: Tweaks
-Description: Fixes the Wikipedia app on iOS 6 (articles, search descriptions, styles)
-Author: AndyOldTech
-Name: WikiFix
 
