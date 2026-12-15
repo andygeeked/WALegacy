@@ -873,6 +873,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
 // The user chose to link again after repeated refusals.
 - (void)relinkNow { [self loggedOutByServer]; _kick = YES; }
 + (void)logLoginState {
+  LiveLog([@"credenziali: " stringByAppendingString:[WAKeychain describeAccount:kKCAccount service:kKCService]]);       // same fingerprint before and after an update = the login did not change
   NSError *e = nil; NSData *d = [WAKeychain dataForAccount:kKCAccount service:kKCService error:&e];
   LiveLog([NSString stringWithFormat:@"avvio: login salvato %@ (%lu byte)%@ - iOS %@", [d length] ? @"SI" : @"NO", (unsigned long)[d length], e ? [@" errore " stringByAppendingString:[e localizedDescription]] : @"", [[UIDevice currentDevice] systemVersion]]);
 }
@@ -911,7 +912,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #139");
+  LiveLog(@"build #154");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
@@ -1098,6 +1099,54 @@ static void ProbeRelays(NSArray *eps) {
 }
 
 // Text of a decoded WAProto Message (nil = nothing to show: protocol / reaction / key distribution).
+// Business messages (verification codes, templates, buttons, lists): we show their text. The buttons only work on the phone.
+static NSString *JoinParts(NSString *a, NSString *b, NSString *c) {
+  NSMutableArray *p = [NSMutableArray array];
+  if ([a length]) [p addObject:a];
+  if ([b length]) [p addObject:b];
+  if ([c length]) [p addObject:c];
+  return [p count] ? [p componentsJoinedByString:@"\n"] : nil;
+}
+static NSString *InteractiveText(NSData *d) {          // InteractiveMessage: header(1) body(2) footer(3) nativeFlow(6)
+  NSString *title = Str(PBGetBytes(PBGetBytes(d, 1), 1));
+  NSString *body = Str(PBGetBytes(PBGetBytes(d, 2), 1));
+  NSString *foot = Str(PBGetBytes(PBGetBytes(d, 3), 1));
+  NSString *code = nil;
+  for (NSData *b in PBAll(PBGetBytes(d, 6), 1)) {         // a "copy code" button carries the code itself
+    NSString *js = Str(PBGetBytes(b, 2));
+    NSRange r = [js rangeOfString:@"\"copy_code\":\""];
+    if (r.location != NSNotFound) {
+      NSString *rest = [js substringFromIndex:r.location + r.length];
+      NSRange e = [rest rangeOfString:@"\""];
+      if (e.location != NSNotFound) code = [rest substringToIndex:e.location];
+    }
+  }
+  if ([code length] && [body rangeOfString:code].location == NSNotFound) body = JoinParts(body, [NSString stringWithFormat:@"%@: %@", WAT(@"Codice"), code], nil);
+  return JoinParts(title, body, foot);
+}
+static NSString *TemplateText(NSData *d) {             // TemplateMessage: hydratedTemplate(4) / hydratedFourRowTemplate(2) / interactiveMessageTemplate(5)
+  NSData *ht = PBGetBytes(d, 4);
+  if (!ht) ht = PBGetBytes(d, 2);
+  NSString *s = JoinParts(Str(PBGetBytes(ht, 2)), Str(PBGetBytes(ht, 6)), Str(PBGetBytes(ht, 7)));
+  if (s) return s;
+  NSData *im = PBGetBytes(d, 5);
+  return im ? InteractiveText(im) : nil;
+}
+static NSString *BusinessText(NSData *m) {
+  NSData *d;
+  if ((d = PBGetBytes(m, 45))) return InteractiveText(d);                                                    // interactiveMessage
+  if ((d = PBGetBytes(m, 25))) return TemplateText(d);                                                       // templateMessage
+  if ((d = PBGetBytes(m, 24))) {                                                                             // highlyStructuredMessage
+    NSData *h = PBGetBytes(d, 9);
+    if (h) return TemplateText(h);
+    NSMutableArray *pp = [NSMutableArray array];
+    for (NSData *x in PBAll(d, 3)) { NSString *t = Str(x); if ([t length]) [pp addObject:t]; }
+    return [pp count] ? [pp componentsJoinedByString:@" "] : nil;
+  }
+  if ((d = PBGetBytes(m, 42))) return JoinParts(Str(PBGetBytes(d, 1)), Str(PBGetBytes(d, 6)), Str(PBGetBytes(d, 7)));   // buttonsMessage
+  if ((d = PBGetBytes(m, 36))) return JoinParts(Str(PBGetBytes(d, 1)), Str(PBGetBytes(d, 2)), Str(PBGetBytes(d, 7)));   // listMessage
+  return nil;
+}
 static NSString *MsgText(NSData *m, NSString **dest, int *tag, int depth) {
   if (!m || depth > 4) return nil;
   NSData *d;
@@ -1109,6 +1158,7 @@ static NSString *MsgText(NSData *m, NSString **dest, int *tag, int depth) {
       NSMutableString *ps = [NSMutableString stringWithFormat:@"[Sondaggio] %@", Str(PBGetBytes(d, 2)) ? Str(PBGetBytes(d, 2)) : @""];
       for (NSData *o in PBAll(d, 3)) { NSString *on = Str(PBGetBytes(o, 1)); if ([on length]) [ps appendFormat:@"\n\u2022 %@", on]; }
       return ps; } }
+  { NSString *bt = BusinessText(m); if (bt) return bt; }
   if (PBGetBytes(m, 85)) return WAT(@"[Sticker animato]");
   if (PBGetBytes(m, 87) || PBGetBytes(m, 92)) return WAT(@"\U0001F4E3 Ti ha menzionato in uno stato");     // statusMentionMessage / groupStatusMentionMessage
   uint32_t wrap[6] = {40, 37, 55, 53, 58, 59};     // 59 = view-once V2 extension (voice notes and photos "view once")
@@ -1126,8 +1176,8 @@ static NSString *MsgText(NSData *m, NSString **dest, int *tag, int depth) {
 
 static NSString *ErrHint(NSString *e) {
   if ([e rangeOfString:@"MAC"].location != NSNotFound) return @"E-MAC: chiavi di sessione non coincidono (sessione vecchia o corrotta)";
-  if ([e rangeOfString:@"prekey"].location != NSNotFound) return @"E-PREKEY: la prekey usata dal mittente non è sul telefono (non caricata o già consumata)";
-  if ([e rangeOfString:@"signed prekey"].location != NSNotFound) return @"E-SPK: signed prekey sconosciuta";
+  if ([e rangeOfString:@"signed prekey"].location != NSNotFound) return [@"E-SPK: signed prekey sconosciuta: " stringByAppendingString:e];
+  if ([e rangeOfString:@"prekey"].location != NSNotFound) return [@"E-PREKEY: la prekey usata dal mittente non è sul telefono (non caricata o già consumata): " stringByAppendingString:e];
   if ([e rangeOfString:@"nessuna sessione"].location != NSNotFound) return @"E-NOSESSION: arrivato un 'msg' senza sessione precedente";
   if ([e rangeOfString:@"X3DH"].location != NSNotFound) return @"E-X3DH: calcolo chiavi iniziale fallito";
   if ([e rangeOfString:@"AES"].location != NSNotFound) return @"E-AES: decifratura del blocco fallita";
@@ -1136,7 +1186,7 @@ static NSString *ErrHint(NSString *e) {
   return [@"E-OTHER: " stringByAppendingString:e ? e : @"?"];
 }
 
-- (BOOL)sendRetryFor:(NSDictionary *)node {
+- (BOOL)sendRetryFor:(NSDictionary *)node forceKeys:(BOOL)forceKeys {
   NSString *iid = Attr(node, @"id"), *from = Attr(node, @"from");
   if (!iid || !from) return NO;
   static NSMutableDictionary *rcnt = nil; if (!rcnt) rcnt = [NSMutableDictionary dictionary];
@@ -1147,15 +1197,27 @@ static NSString *ErrHint(NSString *e) {
   if (Attr(node, @"participant")) [ra setObject:Attr(node, @"participant") forKey:@"participant"];
   NSDictionary *ret = [WABinary node:@"retry" attrs:[NSDictionary dictionaryWithObjectsAndKeys:[NSString stringWithFormat:@"%d", cnt], @"count", iid, @"id", (Attr(node, @"t") ? Attr(node, @"t") : @"0"), @"t", @"1", @"v", @"0", @"error", nil] content:nil];
   NSMutableArray *rc = [NSMutableArray arrayWithObjects:ret, [WABinary node:@"registration" attrs:nil content:BE(_regId, 4)], nil];
-  if (cnt >= 2) {                                                                  // from the second request on, the sender needs fresh keys to rebuild the session
-    NSArray *pk = [[WASignal shared] generatePreKeys:1];
+  if (cnt >= 2 || forceKeys) {                                                     // from the second request on (or at once when we have NO session / the prekey is gone) the sender needs fresh keys to rebuild the session
+    // one prekey is reused for every retry to the same sender within 2 minutes: a burst of hundreds of messages must not create hundreds of prekeys
+    static NSMutableDictionary *kc = nil; if (!kc) kc = [NSMutableDictionary dictionary];
+    NSString *kkey = [NSString stringWithFormat:@"%@|%@", from, Attr(node, @"participant") ? Attr(node, @"participant") : @""];
+    NSDictionary *ent = [kc objectForKey:kkey]; NSArray *pk = nil;
+    if (ent && [[NSDate date] timeIntervalSinceDate:[ent objectForKey:@"t"]] < 120) pk = [NSArray arrayWithObject:[ent objectForKey:@"k"]];
+    else { pk = [[WASignal shared] generatePreKeys:1]; if ([pk count]) { if ([kc count] > 100) [kc removeAllObjects]; [kc setObject:[NSDictionary dictionaryWithObjectsAndKeys:[pk objectAtIndex:0], @"k", [NSDate date], @"t", nil] forKey:kkey]; } }
     if ([pk count]) {
       NSDictionary *k = [pk objectAtIndex:0]; uint8_t kt = 5;
-      [rc addObject:[WABinary node:@"keys" attrs:nil content:[NSArray arrayWithObjects:
+      NSMutableArray *kn = [NSMutableArray arrayWithObjects:
         [WABinary node:@"type" attrs:nil content:[NSData dataWithBytes:&kt length:1]],
         [WABinary node:@"identity" attrs:nil content:[NSData dataWithBytes:_idPub length:32]],
         [WABinary node:@"key" attrs:nil content:[NSArray arrayWithObjects:[WABinary node:@"id" attrs:nil content:BE([[k objectForKey:@"id"] unsignedIntValue], 3)], [WABinary node:@"value" attrs:nil content:[k objectForKey:@"pub"]], nil]],
-        [WABinary node:@"skey" attrs:nil content:[NSArray arrayWithObjects:[WABinary node:@"id" attrs:nil content:BE(1, 3)], [WABinary node:@"value" attrs:nil content:[NSData dataWithBytes:_spkPub length:32]], [WABinary node:@"signature" attrs:nil content:[NSData dataWithBytes:_spkSig length:64]], nil]], nil]]];
+        [WABinary node:@"skey" attrs:nil content:[NSArray arrayWithObjects:[WABinary node:@"id" attrs:nil content:BE(1, 3)], [WABinary node:@"value" attrs:nil content:[NSData dataWithBytes:_spkPub length:32]], [WABinary node:@"signature" attrs:nil content:[NSData dataWithBytes:_spkSig length:64]], nil]], nil];
+      if (_accountEnc && _accKey) {                                           // like the official client: the keys come with the signed device identity, otherwise the sender ignores them
+        NSData *det = PBGetBytes(_accountEnc, 1), *asig = PBGetBytes(_accountEnc, 3), *dsig = PBGetBytes(_accountEnc, 4);
+        PBW *adv = [PBW new]; [adv bytes:1 data:det]; [adv bytes:2 data:_accKey]; [adv bytes:3 data:asig]; [adv bytes:4 data:dsig];
+        [kn addObject:[WABinary node:@"device-identity" attrs:nil content:adv->d]];
+      }
+      [rc addObject:[WABinary node:@"keys" attrs:nil content:kn]];
+      LiveLog([NSString stringWithFormat:@"retry %@: chiavi allegate%@", iid, (_accountEnc && _accKey) ? @" (con device-identity)" : @" (SENZA device-identity)"]);
     }
   }
   [self sendNode:[WABinary node:@"receipt" attrs:ra content:rc]];
@@ -1215,6 +1277,7 @@ static NSString *ErrHint(NSString *e) {
     [ord addObjectsFromArray:late]; encs = ord;
   }
   if (![encs count]) LiveLog([NSString stringWithFormat:@"messaggio %@ senza <enc> (type=%@ from=%@)", iid ? iid : @"?", Attr(node, @"type") ? Attr(node, @"type") : @"-", from ? from : @"?"]);
+  BOOL forceKeys = NO;
   for (NSDictionary *enc in encs) {
     NSString *type = Attr(enc, @"type"); id cnt = [enc objectForKey:@"content"];
     if (![cnt isKindOfClass:[NSData class]]) { LiveLog(@"enc senza contenuto binario"); failed++; continue; }
@@ -1240,7 +1303,18 @@ static NSString *ErrHint(NSString *e) {
     }
     if (!pt) {
       failed++; _statFail++;
+      if ([err rangeOfString:@"nessuna sessione"].location != NSNotFound || [err rangeOfString:@"prekey"].location != NSNotFound) forceKeys = YES;
       LiveLog([NSString stringWithFormat:@"ERRORE decifratura %@ da %@ [%lu byte, v=%@]: %@", type, addr, (unsigned long)[cnt length], Attr(enc, @"v") ? Attr(enc, @"v") : @"?", ErrHint(err)]);
+      if ([err rangeOfString:@"prekey"].location != NSNotFound && [err rangeOfString:@"signed"].location == NSNotFound) {      // the server keeps handing out one-time keys we no longer own: add a fresh batch, at most every 10 minutes
+        static NSDate *sLastPk = nil; static int sPkN = 0; static NSDate *sPkWin = nil;
+        if (!sPkWin || [[NSDate date] timeIntervalSinceDate:sPkWin] > 600) { sPkWin = [NSDate date]; sPkN = 0; }
+        sPkN++;
+        if (sPkN >= 6 && (!sLastPk || [[NSDate date] timeIntervalSinceDate:sLastPk] > 600)) {
+          sLastPk = [NSDate date]; sPkN = 0;
+          LiveLog([NSString stringWithFormat:@"molte prekey mancanti (locali %d): carico 100 prekey nuove", [[WASignal shared] preKeyCount]]);
+          [self uploadPreKeys:100];
+        }
+      }
       continue;
     }
     { NSData *sk = PBGetBytes(pt, 2);                  // SenderKeyDistributionMessage: the sender hands us the key of a group
@@ -1278,7 +1352,14 @@ static NSString *ErrHint(NSString *e) {
     if (part) [ra setObject:part forKey:@"participant"];
     if (!mine) [self sendNode:[WABinary node:@"receipt" attrs:ra content:nil]];
   } else if (failed && !got) {
-    if ([self sendRetryFor:node] && !mine && !isStatus && !isGroup && [peer length]) {          // gave up: at least show that something arrived
+    BOOL gaveUp = [self sendRetryFor:node forceKeys:forceKeys];
+    if (gaveUp && !mine && !isStatus && isGroup && [from length]) {                              // group message we could not decrypt after 3 requests: show it in the group (and notify) instead of losing it silently
+      NSString *gid = from; NSString *pn3 = Attr(node, @"participant_pn"); if (!pn3) pn3 = Attr(node, @"sender_pn");
+      NSString *who3 = PartName(addr, pn3), *push3 = Attr(node, @"notify"); if ([who3 hasPrefix:@"+"] && [push3 length]) who3 = push3;
+      NSDate *w3 = ts > 1000000000 ? [NSDate dateWithTimeIntervalSince1970:ts] : [NSDate date];
+      LiveLog([NSString stringWithFormat:@"gruppo %@: messaggio non decifrato dopo 3 richieste, lo segnalo in chat", gid]);
+      [self postText:WAT(@"\u26a0 Messaggio non decifrato: chiedi di rinviarlo.") mtag:0 media:nil mine:NO date:w3 sender:who3 chat:^WAChat *{ return [[WAStore shared] chatForGroupJid:gid create:YES]; }];
+    } else if (gaveUp && !mine && !isStatus && !isGroup && [peer length]) {                      // gave up: at least show that something arrived
       NSString *pc = peer; NSString *push2 = Attr(node, @"notify");
       NSDate *w2 = ts > 1000000000 ? [NSDate dateWithTimeIntervalSince1970:ts] : [NSDate date];
       [self postText:WAT(@"\u26a0 Messaggio non decifrato: chiedi di rinviarlo.") mtag:0 media:nil mine:NO date:w2 sender:([push2 length] ? push2 : nil) chat:^WAChat *{ return [[WAStore shared] chatForPhone:pc create:YES]; }];
@@ -1994,6 +2075,7 @@ static NSData *UnwrapMsg(NSData *pt) {
     NSMutableDictionary *job = [NSMutableDictionary dictionaryWithDictionary:r];
     [job setObject:[NSNumber numberWithInt:tries + 1] forKey:@"tries"]; [job setObject:[NSNumber numberWithInt:0] forKey:@"stage"]; [job setObject:[NSDate date] forKey:@"t0"];
     [_outLock lock]; [_outbox addObject:job]; [_outLock unlock];
+    if ([r isKindOfClass:[NSMutableDictionary class]]) [(NSMutableDictionary *)r setObject:[NSNumber numberWithBool:YES] forKey:@"retried"];
     LiveLog([NSString stringWithFormat:@"retry richiesto da %@ per %@: rinvio (tentativo %d)", dev, mid, tries + 1]);
   }
 }
@@ -2881,7 +2963,7 @@ static NSDictionary *EncAttrsJ(NSString *type, NSString *mediatype, NSDictionary
   for (NSMutableDictionary *job in fresh) { [_jobs setObject:job forKey:[job objectForKey:@"mid"]]; [self startJob:job]; }
   for (NSString *sk in [_sent allKeys]) {                       // delivered? if nobody confirms in 25 s, drop the session so the next message starts a fresh one
     NSMutableDictionary *rec = [_sent objectForKey:sk]; NSDate *sa = [rec objectForKey:@"sentAt"];
-    if (!sa || [[rec objectForKey:@"stype"] isEqualToString:@"reaction"] || [[rec objectForKey:@"stype"] isEqualToString:@"poll"] || [rec objectForKey:@"recv"] || [rec objectForKey:@"wd"] || [[NSDate date] timeIntervalSinceDate:sa] < 25) continue;
+    if (!sa || [[rec objectForKey:@"stype"] isEqualToString:@"reaction"] || [[rec objectForKey:@"stype"] isEqualToString:@"poll"] || [rec objectForKey:@"recv"] || [rec objectForKey:@"wd"] || [rec objectForKey:@"retried"] || [[NSDate date] timeIntervalSinceDate:sa] < 25) continue;
     [rec setObject:[NSNumber numberWithBool:YES] forKey:@"wd"];
     LiveLog([NSString stringWithFormat:@"%@: nessuna ricevuta di consegna dopo 25 s (telefono spento o messaggio non decifrato); azzero le sessioni", sk]);
     if (![rec objectForKey:@"group"]) for (NSString *dj in [rec objectForKey:@"usedDevs"]) [[WASignal shared] forgetSession:dj];

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAKeychain.h"
 #import <Security/Security.h>
+#import <CommonCrypto/CommonDigest.h>
 
 static NSError *KCError(OSStatus st, NSString *what) {
   NSString *msg = [NSString stringWithFormat:@"Keychain: %@ non riuscito (OSStatus %d).", what, (int)st];
@@ -83,6 +84,21 @@ static NSString *BackupPath(NSString *account, NSString *service) {
     return nil;
   }
   return (__bridge_transfer NSData *)out;
+}
+
+static NSString *ShortPrint(NSData *d) {
+  if (![d length]) return @"-";
+  unsigned char h[CC_SHA256_DIGEST_LENGTH]; CC_SHA256([d bytes], (CC_LONG)[d length], h);
+  return [NSString stringWithFormat:@"%02x%02x%02x%02x", h[0], h[1], h[2], h[3]];
+}
++ (NSString *)describeAccount:(NSString *)account service:(NSString *)service {
+  NSMutableDictionary *q = [self queryForAccount:account service:service];
+  [q setObject:(__bridge id)kCFBooleanTrue forKey:(__bridge id)kSecReturnData];
+  [q setObject:(__bridge id)kSecMatchLimitOne forKey:(__bridge id)kSecMatchLimit];
+  CFTypeRef out = NULL; OSStatus st = SecItemCopyMatching((__bridge CFDictionaryRef)q, &out);
+  NSData *kc = (st == errSecSuccess && out) ? (__bridge_transfer NSData *)out : nil;
+  NSData *bk = [NSData dataWithContentsOfFile:BackupPath(account, service)];
+  return [NSString stringWithFormat:@"Keychain %lu byte (%@, stato %d), file %lu byte (%@), %@", (unsigned long)[kc length], ShortPrint(kc), (int)st, (unsigned long)[bk length], ShortPrint(bk), ([kc length] && [bk length]) ? ([kc isEqualToData:bk] ? @"uguali" : @"DIVERSI") : @"uno dei due manca"];
 }
 
 + (BOOL)removeAccount:(NSString *)account service:(NSString *)service error:(NSError **)error {

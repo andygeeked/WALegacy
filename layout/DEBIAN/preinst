@@ -1,9 +1,12 @@
 #!/bin/sh
-# Stop the background service first (it would restart the old copy within a minute), then the running app:
-# two copies logged in with the same device make WhatsApp refuse the login (401).
+# Only when the background service (walegacyd) is installed: stop it first (it would restart the old copy within a minute), then
+# stop the running app. The service starts the new version again right after the install (see postinst), so notifications go on.
+# Without the service nothing could start the app again, so it is left running: it simply keeps working until it is opened again.
 P=/Library/LaunchDaemons/com.andylegacylabs.walegacyd.plist
-[ -f "$P" ] && launchctl unload "$P" 2>/dev/null
-killall -9 walegacyd 2>/dev/null
-killall -9 WALegacy 2>/dev/null
-sleep 1
+if [ -f "$P" ]; then
+  launchctl unload "$P" 2>/dev/null
+  killall -9 walegacyd 2>/dev/null
+  killall -9 WALegacy 2>/dev/null
+  sleep 1
+fi
 exit 0

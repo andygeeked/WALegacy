@@ -8,5 +8,6 @@
 @interface WAKeychain : NSObject
 + (BOOL)setData:(NSData *)data account:(NSString *)account service:(NSString *)service error:(NSError **)error;
 + (NSData *)dataForAccount:(NSString *)account service:(NSString *)service error:(NSError **)error;   // nil + no error = not found
++ (NSString *)describeAccount:(NSString *)account service:(NSString *)service;                    // for the log: sizes and short fingerprints of the Keychain and file copies (never the data)
 + (BOOL)removeAccount:(NSString *)account service:(NSString *)service error:(NSError **)error;       // not found counts as success
 @end

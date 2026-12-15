@@ -1902,5 +1902,69 @@ Al tocar “Acepto” declaras haber leído y aceptado estos términos.</string>
 	<string>Encuestas: todas las barras de votos son verdes; el voto sigue el tipo de encuesta (una opción o varias) y si eliges varias se marcan todas</string>
 	<key>Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora è più sicuro</key>
 	<string>Cierre tras el modo reposo (iPhone 5, iOS 10): el despertar en segundo plano es ahora más seguro</string>
+	<key>Messaggi non supportati: niente più finestra blu, restano nella chat e arrivano in notifica</key>
+	<string>Mensajes no compatibles: se acabó la ventana azul, quedan en el chat y llegan en notificación</string>
+	<key>Messaggi di gruppo non decifrati: ora compare un avviso nel gruppo (e la notifica) invece di perderli in silenzio</key>
+	<string>Mensajes de grupo que no se pueden descifrar: ahora aparece un aviso en el grupo (y la notificación) en lugar de perderse en silencio</string>
+	<key>Salva contatto: nella scheda di un numero non salvato compare il tasto «Salva», che sparisce appena lo salvi</key>
+	<string>Guardar contacto: en la ficha de un número no guardado aparece el botón «Guardar», que desaparece al guardarlo</string>
+	<key>Chiavi di cifratura: se la cartella Documenti rifiuta la scrittura (errore 513) l'app usa una cartella alternativa, così le sessioni non si perdono e i messaggi non restano «non decifrati»</key>
+	<string>Claves de cifrado: si la carpeta Documentos rechaza la escritura (error 513) la app usa una carpeta alternativa, así no se pierden las sesiones y los mensajes no quedan «sin descifrar»</string>
+	<key>Suono notifiche</key>
+	<string>Sonido de notificaciones</string>
+	<key>Tono %d</key>
+	<string>Tono %d</string>
+	<key>Suono delle notifiche: scegli un tono per i messaggi (Impostazioni > Chat)</key>
+	<string>Sonido de notificaciones: elige un tono para los mensajes</string>
+	<key>Messaggi che arrivavano solo dopo aver scritto tu per primo: quando manca la sessione l'app manda subito le chiavi al mittente, che le rimanda e crea la sessione da solo</key>
+	<string>Mensajes que solo llegaban después de escribir tú primero: si no hay sesión, la app envía al instante las claves al remitente, que reenvía y crea la sesión solo</string>
+	<key>Installazione da Cydia: l'app viene registrata subito nel sistema (uicache), così le notifiche funzionano senza dover riavviare lo SpringBoard</key>
+	<string>Instalación desde Cydia: la app se registra al instante en el sistema (uicache), así las notificaciones funcionan sin reiniciar SpringBoard</string>
+ <key>Fine</key>
+ <string>Hecho</string>
+ <key>Elimina sticker</key>
+ <string>Eliminar sticker</string>
+ <key>Ripristina eliminati</key>
+ <string>Restaurar eliminados</string>
+ <key>Sticker: nel vassoio puoi eliminarli (Modifica, oppure tieni premuto); le chat restano com'erano</key>
+ <string>Stickers: puedes eliminarlos de la bandeja (Editar o mantener pulsado); los chats no cambian</string>
+ <key>Schermata di sincronizzazione: sfondo lino scuro, icona iPad o iPhone collegata alla nuvola e scheda «Mentre aspetti…» anche su iPhone</key>
+ <string>Pantalla de sincronización: fondo de lino oscuro, icono de iPad o iPhone unido a la nube y tarjeta «Mientras esperas…» también en iPhone</string>
+ <key>Reazioni: il fumetto della reazione ora è agganciato al bordo della bolla</key>
+ <string>Reacciones: la burbuja de la reacción ahora queda pegada al borde del mensaje</string>
+ <key>Notifiche: il registro connessione indica se iOS ha disattivato le notifiche dell'app</key>
+ <string>Notificaciones: el registro de conexión indica si iOS tiene desactivadas las notificaciones de la app</string>
+ <key>Messaggi non decifrati: dopo un reinvio le sessioni non vengono più azzerate subito e, se mancano molte prekey, ne vengono caricate di nuove</key>
+ <string>Mensajes sin descifrar: tras un reenvío ya no se reinician las sesiones y se suben prekeys nuevas si faltan muchas</string>
+	<key>Scorri per annullare</key>
+	<string>Desliza para cancelar</string>
+	<key>Rilascia per eliminare</key>
+	<string>Suelta para eliminar</string>
+	<key>Note vocali: tieni premuto il microfono (scorri a sinistra per annullare, in alto sul lucchetto per bloccare) e nuova barra con cestino, Pausa e Invia</key>
+	<string>Notas de voz: mantén pulsado el micrófono (desliza a la izquierda para cancelar, arriba al candado para bloquear) y nueva barra con papelera, Pausa y Enviar</string>
+	<key>Icona dell'app: tolti gli angoli chiari che comparivano attorno all'icona dopo l'aggiornamento</key>
+	<string>Icono de la app: quitadas las esquinas claras que aparecían alrededor del icono tras actualizar</string>
+	<key>iPad: la scheda contatto ha lo sfondo chiaro a gruppi di iOS 6 (su iPhone resta com'è)</key>
+	<string>iPad: la ficha de contacto usa el fondo claro agrupado de iOS 6 (en iPhone no cambia)</string>
+	<key>Sincronizzazione: sfondo lino scuro identico al riferimento</key>
+	<string>Sincronización: fondo de lino oscuro idéntico al de referencia</string>
+	<key>Barra di scrittura: aspetto metallico iOS 6 con pulsanti arrotondati (freccia, sticker, microfono)</key>
+	<string>Barra de escritura: aspecto metálico de iOS 6 con botones redondeados (flecha, sticker, micrófono)</string>
+	<key>Sincronizzazione e collegamento: sfondo lino scuro, nuvola bianca e barra come in Scan QR</key>
+	<string>Sincronización y vinculación: fondo de lino oscuro, nube blanca y barra como en Escanear QR</string>
+	<key>iPad: scheda contatto con foto quadrata incorniciata, nome e numero accanto e quattro tasti in fila</key>
+	<string>iPad: ficha de contacto con foto cuadrada con marco, nombre y número al lado y cuatro botones en fila</string>
+	<key>Corretto il nero sul pulsante freccia, sul campo di testo e sulla nuvola; sfondo lino nitido; barra, telefono e nuvola di sincronizzazione come nel riferimento</key>
+	<string>Corregidas las partes negras del botón flecha, del campo de texto y de la nube; fondo de lino nítido; barra, teléfono y nube de sincronización como en la referencia</string>
+	<key>Ottimizzazione: cache immagini più leggere sui dispositivi con poca memoria e ricerca nelle chat più fluida</key>
+	<string>Optimización: cachés de imágenes más ligeras en dispositivos con poca memoria y búsqueda de chats más fluida</string>
+	<key>Ghiera metallica attorno al logo di benvenuto e alle icone delle card; testo centrato nel selettore sticker</key>
+	<string>Aro metálico alrededor del logo de bienvenida y de los iconos de las tarjetas; texto centrado en el selector de stickers</string>
+	<key>Schermata di sincronizzazione su iPhone: icone più grandi, niente scheda "Mentre aspetti" e pulsante per personalizzare i colori; logo di benvenuto senza anello metallico</key>
+	<string>Pantalla de sincronización en iPhone: iconos más grandes, sin tarjeta "Mientras esperas" y con botón para personalizar los colores; logo de bienvenida sin anillo metálico</string>
+	<key>Codice</key>
+	<string>Código</string>
+	<key>Codici di verifica (OTP) e messaggi con pulsanti dei servizi: ora vedi il testo invece di "messaggio non compatibile"</key>
+	<string>Códigos de verificación (OTP) y mensajes con botones de servicios: ahora ves el texto en lugar de "mensaje no compatible"</string>
 </dict>
 </plist>

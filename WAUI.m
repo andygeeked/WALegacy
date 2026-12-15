@@ -66,6 +66,13 @@ NSString *WAT(NSString *s) {
   return t ? t : s;
 }
 
+@interface WALinenBackdrop : UIView
+@end
+@implementation WALinenBackdrop
+- (id)initWithFrame:(CGRect)f { self = [super initWithFrame:f]; if (self) { self.opaque = YES; self.contentMode = UIViewContentModeRedraw; self.userInteractionEnabled = NO; } return self; }
+- (void)drawRect:(CGRect)r { [WAUI drawLinenInRect:self.bounds]; }
+@end
+
 @implementation WAUI
 
 + (NSArray *)navColorNames { return [NSArray arrayWithObjects:WAT(@"Nero"), WAT(@"Blu classico"), WAT(@"Verde"), WAT(@"Viola"), WAT(@"Rosso"), WAT(@"Grigio"), nil]; }
@@ -113,16 +120,84 @@ static void ThemeWalk(UIViewController *vc, UIColor *tint, int depth) {
   dispatch_once(&once, ^{ c = [self patternBase:WA_RGB(217, 213, 205) stripeAlpha:0.07 stripeWhite:NO]; });
   return c;
 }
++ (UIColor *)linenTile {
+  static UIColor *c = nil; static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    NSString *pp = [[NSBundle mainBundle] pathForResource:@"bg_linen_tile" ofType:@"png"];
+    UIImage *img = pp ? [UIImage imageWithContentsOfFile:pp] : nil;
+    if (img && img.CGImage) { UIImage *sc = [UIImage imageWithCGImage:img.CGImage scale:[UIScreen mainScreen].scale orientation:UIImageOrientationUp]; c = [UIColor colorWithPatternImage:sc]; }
+  });
+  return c;
+}
++ (void)drawLinenInRect:(CGRect)b {
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIColor *t = [self linenTile];
+  [(t ? t : WA_RGB(52, 55, 61)) setFill]; CGContextFillRect(c, b);
+  CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
+  CGFloat comps[12] = {0, 0, 0, 0.0,  0, 0, 0, 0.04,  0, 0, 0, 0.34}; CGFloat locs[3] = {0, 0.5, 1};
+  CGGradientRef g = CGGradientCreateWithColorComponents(cs, comps, locs, 3);
+  CGPoint ctr = CGPointMake(CGRectGetMidX(b), CGRectGetMidY(b) - b.size.height * 0.04f);
+  CGContextSaveGState(c); CGContextClipToRect(c, b);
+  CGContextDrawRadialGradient(c, g, ctr, 0, ctr, sqrtf(b.size.width * b.size.width + b.size.height * b.size.height) * 0.55f, kCGGradientDrawsAfterEndLocation);
+  CGContextRestoreGState(c);
+  CGGradientRelease(g); CGColorSpaceRelease(cs);
+}
++ (UIView *)linenBackdropWithFrame:(CGRect)f {
+  WALinenBackdrop *v = [[WALinenBackdrop alloc] initWithFrame:f];
+  v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  return v;
+}
+
++ (void)drawMetalBezelInRect:(CGRect)o width:(CGFloat)w radius:(CGFloat)rad {
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  CGRect inn = CGRectInset(o, w, w);
+  UIBezierPath *ib = [UIBezierPath bezierPathWithRoundedRect:inn cornerRadius:MAX(1, rad - w)];
+  UIBezierPath *ring = [UIBezierPath bezierPathWithRoundedRect:o cornerRadius:rad];
+  [ring appendPath:[UIBezierPath bezierPathWithRoundedRect:inn cornerRadius:MAX(1, rad - w)]];
+  ring.usesEvenOddFillRule = YES;
+  CGContextSaveGState(c);
+  [ring addClip];
+  CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();                         // brushed chrome: light top, darker middle band, light bottom
+  CGFloat comps[16] = {0.97, 0.98, 0.99, 1,  0.74, 0.76, 0.79, 1,  0.47, 0.49, 0.53, 1,  0.84, 0.86, 0.88, 1};
+  CGFloat locs[4] = {0, 0.46, 0.56, 1};
+  CGGradientRef g = CGGradientCreateWithColorComponents(cs, comps, locs, 4);
+  CGContextDrawLinearGradient(c, g, CGPointMake(0, o.origin.y), CGPointMake(0, o.origin.y + o.size.height), 0);
+  CGGradientRelease(g); CGColorSpaceRelease(cs);
+  [self fillRect:CGRectMake(o.origin.x, o.origin.y, o.size.width, o.size.height * 0.5f) top:[UIColor colorWithWhite:1 alpha:0.6] bottom:[UIColor colorWithWhite:1 alpha:0.0]];   // gloss
+  CGContextRestoreGState(c);
+  [WA_RGB(62, 67, 74) setStroke];                                              // thin dark outer edge
+  UIBezierPath *oe = [UIBezierPath bezierPathWithRoundedRect:CGRectInset(o, 0.5, 0.5) cornerRadius:MAX(1, rad - 0.5f)]; oe.lineWidth = 1; [oe stroke];
+  [WA_RGB(28, 32, 38) setStroke]; ib.lineWidth = 1.6; [ib stroke];            // dark inner edge towards the glass
+}
++ (UIImage *)metalBezelImageSize:(CGFloat)d width:(CGFloat)w radius:(CGFloat)rad {
+  static NSMutableDictionary *cache = nil; if (!cache) cache = [NSMutableDictionary dictionary];
+  NSString *key = [NSString stringWithFormat:@"%.1f|%.1f|%.1f", d, w, rad];
+  UIImage *hit = [cache objectForKey:key]; if (hit) return hit;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(d, d), NO, 0);
+  [self drawMetalBezelInRect:CGRectMake(0, 0, d, d) width:w radius:rad];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  if (img) [cache setObject:img forKey:key];
+  return img;
+}
+
 + (UIColor *)darkLinen {
   static UIColor *c = nil; static dispatch_once_t once;
   dispatch_once(&once, ^{ c = [self patternBase:WA_RGB(35, 38, 43) stripeAlpha:0.08 stripeWhite:YES]; });
   return c;
 }
 
+// RGBA of any UIColor. getRed:green:blue:alpha: fails for grey colours (colorWithWhite:) on old iOS and leaves the values untouched, which painted
+// every grey gradient solid black (the black band on the send arrow, the text field and the cloud).
+static void WAColorRGBA(UIColor *col, CGFloat out[4]) {
+  out[0] = out[1] = out[2] = 0; out[3] = 1;
+  CGColorRef cg = col.CGColor; if (!cg) return;
+  size_t n = CGColorGetNumberOfComponents(cg); const CGFloat *p = CGColorGetComponents(cg);
+  if (n >= 4) { out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; out[3] = p[3]; }
+  else if (n == 2) { out[0] = out[1] = out[2] = p[0]; out[3] = p[1]; }
+}
 + (void)fillRect:(CGRect)r top:(UIColor *)t bottom:(UIColor *)b {
-  CGFloat a[4] = {0, 0, 0, 1}, z[4] = {0, 0, 0, 1};
-  [t getRed:&a[0] green:&a[1] blue:&a[2] alpha:&a[3]];
-  [b getRed:&z[0] green:&z[1] blue:&z[2] alpha:&z[3]];
+  CGFloat a[4], z[4];
+  WAColorRGBA(t, a); WAColorRGBA(b, z);
   CGFloat comps[8] = {a[0], a[1], a[2], a[3], z[0], z[1], z[2], z[3]};
   CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
   CGGradientRef g = CGGradientCreateWithColorComponents(cs, comps, NULL, 2);
@@ -322,7 +397,7 @@ static NSString *sCurChat = nil;
 
 + (UIImage *)avatarForName:(NSString *)name size:(CGFloat)s {
   static NSCache *cache = nil;
-  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = 120; }
+  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = ([[NSProcessInfo processInfo] physicalMemory] < 700ULL * 1024 * 1024 ? 60 : 120); }
   NSString *key = [NSString stringWithFormat:@"%@|%.0f", name ? name : @"", s];
   UIImage *hit = [cache objectForKey:key];
   if (hit) return hit;
@@ -554,13 +629,50 @@ static NSString *sCurChat = nil;
   return i;
 }
 
+// Light metallic button face (rounded square) behind the microphone, like the sticker button.
++ (UIImage *)greyButtonImage {
+  static UIImage *i = nil;
+  if (i) return i;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(36, 32), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, 34, 30) cornerRadius:7];
+  CGContextSaveGState(c); [p addClip];
+  [self fillRect:CGRectMake(0, 0, 36, 32) top:WA_RGB(253, 253, 254) bottom:WA_RGB(206, 212, 222)];
+  CGContextRestoreGState(c);
+  [WA_RGB(130, 138, 154) setStroke]; p.lineWidth = 1; [p stroke];
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  i = img;
+  return i;
+}
+
+// Metallic input bar: light grey gradient with a fine dark line on top and a light one at the bottom.
++ (UIImage *)inputBarBackground {
+  static UIImage *i = nil;
+  if (i) return i;
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(4, 44), YES, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  [self fillRect:CGRectMake(0, 0, 4, 44) top:WA_RGB(232, 235, 241) bottom:WA_RGB(188, 196, 210)];
+  [WA_RGB(146, 154, 168) setFill]; CGContextFillRect(c, CGRectMake(0, 0, 4, 1));
+  [[UIColor colorWithWhite:1 alpha:0.55] setFill]; CGContextFillRect(c, CGRectMake(0, 1, 4, 1));
+  [WA_RGB(120, 128, 142) setFill]; CGContextFillRect(c, CGRectMake(0, 43, 4, 1));
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  i = [img resizableImageWithCapInsets:UIEdgeInsetsMake(6, 0, 6, 0) resizingMode:UIImageResizingModeStretch];
+  return i;
+}
+
 + (UIImage *)pillImage {
   static UIImage *i = nil;
   if (i) return i;
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(30, 30), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
   UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0.5, 0.5, 29, 29) cornerRadius:6];
   [[UIColor whiteColor] setFill]; [p fill];
-  [WA_RGB(176, 180, 186) setStroke]; p.lineWidth = 1; [p stroke];
+  CGContextSaveGState(c); [p addClip];                                            // sunken look: soft shadow just inside the top and left edge
+  [self fillRect:CGRectMake(0, 0, 30, 7) top:[UIColor colorWithWhite:0 alpha:0.16] bottom:[UIColor colorWithWhite:0 alpha:0]];
+  CGContextRestoreGState(c);
+  [WA_RGB(150, 156, 166) setStroke]; p.lineWidth = 1; [p stroke];
   UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
   UIGraphicsEndImageContext();
   i = [img resizableImageWithCapInsets:UIEdgeInsetsMake(8, 8, 8, 8) resizingMode:UIImageResizingModeStretch];
@@ -574,9 +686,9 @@ static NSString *sCurChat = nil;
   CGContextRef c = UIGraphicsGetCurrentContext();
   UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 1, 30, 30) cornerRadius:7];
   CGContextSaveGState(c); [p addClip];
-  [self fillRect:CGRectMake(0, 0, 32, 32) top:WA_RGB(172, 190, 214) bottom:WA_RGB(88, 112, 150)];
+  [self fillRect:CGRectMake(0, 0, 32, 32) top:WA_RGB(253, 253, 254) bottom:WA_RGB(206, 212, 222)];
   CGContextRestoreGState(c);
-  [WA_RGB(70, 90, 124) setStroke]; p.lineWidth = 1; [p stroke];
+  [WA_RGB(130, 138, 154) setStroke]; p.lineWidth = 1; [p stroke];
   // white sticker with a peeled bottom-right corner
   CGContextSaveGState(c);
   CGContextSetShadowWithColor(c, CGSizeMake(0, 1), 1.5, [UIColor colorWithWhite:0 alpha:0.35].CGColor);
@@ -587,10 +699,11 @@ static NSString *sCurChat = nil;
   [s addQuadCurveToPoint:CGPointMake(6, 22) controlPoint:CGPointMake(6, 26)]; [s addLineToPoint:CGPointMake(6, 10)]; [s addQuadCurveToPoint:CGPointMake(10, 6) controlPoint:CGPointMake(6, 6)];
   [s closePath]; [s fill];
   CGContextRestoreGState(c);
+  [WA_RGB(150, 158, 174) setStroke]; s.lineWidth = 0.8; [s stroke];
   // folded corner
   UIBezierPath *f = [UIBezierPath bezierPath];
   [f moveToPoint:CGPointMake(26, 18)]; [f addLineToPoint:CGPointMake(18, 26)]; [f addLineToPoint:CGPointMake(18, 20.5)]; [f addQuadCurveToPoint:CGPointMake(20.5, 18) controlPoint:CGPointMake(18, 18)]; [f closePath];
-  [WA_RGB(196, 206, 222) setFill]; [f fill];
+  [WA_RGB(176, 186, 204) setFill]; [f fill];
   // face
   [WA_RGB(70, 90, 124) setFill];
   [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(11, 11.5, 3, 3.4)] fill];
@@ -613,8 +726,10 @@ static NSString *sCurChat = nil;
   CGContextSaveGState(c);
   [p addClip];
   [self fillRect:CGRectMake(0, 0, 32, 32) top:WA_RGB(172, 190, 214) bottom:WA_RGB(88, 112, 150)];
+  CGContextClipToRect(c, CGRectMake(0, 0, 32, 15));                       // soft gloss on the upper half
+  [self fillRect:CGRectMake(0, 0, 32, 15) top:[UIColor colorWithWhite:1 alpha:0.38] bottom:[UIColor colorWithWhite:1 alpha:0.04]];
   CGContextRestoreGState(c);
-  [WA_RGB(70, 90, 124) setStroke]; p.lineWidth = 1; [p stroke];
+  [WA_RGB(52, 70, 104) setStroke]; p.lineWidth = 1; [p stroke];
   [[UIColor whiteColor] setFill];
   UIBezierPath *a = [UIBezierPath bezierPath];
   [a moveToPoint:CGPointMake(16, 7)]; [a addLineToPoint:CGPointMake(24, 16)]; [a addLineToPoint:CGPointMake(19, 16)];

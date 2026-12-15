@@ -1930,5 +1930,69 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Опросы: все полосы голосов зелёные; голос учитывает тип опроса (один вариант или несколько), и при выборе нескольких отмечаются все</string>
 	<key>Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora è più sicuro</key>
 	<string>Вылет после режима сна (iPhone 5, iOS 10): пробуждение в фоне теперь безопаснее</string>
+	<key>Messaggi non supportati: niente più finestra blu, restano nella chat e arrivano in notifica</key>
+	<string>Неподдерживаемые сообщения: синего окна больше нет, они остаются в чате и приходят уведомлением</string>
+	<key>Messaggi di gruppo non decifrati: ora compare un avviso nel gruppo (e la notifica) invece di perderli in silenzio</key>
+	<string>Нерасшифрованные сообщения группы: теперь в группе появляется уведомление вместо тихой потери</string>
+	<key>Salva contatto: nella scheda di un numero non salvato compare il tasto «Salva», che sparisce appena lo salvi</key>
+	<string>Сохранить контакт: в карточке несохранённого номера появляется кнопка «Сохранить», которая исчезает после сохранения</string>
+	<key>Chiavi di cifratura: se la cartella Documenti rifiuta la scrittura (errore 513) l'app usa una cartella alternativa, così le sessioni non si perdono e i messaggi non restano «non decifrati»</key>
+	<string>Ключи шифрования: если папка «Документы» отказывает в записи (ошибка 513), приложение использует запасную папку, и сессии больше не теряются</string>
+	<key>Suono notifiche</key>
+	<string>Звук уведомлений</string>
+	<key>Tono %d</key>
+	<string>Звук %d</string>
+	<key>Suono delle notifiche: scegli un tono per i messaggi (Impostazioni > Chat)</key>
+	<string>Звук уведомлений: выберите звук для сообщений</string>
+	<key>Messaggi che arrivavano solo dopo aver scritto tu per primo: quando manca la sessione l'app manda subito le chiavi al mittente, che le rimanda e crea la sessione da solo</key>
+	<string>Сообщения, которые приходили только после вашего первого сообщения: без сессии приложение сразу отправляет ключи отправителю</string>
+	<key>Installazione da Cydia: l'app viene registrata subito nel sistema (uicache), così le notifiche funzionano senza dover riavviare lo SpringBoard</key>
+	<string>Установка из Cydia: приложение сразу регистрируется в системе (uicache), уведомления работают без респринга</string>
+ <key>Fine</key>
+ <string>Готово</string>
+ <key>Elimina sticker</key>
+ <string>Удалить стикер</string>
+ <key>Ripristina eliminati</key>
+ <string>Восстановить удалённые</string>
+ <key>Sticker: nel vassoio puoi eliminarli (Modifica, oppure tieni premuto); le chat restano com'erano</key>
+ <string>Стикеры: их можно удалить из лотка (Изм. или долгое нажатие); чаты не меняются</string>
+ <key>Schermata di sincronizzazione: sfondo lino scuro, icona iPad o iPhone collegata alla nuvola e scheda «Mentre aspetti…» anche su iPhone</key>
+ <string>Экран синхронизации: тёмный льняной фон, значок iPad или iPhone с облаком и карточка «Пока вы ждёте…» теперь и на iPhone</string>
+ <key>Reazioni: il fumetto della reazione ora è agganciato al bordo della bolla</key>
+ <string>Реакции: значок реакции теперь прикреплён к краю сообщения</string>
+ <key>Notifiche: il registro connessione indica se iOS ha disattivato le notifiche dell'app</key>
+ <string>Уведомления: в журнале подключения видно, отключил ли iOS уведомления приложения</string>
+ <key>Messaggi non decifrati: dopo un reinvio le sessioni non vengono più azzerate subito e, se mancano molte prekey, ne vengono caricate di nuove</key>
+ <string>Нерасшифрованные сообщения: после повторной отправки сессии больше не сбрасываются сразу, а при нехватке prekey загружаются новые</string>
+	<key>Scorri per annullare</key>
+	<string>Проведите для отмены</string>
+	<key>Rilascia per eliminare</key>
+	<string>Отпустите, чтобы удалить</string>
+	<key>Note vocali: tieni premuto il microfono (scorri a sinistra per annullare, in alto sul lucchetto per bloccare) e nuova barra con cestino, Pausa e Invia</key>
+	<string>Голосовые: удерживайте микрофон (влево — отмена, вверх на замок — зафиксировать) и новая панель с корзиной, Паузой и Отправить</string>
+	<key>Icona dell'app: tolti gli angoli chiari che comparivano attorno all'icona dopo l'aggiornamento</key>
+	<string>Значок приложения: убраны светлые углы вокруг значка после обновления</string>
+	<key>iPad: la scheda contatto ha lo sfondo chiaro a gruppi di iOS 6 (su iPhone resta com'è)</key>
+	<string>iPad: карточка контакта на светлом сгруппированном фоне iOS 6 (на iPhone без изменений)</string>
+	<key>Sincronizzazione: sfondo lino scuro identico al riferimento</key>
+	<string>Синхронизация: тёмный льняной фон точно как в образце</string>
+	<key>Barra di scrittura: aspetto metallico iOS 6 con pulsanti arrotondati (freccia, sticker, microfono)</key>
+	<string>Строка ввода: металлический вид iOS 6 со скруглёнными кнопками (стрелка, стикер, микрофон)</string>
+	<key>Sincronizzazione e collegamento: sfondo lino scuro, nuvola bianca e barra come in Scan QR</key>
+	<string>Синхронизация и привязка: тёмный льняной фон, белое облако и панель как в Scan QR</string>
+	<key>iPad: scheda contatto con foto quadrata incorniciata, nome e numero accanto e quattro tasti in fila</key>
+	<string>iPad: карточка контакта с квадратным фото в рамке, именем и номером рядом и четырьмя кнопками в ряд</string>
+	<key>Corretto il nero sul pulsante freccia, sul campo di testo e sulla nuvola; sfondo lino nitido; barra, telefono e nuvola di sincronizzazione come nel riferimento</key>
+	<string>Исправлены чёрные пятна на стрелке отправки, в поле ввода и на облаке; чёткий льняной фон; панель, телефон и облако синхронизации как на образце</string>
+	<key>Ottimizzazione: cache immagini più leggere sui dispositivi con poca memoria e ricerca nelle chat più fluida</key>
+	<string>Оптимизация: более лёгкий кэш изображений на устройствах с малым объёмом памяти и более плавный поиск по чатам</string>
+	<key>Ghiera metallica attorno al logo di benvenuto e alle icone delle card; testo centrato nel selettore sticker</key>
+	<string>Металлический ободок вокруг логотипа приветствия и значков карточек; текст в выборе стикеров выровнен по центру</string>
+	<key>Schermata di sincronizzazione su iPhone: icone più grandi, niente scheda "Mentre aspetti" e pulsante per personalizzare i colori; logo di benvenuto senza anello metallico</key>
+	<string>Экран синхронизации на iPhone: больше значки, без карточки «Пока ждёте», с кнопкой настройки цветов; логотип приветствия без металлического кольца</string>
+	<key>Codice</key>
+	<string>Код</string>
+	<key>Codici di verifica (OTP) e messaggi con pulsanti dei servizi: ora vedi il testo invece di "messaggio non compatibile"</key>
+	<string>Коды подтверждения (OTP) и сообщения с кнопками от сервисов: теперь виден текст вместо «сообщение не поддерживается»</string>
 </dict>
 </plist>

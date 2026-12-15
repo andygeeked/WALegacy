@@ -1,5 +1,7 @@
 // Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import <MediaPlayer/MediaPlayer.h>
+#import <AddressBook/AddressBook.h>
+#import <AddressBookUI/AddressBookUI.h>
 #import "ExtraViewControllers.h"
 #import "WAIcons.h"
 #import <QuartzCore/QuartzCore.h>
@@ -13,7 +15,7 @@
 
 #pragma mark - Contact info
 
-@interface ContactInfoViewController () <UIActionSheetDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIAlertViewDelegate> {
+@interface ContactInfoViewController () <UIActionSheetDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIAlertViewDelegate, ABNewPersonViewControllerDelegate> {
   UIPopoverController *_pop;
 }
 @end
@@ -67,44 +69,74 @@ static UIImage *WAStatusThumb(UIImage *im) {
   [b setTitleColor:WA_RGB(56, 84, 135) forState:UIControlStateNormal];
   [b setTitleShadowColor:[UIColor whiteColor] forState:UIControlStateNormal]; b.titleLabel.shadowOffset = CGSizeMake(0, 1);
   b.titleLabel.font = [UIFont boldSystemFontOfSize:14];
-  b.contentEdgeInsets = UIEdgeInsetsMake(0, 31, 0, 2);       // room for the icon so it never touches the text
-  b.titleLabel.adjustsFontSizeToFitWidth = YES; b.titleLabel.minimumScaleFactor = 0.7;
-  UIImageView *iv = [[UIImageView alloc] initWithImage:[WAIcons actionGlyph:icon]];
-  iv.frame = CGRectMake(8, (f.size.height - 18) / 2, 18, 18); iv.contentMode = UIViewContentModeCenter; [b addSubview:iv];
+  // icon + text are laid out by UIButton itself, as one group centred in the button (works at any width, 3 or 4 buttons)
+  b.contentEdgeInsets = UIEdgeInsetsMake(0, 4, 0, 4);
+  b.titleLabel.adjustsFontSizeToFitWidth = YES; b.titleLabel.minimumScaleFactor = 0.7; b.titleLabel.textAlignment = NSTextAlignmentCenter;
+  if (icon >= 0) {
+    [b setImage:[WAIcons actionGlyph:icon] forState:UIControlStateNormal];
+    b.imageEdgeInsets = UIEdgeInsetsMake(0, -2, 0, 2); b.titleEdgeInsets = UIEdgeInsetsMake(0, 2, 0, -2);
+  }
   [b addTarget:self action:sel forControlEvents:UIControlEventTouchUpInside];
   return b;
 }
 
 - (void)viewDidLoad {
   [super viewDidLoad];
-  CGFloat W = self.view.bounds.size.width, PH = 250;
-  UIView *h = [[UIView alloc] initWithFrame:CGRectMake(0, 0, W, PH + 66)];
+  CGFloat W = self.view.bounds.size.width;
+  // iPhone: the original screen (full-width photo, default light grouped background). iPad: framed square photo with name and number beside it, on the light iOS 6 grouped background.
+  BOOL pad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad); CGFloat PH = 250;
+  // background: nothing is set here, so the iPad uses exactly the same default grouped background as the iPhone (an explicit colour came out black on the iPad)
+  UIView *h = [[UIView alloc] initWithFrame:CGRectMake(0, 0, W, pad ? 182 : PH + 66)];
   h.tag = 9000; h.backgroundColor = [UIColor clearColor];
-  // full-width photo
+  if (pad) {
+  // square photo in a light frame with a soft shadow; name and number to its right
   UIImage *pic = _chat.groupPhoto ? _chat.groupPhoto : [WAUI avatarForName:_chat.name size:320];
+  UIView *pf = [[UIView alloc] initWithFrame:CGRectMake(16, 16, 92, 92)];
+  pf.tag = 9001; pf.backgroundColor = [UIColor colorWithWhite:0.97 alpha:1]; pf.layer.cornerRadius = 4;
+  pf.layer.shadowColor = [UIColor blackColor].CGColor; pf.layer.shadowOpacity = 0.55; pf.layer.shadowOffset = CGSizeMake(0, 2); pf.layer.shadowRadius = 4;
+  [h addSubview:pf];
   UIImageView *iv = [[UIImageView alloc] initWithImage:pic];
-  iv.frame = CGRectMake(0, 0, W, PH); iv.contentMode = UIViewContentModeScaleAspectFill; iv.clipsToBounds = YES;
-  iv.tag = 9001; [h addSubview:iv];
-  // dark gradient for the caption
+  iv.frame = CGRectMake(3, 3, 86, 86); iv.contentMode = UIViewContentModeScaleAspectFill; iv.clipsToBounds = YES; iv.layer.cornerRadius = 2; [pf addSubview:iv];
+  UILabel *n = [[UILabel alloc] initWithFrame:CGRectMake(122, 30, W - 138, 26)];
+  n.tag = 9003; n.font = [UIFont boldSystemFontOfSize:21]; n.text = _chat.name; n.adjustsFontSizeToFitWidth = YES; n.minimumScaleFactor = 0.7;
+  n.backgroundColor = [UIColor clearColor]; n.textColor = [UIColor whiteColor]; n.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; n.shadowOffset = CGSizeMake(0, -1);
+  if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) { n.textColor = [UIColor colorWithWhite:0.08 alpha:1]; n.shadowColor = [UIColor colorWithWhite:1 alpha:0.9]; n.shadowOffset = CGSizeMake(0, 1); }
+  [h addSubview:n];
+  UILabel *sub = [[UILabel alloc] initWithFrame:CGRectMake(122, 60, W - 138, 20)];
+  sub.tag = 9004; sub.font = [UIFont systemFontOfSize:15]; sub.backgroundColor = [UIColor clearColor];
+  sub.textColor = [UIColor colorWithRed:0.80 green:0.83 blue:0.87 alpha:1]; sub.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; sub.shadowOffset = CGSizeMake(0, -1);
+  if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) { sub.textColor = [UIColor colorWithWhite:0.30 alpha:1]; sub.shadowColor = [UIColor colorWithWhite:1 alpha:0.9]; sub.shadowOffset = CGSizeMake(0, 1); }
+  sub.text = _chat.isGroup ? [NSString stringWithFormat:WAT(@"%lu partecipanti"), (unsigned long)[_chat.members count]] : ([[self phone] length] ? [self phone] : @"");
+  [h addSubview:sub];
+  } else {
+  UIImage *pic2 = _chat.groupPhoto ? _chat.groupPhoto : [WAUI avatarForName:_chat.name size:320];
+  // full-width photo with a dark gradient and the name over it
+  UIImageView *iv2 = [[UIImageView alloc] initWithImage:pic2];
+  iv2.frame = CGRectMake(0, 0, W, PH); iv2.contentMode = UIViewContentModeScaleAspectFill; iv2.clipsToBounds = YES;
+  iv2.tag = 9001; [h addSubview:iv2];
   UIView *shade = [[UIView alloc] initWithFrame:CGRectMake(0, PH - 90, W, 90)]; shade.tag = 9002;
   CAGradientLayer *gl = [CAGradientLayer layer]; gl.frame = CGRectMake(0, 0, 2000, 90);
   gl.colors = [NSArray arrayWithObjects:(id)[[UIColor colorWithWhite:0 alpha:0] CGColor], (id)[[UIColor colorWithWhite:0 alpha:0.75] CGColor], nil];
   [shade.layer addSublayer:gl]; [h addSubview:shade];
-  UILabel *n = [[UILabel alloc] initWithFrame:CGRectMake(14, PH - 52, W - 28, 28)];
-  n.tag = 9003; n.font = [UIFont boldSystemFontOfSize:22]; n.text = _chat.name;
-  n.backgroundColor = [UIColor clearColor]; n.textColor = [UIColor whiteColor]; n.shadowColor = [UIColor blackColor]; n.shadowOffset = CGSizeMake(0, 1);
-  [h addSubview:n];
-  UILabel *sub = [[UILabel alloc] initWithFrame:CGRectMake(14, PH - 26, W - 28, 18)];
-  sub.tag = 9004; sub.font = [UIFont systemFontOfSize:14]; sub.backgroundColor = [UIColor clearColor];
-  sub.textColor = [UIColor colorWithWhite:0.9 alpha:1];
-  sub.text = _chat.isGroup ? [NSString stringWithFormat:WAT(@"%lu partecipanti"), (unsigned long)[_chat.members count]] : ([[self phone] length] ? [self phone] : @"");
-  [h addSubview:sub];
+  UILabel *n2 = [[UILabel alloc] initWithFrame:CGRectMake(14, PH - 52, W - 28, 28)];
+  n2.tag = 9003; n2.font = [UIFont boldSystemFontOfSize:22]; n2.text = _chat.name;
+  n2.backgroundColor = [UIColor clearColor]; n2.textColor = [UIColor whiteColor]; n2.shadowColor = [UIColor blackColor]; n2.shadowOffset = CGSizeMake(0, 1);
+  [h addSubview:n2];
+  UILabel *sub2 = [[UILabel alloc] initWithFrame:CGRectMake(14, PH - 26, W - 28, 18)];
+  sub2.tag = 9004; sub2.font = [UIFont systemFontOfSize:14]; sub2.backgroundColor = [UIColor clearColor];
+  sub2.textColor = [UIColor colorWithWhite:0.9 alpha:1];
+  sub2.text = _chat.isGroup ? [NSString stringWithFormat:WAT(@"%lu partecipanti"), (unsigned long)[_chat.members count]] : ([[self phone] length] ? [self phone] : @"");
+  [h addSubview:sub2];
+  }
   // quick actions
-  CGFloat bw = (W - 16 * 2 - 8 * 2) / 3, by = PH + 12;
+  BOOL canSave = [self canSaveContact];
+  int nb = canSave ? 4 : 3;
+  CGFloat bw = (W - 16 * 2 - 8 * (nb - 1)) / nb, by = pad ? 124 : PH + 12;
   if (_writeShortcut) [h addSubview:[self actionButton:WAT(@"Scrivi") icon:3 frame:CGRectMake(16, by, bw, 42) action:@selector(writeTapped)]];
   else [h addSubview:[self actionButton:WAT(@"Call") icon:0 frame:CGRectMake(16, by, bw, 42) action:@selector(callTapped)]];
   [h addSubview:[self actionButton:WAT(@"Video") icon:1 frame:CGRectMake(16 + bw + 8, by, bw, 42) action:@selector(videoTapped)]];
   [h addSubview:[self actionButton:_chat.muted ? WAT(@"Unmute") : WAT(@"Mute") icon:2 frame:CGRectMake(16 + 2 * (bw + 8), by, bw, 42) action:@selector(muteTapped:)]];
+  if (canSave) [h addSubview:[self actionButton:WAT(@"Salva") icon:4 frame:CGRectMake(16 + 3 * (bw + 8), by, bw, 42) action:@selector(saveContactTapped)]];
   { int bt = 9011; for (UIView *v in [h subviews]) if ([v isKindOfClass:[UIButton class]]) v.tag = bt++; }
   self.tableView.tableHeaderView = h;
   if (!_chat.isGroup) self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Modifica nome") style:UIBarButtonItemStyleBordered target:self action:@selector(editNameTapped)];
@@ -118,15 +150,23 @@ static UIImage *WAStatusThumb(UIImage *im) {
 - (void)viewDidLayoutSubviews {
   [super viewDidLayoutSubviews];
   UIView *h = self.tableView.tableHeaderView; if (!h || h.tag != 9000) return;
-  CGFloat W = self.tableView.bounds.size.width, PH = 250;
+  CGFloat W = self.tableView.bounds.size.width;
   if (W < 50) return;
   if (fabs(h.frame.size.width - W) > 0.5) h.frame = CGRectMake(0, 0, W, h.frame.size.height);
-  [h viewWithTag:9001].frame = CGRectMake(0, 0, W, PH);
-  [h viewWithTag:9002].frame = CGRectMake(0, PH - 90, W, 90);
-  [h viewWithTag:9003].frame = CGRectMake(14, PH - 52, W - 28, 28);
-  [h viewWithTag:9004].frame = CGRectMake(14, PH - 26, W - 28, 18);
-  CGFloat bw = (W - 16 * 2 - 8 * 2) / 3, by = PH + 12;
-  for (int i = 0; i < 3; i++) { UIView *b = [h viewWithTag:9011 + i]; b.frame = CGRectMake(16 + i * (bw + 8), by, bw, 42); b.autoresizingMask = UIViewAutoresizingNone; }
+  BOOL pad = (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad); CGFloat PH = 250;
+  if (pad) {
+    [h viewWithTag:9003].frame = CGRectMake(122, 30, W - 138, 26);
+    [h viewWithTag:9004].frame = CGRectMake(122, 60, W - 138, 20);
+  } else {
+    [h viewWithTag:9001].frame = CGRectMake(0, 0, W, PH);
+    [h viewWithTag:9002].frame = CGRectMake(0, PH - 90, W, 90);
+    [h viewWithTag:9003].frame = CGRectMake(14, PH - 52, W - 28, 28);
+    [h viewWithTag:9004].frame = CGRectMake(14, PH - 26, W - 28, 18);
+  }
+  int nb = 0; while (nb < 4 && [h viewWithTag:9011 + nb]) nb++;
+  if (nb < 1) return;
+  CGFloat bw = (W - 16 * 2 - 8 * (nb - 1)) / nb, by = pad ? 124 : PH + 12;
+  for (int i = 0; i < nb; i++) { UIView *b = [h viewWithTag:9011 + i]; b.frame = CGRectMake(16 + i * (bw + 8), by, bw, 42); b.autoresizingMask = UIViewAutoresizingNone; }
 }
 
 - (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
@@ -143,6 +183,40 @@ static UIImage *WAStatusThumb(UIImage *im) {
   UILabel *n = (UILabel *)[self.tableView.tableHeaderView viewWithTag:9003]; n.text = _chat.name;
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
   [[WAStore shared] saveNow];
+}
+// 4th quick action: only for a number that is not in the address book yet; it disappears once the contact is saved.
+- (BOOL)canSaveContact {
+  if (_chat.isGroup) return NO;
+  NSString *d = [self phoneDigits];
+  return [d length] >= 7 && ![WAContacts nameForPhone:d];
+}
+- (void)saveContactTapped {
+  NSString *d = [self phoneDigits]; if (![d length]) return;
+  NSString *push = [WAContacts pushNameForPhone:d];
+  ABRecordRef person = ABPersonCreate();
+  if ([push length]) ABRecordSetValue(person, kABPersonFirstNameProperty, (__bridge CFTypeRef)push, NULL);
+  ABMutableMultiValueRef mv = ABMultiValueCreateMutable(kABMultiStringPropertyType);
+  ABMultiValueAddValueAndLabel(mv, (__bridge CFTypeRef)[@"+" stringByAppendingString:d], kABPersonPhoneMobileLabel, NULL);
+  ABRecordSetValue(person, kABPersonPhoneProperty, mv, NULL);
+  CFRelease(mv);
+  ABNewPersonViewController *np = [[ABNewPersonViewController alloc] init];
+  np.displayedPerson = person; np.newPersonViewDelegate = self;
+  CFRelease(person);
+  UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:np];
+  [self presentViewController:nav animated:YES completion:nil];
+}
+- (void)newPersonViewController:(ABNewPersonViewController *)vc didCompleteWithNewPerson:(ABRecordRef)person {
+  NSString *name = nil;
+  if (person) name = (__bridge_transfer NSString *)ABRecordCopyCompositeName(person);
+  [self dismissViewControllerAnimated:YES completion:^{
+    if (![name length]) return;                                  // cancelled
+    [WAContacts load:^(NSArray *c) {
+      [[WAStore shared] refreshNames];
+      UIView *h = self.tableView.tableHeaderView;
+      if (![self canSaveContact]) { [[h viewWithTag:9014] removeFromSuperview]; [h setNeedsLayout]; [self.view setNeedsLayout]; }
+      UILabel *n = (UILabel *)[h viewWithTag:9003]; if ([_chat.name length]) n.text = _chat.name;
+    }];
+  }];
 }
 - (void)callTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
 - (void)videoTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
@@ -163,6 +237,16 @@ static UIImage *WAStatusThumb(UIImage *im) {
   return 1;
 }
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return (s == 0 && _chat.isGroup) ? WAT(@"Partecipanti") : nil; }
+- (UIView *)tableView:(UITableView *)t viewForHeaderInSection:(NSInteger)s {
+  NSString *ti = (s == 0 && _chat.isGroup) ? WAT(@"Partecipanti") : nil; if (![ti length] || UI_USER_INTERFACE_IDIOM() != UIUserInterfaceIdiomPad) return nil;     // iPhone: the default section title
+  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, t.bounds.size.width, 34)];
+  UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(20, 8, t.bounds.size.width - 40, 22)]; l.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+  l.backgroundColor = [UIColor clearColor]; l.font = [UIFont boldSystemFontOfSize:16]; l.textColor = [UIColor whiteColor];
+  l.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; l.shadowOffset = CGSizeMake(0, -1); l.text = ti; [v addSubview:l];
+  if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) { l.textColor = [UIColor colorWithRed:0.30 green:0.34 blue:0.42 alpha:1]; l.shadowColor = [UIColor colorWithWhite:1 alpha:0.9]; l.shadowOffset = CGSizeMake(0, 1); }
+  return v;
+}
+- (CGFloat)tableView:(UITableView *)t heightForHeaderInSection:(NSInteger)s { if (UI_USER_INTERFACE_IDIOM() != UIUserInterfaceIdiomPad) return UITableViewAutomaticDimension; return (s == 0 && _chat.isGroup) ? 34 : 14; }
 
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
   UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
@@ -223,7 +307,7 @@ static UIImage *WAStatusThumb(UIImage *im) {
   } else if (s == 2 && _chat.isGroup) {
     c.textLabel.text = WAT(@"Esci dal gruppo"); c.textLabel.textColor = WA_RGB(200, 40, 30);
   } else {
-    c.textLabel.text = WAT(@"Blocca contatto");
+    c.textLabel.text = WAT(@"Blocca contatto"); if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) c.textLabel.textColor = WA_RGB(200, 40, 30);
     UISwitch *sw = [[UISwitch alloc] init];
     sw.on = [WASettings isChatBlocked:_chat];
     [sw addTarget:self action:@selector(block:) forControlEvents:UIControlEventValueChanged];
@@ -1162,8 +1246,16 @@ static NSMutableSet *sLikedStatuses;
 
 #pragma mark - sticker tray
 
+@interface WAStickerPickerViewController () <UIActionSheetDelegate>
+@end
+
+// Deleting a sticker from the tray only hides it (by content hash): the same files are what the chats show, so they must stay on disk.
+static NSMutableSet *WAHiddenStickers(void) { NSArray *a = [[NSUserDefaults standardUserDefaults] arrayForKey:@"hiddenStickers"]; return a ? [NSMutableSet setWithArray:a] : [NSMutableSet set]; }
+static void WASaveHiddenStickers(NSSet *s) { [[NSUserDefaults standardUserDefaults] setObject:[s allObjects] forKey:@"hiddenStickers"]; [[NSUserDefaults standardUserDefaults] synchronize]; }
+
 @implementation WAStickerPickerViewController {
   UIScrollView *_sv; NSMutableArray *_items; UILabel *_empty;
+  BOOL _editing; NSInteger _pendingDel;
 }
 @synthesize completion;
 
@@ -1172,6 +1264,7 @@ static NSMutableSet *sLikedStatuses;
   self.title = WAT(@"Sticker");
   self.view.backgroundColor = [UIColor colorWithWhite:0.93f alpha:1];
   self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Annulla") style:UIBarButtonItemStyleBordered target:self action:@selector(close)];
+  self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Modifica") style:UIBarButtonItemStyleBordered target:self action:@selector(editTapped)];
   _sv = [[UIScrollView alloc] initWithFrame:self.view.bounds]; _sv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; _sv.alwaysBounceVertical = YES;
   [self.view addSubview:_sv];
   _empty = [[UILabel alloc] initWithFrame:CGRectMake(24, 60, 272, 120)]; _empty.numberOfLines = 0; _empty.textAlignment = NSTextAlignmentCenter; _empty.backgroundColor = [UIColor clearColor];
@@ -1200,12 +1293,12 @@ static NSMutableSet *sLikedStatuses;
     [rows addObject:[NSArray arrayWithObjects:d, [best objectForKey:stem], png, nil]];
   }
   [rows sortUsingComparator:^NSComparisonResult(id a, id b) { return [[b objectAtIndex:0] compare:[a objectAtIndex:0]]; }];
-  { NSMutableSet *seen = [NSMutableSet set]; NSMutableArray *uniq = [NSMutableArray array];            // same sticker received or sent many times: show it once
+  { NSMutableSet *seen = [NSMutableSet set]; NSMutableArray *uniq = [NSMutableArray array]; NSSet *hidden = WAHiddenStickers();            // same sticker received or sent many times: show it once
     for (NSArray *r in rows) {
       NSData *raw = [NSData dataWithContentsOfFile:[r objectAtIndex:1]]; if (!raw) continue;
       unsigned char h[CC_MD5_DIGEST_LENGTH]; CC_MD5([raw bytes], (CC_LONG)[raw length], h);
       NSString *key = [[NSData dataWithBytes:h length:CC_MD5_DIGEST_LENGTH] description];
-      if ([seen containsObject:key]) continue; [seen addObject:key]; [uniq addObject:r];
+      if ([seen containsObject:key] || [hidden containsObject:key]) continue; [seen addObject:key]; [uniq addObject:[NSArray arrayWithObjects:[r objectAtIndex:0], [r objectAtIndex:1], [r objectAtIndex:2], key, nil]];
       if ([uniq count] >= 150) break;
     }
     rows = uniq; }
@@ -1225,12 +1318,43 @@ static NSMutableSet *sLikedStatuses;
     UIImage *im = [UIImage imageWithContentsOfFile:[[_items objectAtIndex:i] objectAtIndex:2]];
     [b setImage:im forState:UIControlStateNormal]; b.imageView.contentMode = UIViewContentModeScaleAspectFit; b.imageEdgeInsets = UIEdgeInsetsMake(4, 4, 4, 4);
     [b addTarget:self action:@selector(chose:) forControlEvents:UIControlEventTouchUpInside];
+    UILongPressGestureRecognizer *lp = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(longPressed:)]; lp.minimumPressDuration = 0.6; [b addGestureRecognizer:lp];
+    if (_editing) {                                                            // red cross on every sticker: a tap removes it
+      UILabel *x = [[UILabel alloc] initWithFrame:CGRectMake(cell - 24, 2, 22, 22)]; x.text = @"\u00d7"; x.textAlignment = NSTextAlignmentCenter; x.font = [UIFont boldSystemFontOfSize:19];
+      x.textColor = [UIColor whiteColor]; x.backgroundColor = [UIColor colorWithRed:0.85 green:0.15 blue:0.12 alpha:1]; x.layer.cornerRadius = 11; x.layer.borderWidth = 1.5; x.layer.borderColor = [UIColor whiteColor].CGColor; x.userInteractionEnabled = NO;
+      [b addSubview:x];
+    }
     [_sv addSubview:b];
   }
+  { CGFloat ew = MIN(W - 48, 340); _empty.frame = CGRectMake(floorf((W - ew) / 2), 60, ew, 120); }      // empty-state text centred whatever the width (it sat off to the left on the iPad sheet)
   _sv.contentSize = CGSizeMake(W, gap + ((_items.count + cols - 1) / cols) * (cell + gap));
 }
 
+- (void)editTapped {
+  if (_editing) { _editing = NO; self.navigationItem.rightBarButtonItem.title = WAT(@"Modifica"); [self.view setNeedsLayout]; return; }
+  UIActionSheet *as = [[UIActionSheet alloc] initWithTitle:nil delegate:self cancelButtonTitle:nil destructiveButtonTitle:nil otherButtonTitles:nil];
+  [as addButtonWithTitle:WAT(@"Elimina sticker")]; [as addButtonWithTitle:WAT(@"Ripristina eliminati")];
+  as.cancelButtonIndex = [as addButtonWithTitle:WAT(@"Annulla")]; as.tag = 7300; [as showInView:self.view];
+}
+- (void)longPressed:(UILongPressGestureRecognizer *)g {
+  if (g.state != UIGestureRecognizerStateBegan) return;
+  _pendingDel = g.view.tag;
+  UIActionSheet *as = [[UIActionSheet alloc] initWithTitle:nil delegate:self cancelButtonTitle:nil destructiveButtonTitle:WAT(@"Elimina sticker") otherButtonTitles:nil];
+  as.cancelButtonIndex = [as addButtonWithTitle:WAT(@"Annulla")]; as.tag = 7301; [as showInView:self.view];
+}
+- (void)actionSheet:(UIActionSheet *)as clickedButtonAtIndex:(NSInteger)i {
+  if (i == as.cancelButtonIndex) return;
+  if (as.tag == 7301) { [self deleteStickerAt:_pendingDel]; return; }
+  if (i == 0) { _editing = YES; self.navigationItem.rightBarButtonItem.title = WAT(@"Fine"); [self.view setNeedsLayout]; }
+  else { WASaveHiddenStickers([NSSet set]); [self load]; [self.view setNeedsLayout]; }
+}
+- (void)deleteStickerAt:(NSInteger)i {
+  if (i < 0 || i >= (NSInteger)[_items count]) return;
+  NSMutableSet *h = WAHiddenStickers(); [h addObject:[[_items objectAtIndex:i] objectAtIndex:3]]; WASaveHiddenStickers(h);
+  [_items removeObjectAtIndex:i]; _empty.hidden = [_items count] > 0; [self.view setNeedsLayout];
+}
 - (void)chose:(UIButton *)b {
+  if (_editing) { [self deleteStickerAt:b.tag]; return; }
   if (b.tag < 0 || b.tag >= (NSInteger)[_items count]) return;
   NSArray *it = [_items objectAtIndex:b.tag]; NSString *raw = [it objectAtIndex:1], *png = [it objectAtIndex:2];
   void (^cb)(NSString *, NSString *) = self.completion;

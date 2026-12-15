@@ -1,3 +1,4 @@
+#import <AudioToolbox/AudioToolbox.h>
 #import "SettingsViewControllers.h"
 #import "AppDelegate.h"
 #import <QuartzCore/QuartzCore.h>
@@ -334,11 +335,17 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
 - (id)init { self = [super initWithStyle:UITableViewStyleGrouped]; if (self) self.title = WAT(@"Chats"); return self; }
 static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPreview", @"inAppSounds", @"autoWifi", @"autoCell", @"optimized", @"keepAlive", @"readReceipts", nil]; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return _look ? 1 : 3; }
-- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {4, 3, 2, 5}; return n[[self realSec:s]]; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {5, 3, 2, 5}; return n[[self realSec:s]]; }
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { s = [self realSec:s]; return s == 0 ? WAT(@"Notifiche") : (s == 1 ? WAT(@"Cloud e media") : (s == 3 ? WAT(@"Aspetto") : nil)); }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { s = [self realSec:s]; return s == 1 ? WAT(@"I download ottimizzati riducono la qualità dei media su reti lente.") : (s == 0 ? WAT(@"Mantiene l\u2019app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po\u2019 pi\u00f9 di batteria. Conferme di lettura: se le disattivi, gli altri non vedono quando leggi i loro messaggi (e tu non vedi quando leggono i tuoi).") : nil); }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
   NSInteger sec = [self realSec:ip.section];
+  if (sec == 0 && ip.row == 4) {                                       // notification sound
+    UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
+    c.accessoryType = UITableViewCellAccessoryDisclosureIndicator; c.textLabel.font = [UIFont boldSystemFontOfSize:15];
+    c.textLabel.text = WAT(@"Suono notifiche"); c.detailTextLabel.text = [[WASettings notifToneNames] objectAtIndex:[WASettings notifToneIndex]];
+    return c;
+  }
   if (sec < 2) {
     UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"sw"];
     if (!c) {
@@ -369,6 +376,13 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
   return c;
 }
 - (void)actionSheet:(UIActionSheet *)a clickedButtonAtIndex:(NSInteger)i {
+  if (a.tag == 4404 && i != a.cancelButtonIndex && i >= 0 && i <= 6) {
+    [WASettings setString:[NSString stringWithFormat:@"%d", (int)i] key:@"notifTone"];
+    NSString *path = (i >= 1 && i <= 5) ? [[NSBundle mainBundle] pathForResource:[NSString stringWithFormat:@"walegacy_tone_%d", (int)i] ofType:@"wav"] : nil;
+    if (path) { SystemSoundID sid = 0; if (AudioServicesCreateSystemSoundID((__bridge CFURLRef)[NSURL fileURLWithPath:path], &sid) == 0 && sid) { AudioServicesPlaySystemSound(sid); dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)3 * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ AudioServicesDisposeSystemSoundID(sid); }); } }
+    else if (i == 0) AudioServicesPlaySystemSound(1007);                // the standard "new message" sound as a preview
+    [self.tableView reloadData]; return;
+  }
   if ((a.tag == 4402 || a.tag == 4403) && i != a.cancelButtonIndex) { [WAUI setBubbleColorIndex:(int)i outgoing:a.tag == 4402]; [self.tableView reloadData]; return; }
   if (a.tag != 4401 || i == a.cancelButtonIndex) return;
   [[NSUserDefaults standardUserDefaults] setInteger:i forKey:@"wa_navcolor"]; [[NSUserDefaults standardUserDefaults] synchronize];
@@ -384,6 +398,12 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
   [t deselectRowAtIndexPath:ip animated:YES];
   NSInteger sec = [self realSec:ip.section];
+  if (sec == 0 && ip.row == 4) {
+    UIActionSheet *a = [[UIActionSheet alloc] initWithTitle:WAT(@"Suono notifiche") delegate:self cancelButtonTitle:nil destructiveButtonTitle:nil otherButtonTitles:nil];
+    for (NSString *nm in [WASettings notifToneNames]) [a addButtonWithTitle:nm];
+    a.cancelButtonIndex = [a addButtonWithTitle:WAT(@"Annulla")]; a.tag = 4404; [a showInView:self.view.window ? self.view.window : self.view];
+    return;
+  }
   if (sec == 3) {
     if (ip.row == 0) [self.navigationController pushViewController:[[WAWallpaperViewController alloc] initWithChatId:nil] animated:YES];
     else if (ip.row == 4) [self.navigationController pushViewController:[[WABubbleStyleViewController alloc] init] animated:YES];
@@ -442,10 +462,36 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.9"),
+      WAT(@"Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora \u00e8 pi\u00f9 sicuro"),
+      WAT(@"Messaggi non supportati: niente pi\u00f9 finestra blu, restano nella chat e arrivano in notifica"),
+      WAT(@"Messaggi di gruppo non decifrati: ora compare un avviso nel gruppo (e la notifica) invece di perderli in silenzio"),
+      WAT(@"Messaggi che arrivavano solo dopo aver scritto tu per primo: quando manca la sessione l'app manda subito le chiavi al mittente, che le rimanda e crea la sessione da solo"),
+      WAT(@"Installazione da Cydia: l'app viene registrata subito nel sistema (uicache), cos\u00ec le notifiche funzionano senza dover riavviare lo SpringBoard"),
+      WAT(@"Suono delle notifiche: scegli un tono per i messaggi (Impostazioni > Chat)"),
+      WAT(@"Salva contatto: nella scheda di un numero non salvato compare il tasto \u00abSalva\u00bb, che sparisce appena lo salvi"),
+      WAT(@"Chiavi di cifratura: se la cartella Documenti rifiuta la scrittura (errore 513) l'app usa una cartella alternativa, cos\u00ec le sessioni non si perdono e i messaggi non restano \u00abnon decifrati\u00bb"),
+      WAT(@"Sticker: nel vassoio puoi eliminarli (Modifica, oppure tieni premuto); le chat restano com'erano"),
+      WAT(@"Schermata di sincronizzazione: sfondo lino scuro, icona iPad o iPhone collegata alla nuvola e scheda \u00abMentre aspetti\u2026\u00bb anche su iPhone"),
+      WAT(@"Reazioni: il fumetto della reazione ora \u00e8 agganciato al bordo della bolla"),
+      WAT(@"Notifiche: il registro connessione indica se iOS ha disattivato le notifiche dell'app"),
+      WAT(@"Messaggi non decifrati: dopo un reinvio le sessioni non vengono pi\u00f9 azzerate subito e, se mancano molte prekey, ne vengono caricate di nuove"),
+      WAT(@"Note vocali: tieni premuto il microfono (scorri a sinistra per annullare, in alto sul lucchetto per bloccare) e nuova barra con cestino, Pausa e Invia"),
+      WAT(@"Icona dell'app: tolti gli angoli chiari che comparivano attorno all'icona dopo l'aggiornamento"),
+      WAT(@"iPad: la scheda contatto ha lo sfondo chiaro a gruppi di iOS 6 (su iPhone resta com'\u00e8)"),
+      WAT(@"Sincronizzazione: sfondo lino scuro identico al riferimento"),
+      WAT(@"Barra di scrittura: aspetto metallico iOS 6 con pulsanti arrotondati (freccia, sticker, microfono)"),
+      WAT(@"Sincronizzazione e collegamento: sfondo lino scuro, nuvola bianca e barra come in Scan QR"),
+      WAT(@"iPad: scheda contatto con foto quadrata incorniciata, nome e numero accanto e quattro tasti in fila"),
+      WAT(@"Corretto il nero sul pulsante freccia, sul campo di testo e sulla nuvola; sfondo lino nitido; barra, telefono e nuvola di sincronizzazione come nel riferimento"),
+      WAT(@"Ottimizzazione: cache immagini pi\u00f9 leggere sui dispositivi con poca memoria e ricerca nelle chat pi\u00f9 fluida"),
+      WAT(@"Ghiera metallica attorno al logo di benvenuto e alle icone delle card; testo centrato nel selettore sticker"),
+      WAT(@"Schermata di sincronizzazione su iPhone: icone pi\u00f9 grandi, niente scheda \"Mentre aspetti\" e pulsante per personalizzare i colori; logo di benvenuto senza anello metallico"),
+      WAT(@"Codici di verifica (OTP) e messaggi con pulsanti dei servizi: ora vedi il testo invece di \"messaggio non compatibile\""),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.8"),
       WAT(@"Messaggi inoltrati: sopra compare \u00abInoltrato\u00bb, sia quando inoltri tu sia quando te lo inoltra un altro (per i testi lo vede anche chi lo riceve)"),
       WAT(@"Sondaggi: le barre dei voti sono tutte verdi; il voto segue il tipo di sondaggio (una sola scelta o pi\u00f9 opzioni) e, se ne scegli pi\u00f9 d'una, vengono spuntate tutte"),
-      WAT(@"Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora \u00e8 pi\u00f9 sicuro"),
       WAT(@"Sondaggi: puoi votare pi\u00f9 opzioni (tocca di nuovo per togliere il voto) e accanto al voto compare la tua foto profilo, non pi\u00f9 una lettera"),
       WAT(@"Reazioni: ora compare la tua foto profilo, non pi\u00f9 una lettera"),
       WAT(@"Selezione multipla: tieni premuto un messaggio e scegli \u00abSeleziona\u00bb, poi tocca gli altri. Puoi salvare foto e video nella galleria, inoltrare o mettere la stella a tutti insieme"),

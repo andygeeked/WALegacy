@@ -158,6 +158,9 @@ extern NSString *const WATypingChanged;   // object: WAChat, userInfo: typing (N
 + (BOOL)flag:(NSString *)key def:(BOOL)def;
 + (void)setFlag:(BOOL)v key:(NSString *)key;
 + (NSString *)string:(NSString *)key def:(NSString *)def;
++ (NSString *)notifSoundName;              // sound file for message notifications (chosen in Settings > Chats), nil = silent
++ (NSArray *)notifToneNames;
++ (int)notifToneIndex;                      // 0 default, 1-5 bundled tones, 6 none
 + (void)setString:(NSString *)s key:(NSString *)key;
 + (BOOL)isBlocked:(NSString *)name;
 + (BOOL)isChatBlocked:(WAChat *)c;                                   // blocked by name or by phone number (1:1 chats only)

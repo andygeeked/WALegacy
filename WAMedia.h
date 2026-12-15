@@ -2,6 +2,8 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 // Photos kept in memory for the chat bubbles: smaller on 512 MB devices (iPad mini 1, iPhone 4/4S) so iOS does not kill the app.
+// Cache size that follows the device: devices with less than 700 MB of RAM (iPhone 4/4S, iPad 2, iPad mini) keep fewer pictures in memory, so iOS has no reason to kill the app.
+static inline NSUInteger WACacheLimit(NSUInteger normal, NSUInteger low) { return [[NSProcessInfo processInfo] physicalMemory] < 700ULL * 1024 * 1024 ? low : normal; }
 static inline int WAPhotoSide(void) { return [[NSProcessInfo processInfo] physicalMemory] < 700ULL * 1024 * 1024 ? 640 : 1024; }
 
 // WhatsApp media crypto + CDN transfer (images, voice notes).

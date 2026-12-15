@@ -1910,5 +1910,69 @@ Mit „Akzeptieren“ erklärst du, diese Bedingungen gelesen und akzeptiert zu 
 	<string>Umfragen: Alle Balken sind grün; die Stimme folgt dem Umfragetyp (eine Wahl oder mehrere) und bei mehreren werden alle abgehakt</string>
 	<key>Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora è più sicuro</key>
 	<string>Absturz nach dem Standby (iPhone 5, iOS 10): Das Aufwachen im Hintergrund ist jetzt sicherer</string>
+	<key>Messaggi non supportati: niente più finestra blu, restano nella chat e arrivano in notifica</key>
+	<string>Nicht unterstützte Nachrichten: kein blaues Pop-up mehr, sie bleiben im Chat und lösen eine Benachrichtigung aus</string>
+	<key>Messaggi di gruppo non decifrati: ora compare un avviso nel gruppo (e la notifica) invece di perderli in silenzio</key>
+	<string>Nicht entschlüsselbare Gruppennachrichten: Es erscheint jetzt ein Hinweis in der Gruppe (und eine Benachrichtigung), statt still zu verschwinden</string>
+	<key>Salva contatto: nella scheda di un numero non salvato compare il tasto «Salva», che sparisce appena lo salvi</key>
+	<string>Kontakt sichern: In den Details einer nicht gespeicherten Nummer erscheint die Schaltfläche «Sichern», die nach dem Speichern verschwindet</string>
+	<key>Chiavi di cifratura: se la cartella Documenti rifiuta la scrittura (errore 513) l'app usa una cartella alternativa, così le sessioni non si perdono e i messaggi non restano «non decifrati»</key>
+	<string>Verschlüsselungsschlüssel: Verweigert der Ordner Dokumente das Schreiben (Fehler 513), nutzt die App einen anderen Ordner, damit Sitzungen nicht verloren gehen und Nachrichten nicht «nicht entschlüsselt» bleiben</string>
+	<key>Suono notifiche</key>
+	<string>Benachrichtigungston</string>
+	<key>Tono %d</key>
+	<string>Ton %d</string>
+	<key>Suono delle notifiche: scegli un tono per i messaggi (Impostazioni > Chat)</key>
+	<string>Benachrichtigungston: Wähle einen Ton für Nachrichten</string>
+	<key>Messaggi che arrivavano solo dopo aver scritto tu per primo: quando manca la sessione l'app manda subito le chiavi al mittente, che le rimanda e crea la sessione da solo</key>
+	<string>Nachrichten, die erst nach deiner ersten Nachricht ankamen: Ohne Sitzung schickt die App dem Absender sofort neue Schlüssel, er sendet erneut und die Sitzung entsteht von selbst</string>
+	<key>Installazione da Cydia: l'app viene registrata subito nel sistema (uicache), così le notifiche funzionano senza dover riavviare lo SpringBoard</key>
+	<string>Installation über Cydia: Die App wird sofort im System angemeldet (uicache), Benachrichtigungen funktionieren ohne Respring</string>
+ <key>Fine</key>
+ <string>Fertig</string>
+ <key>Elimina sticker</key>
+ <string>Sticker löschen</string>
+ <key>Ripristina eliminati</key>
+ <string>Gelöschte wiederherstellen</string>
+ <key>Sticker: nel vassoio puoi eliminarli (Modifica, oppure tieni premuto); le chat restano com'erano</key>
+ <string>Sticker: im Fach löschbar (Bearbeiten oder lange drücken); die Chats bleiben unverändert</string>
+ <key>Schermata di sincronizzazione: sfondo lino scuro, icona iPad o iPhone collegata alla nuvola e scheda «Mentre aspetti…» anche su iPhone</key>
+ <string>Sync-Bildschirm: dunkler Leinenhintergrund, iPad- oder iPhone-Symbol mit der Wolke verbunden und die Karte „Während du wartest…“ auch auf dem iPhone</string>
+ <key>Reazioni: il fumetto della reazione ora è agganciato al bordo della bolla</key>
+ <string>Reaktionen: die Reaktionsblase sitzt jetzt am Rand der Sprechblase</string>
+ <key>Notifiche: il registro connessione indica se iOS ha disattivato le notifiche dell'app</key>
+ <string>Mitteilungen: das Verbindungsprotokoll zeigt, ob iOS die Mitteilungen der App ausgeschaltet hat</string>
+ <key>Messaggi non decifrati: dopo un reinvio le sessioni non vengono più azzerate subito e, se mancano molte prekey, ne vengono caricate di nuove</key>
+ <string>Nicht entschlüsselte Nachrichten: Sitzungen werden nach einem erneuten Senden nicht mehr sofort zurückgesetzt, und bei vielen fehlenden Prekeys werden neue hochgeladen</string>
+	<key>Scorri per annullare</key>
+	<string>Zum Abbrechen wischen</string>
+	<key>Rilascia per eliminare</key>
+	<string>Loslassen zum Löschen</string>
+	<key>Note vocali: tieni premuto il microfono (scorri a sinistra per annullare, in alto sul lucchetto per bloccare) e nuova barra con cestino, Pausa e Invia</key>
+	<string>Sprachnachrichten: Mikrofon gedrückt halten (nach links wischen zum Abbrechen, nach oben zum Schloss zum Sperren) und neue Leiste mit Papierkorb, Pause und Senden</string>
+	<key>Icona dell'app: tolti gli angoli chiari che comparivano attorno all'icona dopo l'aggiornamento</key>
+	<string>App-Symbol: die hellen Ecken, die nach dem Update um das Symbol sichtbar waren, sind weg</string>
+	<key>iPad: la scheda contatto ha lo sfondo chiaro a gruppi di iOS 6 (su iPhone resta com'è)</key>
+	<string>iPad: Kontaktinfo mit hellem iOS-6-Gruppenhintergrund (auf dem iPhone unverändert)</string>
+	<key>Sincronizzazione: sfondo lino scuro identico al riferimento</key>
+	<string>Synchronisierung: dunkler Leinenhintergrund wie in der Vorlage</string>
+	<key>Barra di scrittura: aspetto metallico iOS 6 con pulsanti arrotondati (freccia, sticker, microfono)</key>
+	<string>Eingabeleiste: metallischer iOS-6-Look mit abgerundeten Tasten (Pfeil, Sticker, Mikrofon)</string>
+	<key>Sincronizzazione e collegamento: sfondo lino scuro, nuvola bianca e barra come in Scan QR</key>
+	<string>Synchronisierung und Verknüpfung: dunkler Leinenhintergrund, weiße Wolke und Leiste wie bei Scan QR</string>
+	<key>iPad: scheda contatto con foto quadrata incorniciata, nome e numero accanto e quattro tasti in fila</key>
+	<string>iPad: Kontaktinfo mit gerahmtem quadratischem Foto, Name und Nummer daneben und vier Tasten in einer Reihe</string>
+	<key>Corretto il nero sul pulsante freccia, sul campo di testo e sulla nuvola; sfondo lino nitido; barra, telefono e nuvola di sincronizzazione come nel riferimento</key>
+	<string>Schwarze Stellen am Sendepfeil, im Textfeld und an der Wolke behoben; scharfer Leinenhintergrund; Synchronisierungsleiste, Telefon und Wolke wie in der Vorlage</string>
+	<key>Ottimizzazione: cache immagini più leggere sui dispositivi con poca memoria e ricerca nelle chat più fluida</key>
+	<string>Optimierung: schlankere Bild-Caches auf Geräten mit wenig Speicher und flüssigere Chat-Suche</string>
+	<key>Ghiera metallica attorno al logo di benvenuto e alle icone delle card; testo centrato nel selettore sticker</key>
+	<string>Metallring um das Willkommenslogo und die Karten-Symbole; Text im Sticker-Auswahlfenster zentriert</string>
+	<key>Schermata di sincronizzazione su iPhone: icone più grandi, niente scheda "Mentre aspetti" e pulsante per personalizzare i colori; logo di benvenuto senza anello metallico</key>
+	<string>Synchronisierungsbildschirm auf dem iPhone: größere Symbole, keine Karte „Während du wartest“, dafür eine Taste zum Anpassen der Farben; Willkommenslogo ohne Metallring</string>
+	<key>Codice</key>
+	<string>Code</string>
+	<key>Codici di verifica (OTP) e messaggi con pulsanti dei servizi: ora vedi il testo invece di "messaggio non compatibile"</key>
+	<string>Bestätigungscodes (OTP) und Nachrichten mit Schaltflächen von Diensten: Du siehst jetzt den Text statt „Nachricht nicht kompatibel“</string>
 </dict>
 </plist>

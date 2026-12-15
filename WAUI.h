@@ -14,6 +14,11 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 + (NSArray *)navColorNames;
 + (UIColor *)linen;
 + (UIColor *)darkLinen;
++ (UIColor *)linenTile;                         // seamless tile cut from the supplied linen picture (Resources/bg_linen_tile.png); 1 image pixel = 1 screen pixel, so it stays sharp on every screen
++ (void)drawLinenInRect:(CGRect)r;               // tile + soft vignette, to call from drawRect
++ (UIView *)linenBackdropWithFrame:(CGRect)f;    // autoresizing view with that look, for the setup screens
++ (void)drawMetalBezelInRect:(CGRect)o width:(CGFloat)w radius:(CGFloat)rad;   // silver iOS 6 "ghiera": bright rim, brushed ring, dark inner edge, gloss on the upper half
++ (UIImage *)metalBezelImageSize:(CGFloat)d width:(CGFloat)w radius:(CGFloat)rad;   // the same ring as a transparent image (cached), for round badges
 + (UIImage *)bubbleOutgoing;
 + (NSArray *)bubbleColorNames;
 + (UIImage *)bubbleIndex:(int)i outgoing:(BOOL)out;
@@ -42,6 +47,8 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 + (CGFloat)fs:(CGFloat)size;                  // font size, enlarged a little on iPad
 + (UIColor *)chatWallpaper;                   // tiled doodle pattern behind the chat bubbles
 + (UIImage *)ticksForState:(WAMsgState)state; // clock / 1 grey tick / 2 grey ticks / 2 blue ticks
++ (UIImage *)greyButtonImage;                // light rounded-square face behind the microphone button
++ (UIImage *)inputBarBackground;             // metallic gradient of the chat input bar
 + (UIImage *)pillImage;                       // stretchable pill background for the input field
 + (UIImage *)attachButtonImage;
 + (UIImage *)stickerButtonImage;                                  // custom sticker button next to the send arrow               // round button with up arrow (left of the input pill)

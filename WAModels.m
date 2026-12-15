@@ -733,6 +733,17 @@ static NSString *PersonPath(NSString *d) { return [[WASettings documentsPath] st
   [[NSUserDefaults standardUserDefaults] setBool:v forKey:key];
   [[NSUserDefaults standardUserDefaults] synchronize];
 }
++ (NSArray *)notifToneNames {
+  return [NSArray arrayWithObjects:WAT(@"Predefinito"), [NSString stringWithFormat:WAT(@"Tono %d"), 1], [NSString stringWithFormat:WAT(@"Tono %d"), 2], [NSString stringWithFormat:WAT(@"Tono %d"), 3], [NSString stringWithFormat:WAT(@"Tono %d"), 4], [NSString stringWithFormat:WAT(@"Tono %d"), 5], WAT(@"Nessuno"), nil];
+}
++ (int)notifToneIndex { int i = [[WASettings string:@"notifTone" def:@"0"] intValue]; return (i < 0 || i > 6) ? 0 : i; }
++ (NSString *)notifSoundName {
+  int i = [WASettings notifToneIndex];
+  if (i == 0) return UILocalNotificationDefaultSoundName;
+  if (i == 6) return nil;
+  NSString *n = [NSString stringWithFormat:@"walegacy_tone_%d.wav", i];
+  return [[NSBundle mainBundle] pathForResource:[NSString stringWithFormat:@"walegacy_tone_%d", i] ofType:@"wav"] ? n : UILocalNotificationDefaultSoundName;   // file missing: fall back to the default sound
+}
 + (NSString *)string:(NSString *)key def:(NSString *)def {
   NSString *s = [[NSUserDefaults standardUserDefaults] stringForKey:key];
   return s ? s : def;
@@ -1235,10 +1246,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     for (WAMessage *o in c.messages) if (o.outgoing && o.state >= WAMsgDelivered) o.state = WAMsgRead;   // a reply means the contact read our messages
   }
   [[WAStore shared] addMessage:m toChat:c];
-  if (m.kind == WAKindUnsupported && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) {
-    UIAlertView *a = [[UIAlertView alloc] initWithTitle:nil message:WAT(@"This message is not compatible with this WhatsApp version.") delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil];
-    [a show];
-  }
+  // unsupported messages: shown in the chat and notified like any other, no blue pop-up (it kept appearing when someone spammed them)
   if (c.muted) { [WAPairing appendLog:@"notifica: chat silenziata, nessun avviso"]; return; }   // muted chats: no sound, no notification
   UIApplication *app = [UIApplication sharedApplication];
   if (app.applicationState != UIApplicationStateActive) {
@@ -1260,10 +1268,15 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
       UILocalNotification *n = [[UILocalNotification alloc] init];
       if ([items count] <= 2) { NSArray *last = [items lastObject]; n.alertBody = [last objectAtIndex:1]; n.userInfo = [NSDictionary dictionaryWithObject:[last objectAtIndex:0] forKey:@"chatId"]; }
       else n.alertBody = [NSString stringWithFormat:WAT(@"%lu nuovi messaggi da %lu chat"), (unsigned long)[items count], (unsigned long)nChats];
-      n.soundName = UILocalNotificationDefaultSoundName;
+      n.soundName = [WASettings notifSoundName];
       n.applicationIconBadgeNumber = [[WAStore shared] totalUnread];
       [ap presentLocalNotificationNow:n];
-      [WAPairing appendLog:[NSString stringWithFormat:@"notifica: mostrata (%lu messaggi, app in background)", (unsigned long)[items count]]];
+      NSString *perm = @"iOS 6/7";
+      if ([ap respondsToSelector:@selector(currentUserNotificationSettings)]) {                // iOS 8+: if the user switched notifications off nothing is ever displayed, whatever the app does
+        NSUInteger t = (NSUInteger)[[ap currentUserNotificationSettings] types];
+        perm = t ? [NSString stringWithFormat:@"%@%@%@", (t & UIUserNotificationTypeAlert) ? @"avviso " : @"", (t & UIUserNotificationTypeSound) ? @"suono " : @"", (t & UIUserNotificationTypeBadge) ? @"badge" : @""] : @"NESSUNO: notifiche disattivate in Impostazioni iOS";
+      }
+      [WAPairing appendLog:[NSString stringWithFormat:@"notifica: mostrata (%lu messaggi, app in background; permessi: %@)", (unsigned long)[items count], perm]];
       [[WAStore shared] saveNow];                                   // chats are already on disk when the user opens the app
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         if (myGen == gen && bgt != UIBackgroundTaskInvalid) { [[WAStore shared] saveNow]; [[UIApplication sharedApplication] endBackgroundTask:bgt]; bgt = UIBackgroundTaskInvalid; }

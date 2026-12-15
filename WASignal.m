@@ -103,6 +103,35 @@ static NSString *StorePath(void) {
   NSArray *a = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
   return [[a objectAtIndex:0] stringByAppendingPathComponent:@"walegacy_signal.plist"];
 }
+// Second place for the encryption store, used only when Documents refuses the write ("Cocoa error 513" on some iPads: the sessions were never kept and every message failed with E-NOSESSION).
+static NSString *StoreAltPath(void) {
+  NSString *d = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES) objectAtIndex:0];
+  [[NSFileManager defaultManager] createDirectoryAtPath:d withIntermediateDirectories:YES attributes:nil error:NULL];
+  return [d stringByAppendingPathComponent:@"walegacy_signal.plist"];
+}
+static NSDate *FileDate(NSString *p) { return [[[NSFileManager defaultManager] attributesOfItemAtPath:p error:NULL] objectForKey:NSFileModificationDate]; }
+// The file to read: whichever copy (Documents or the alternative place) was written last.
+static NSString *PickStorePath(void) {
+  NSString *a = StorePath(), *b = StoreAltPath(); NSFileManager *fm = [NSFileManager defaultManager];
+  BOOL ea = [fm fileExistsAtPath:a], eb = [fm fileExistsAtPath:b];
+  if (ea && eb) { NSDate *da = FileDate(a), *db = FileDate(b); return (da && db && [db compare:da] == NSOrderedDescending) ? b : a; }
+  return eb ? b : a;
+}
+// Writes the store trying several ways in turn; returns the path it ended up in, or nil if everything failed.
+static NSString *WriteStoreData(NSData *b, NSError **err) {
+  NSFileManager *fm = [NSFileManager defaultManager];
+  NSArray *paths = [NSArray arrayWithObjects:StorePath(), StoreAltPath(), nil];
+  for (NSString *p in paths) {
+    NSError *e = nil;
+    BOOL ok = [b writeToFile:p options:NSDataWritingAtomic | NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:&e];
+    if (!ok) ok = [b writeToFile:p options:NSDataWritingAtomic error:&e];
+    if (!ok) ok = [b writeToFile:p atomically:NO];
+    if (!ok) { [fm removeItemAtPath:p error:NULL]; ok = [b writeToFile:p atomically:NO]; }     // an old file we may not overwrite: delete it and create a new one
+    if (ok && [fm fileExistsAtPath:p]) { if (err) *err = nil; return p; }
+    if (err) *err = e;
+  }
+  return nil;
+}
 static NSMutableDictionary *ParseStore(NSData *b) {
   if (![b length]) return nil;
   NSMutableDictionary *d = [NSPropertyListSerialization propertyListWithData:b options:NSPropertyListMutableContainersAndLeaves format:NULL error:NULL];
@@ -110,7 +139,7 @@ static NSMutableDictionary *ParseStore(NSData *b) {
 }
 - (void)load { { WA_LOCKED
   if (_loaded) return;
-  NSString *p = StorePath(), *bp = [p stringByAppendingString:@".bak"]; NSFileManager *fm = [NSFileManager defaultManager];
+  NSString *p = PickStorePath(), *bp = [p stringByAppendingString:@".bak"]; NSFileManager *fm = [NSFileManager defaultManager];
   BOOL exists = [fm fileExistsAtPath:p];
   NSData *b = exists ? [NSData dataWithContentsOfFile:p] : nil;
   NSMutableDictionary *d = ParseStore(b);
@@ -134,12 +163,14 @@ static NSMutableDictionary *ParseStore(NSData *b) {
   if (!_loaded) return;                                       // never write an empty store over a file we could not read
   NSData *b = [NSPropertyListSerialization dataFromPropertyList:_root format:NSPropertyListBinaryFormat_v1_0 errorDescription:NULL];
   if (!b) { [WAPairing appendLog:@"store segnale: ERRORE serializzazione, non salvato"]; return; }
-  NSString *p = StorePath(); NSFileManager *fm = [NSFileManager defaultManager];
+  NSString *p = PickStorePath(); NSFileManager *fm = [NSFileManager defaultManager];
   static NSTimeInterval lastBak;
   NSTimeInterval now = [NSDate timeIntervalSinceReferenceDate];
   if (now - lastBak > 60 && [fm fileExistsAtPath:p]) { NSString *bp = [p stringByAppendingString:@".bak"]; [fm removeItemAtPath:bp error:NULL]; [fm copyItemAtPath:p toPath:bp error:NULL]; lastBak = now; }
-  NSError *we = nil;
-  if (![b writeToFile:p options:NSDataWritingAtomic | NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:&we]) [WAPairing appendLog:[NSString stringWithFormat:@"store segnale: ERRORE scrittura: %@", [we localizedDescription]]];
+  NSError *we = nil; NSString *wrote = WriteStoreData(b, &we);
+  static BOOL loggedAlt, loggedFail;
+  if (!wrote) { if (!loggedFail) { loggedFail = YES; NSString *dd = [StorePath() stringByDeletingLastPathComponent]; NSDictionary *fa = [fm attributesOfFileSystemForPath:dd error:NULL]; [WAPairing appendLog:[NSString stringWithFormat:@"store segnale: ERRORE scrittura ovunque: cartella %@, scrivibile=%d, spazio libero=%llu MB, errore %@ (%ld)", dd, [fm isWritableFileAtPath:dd] ? 1 : 0, [[fa objectForKey:NSFileSystemFreeSize] unsignedLongLongValue] / 1048576, [we localizedDescription], (long)[we code]]]; } }
+  else if (![wrote isEqualToString:StorePath()] && !loggedAlt) { loggedAlt = YES; [WAPairing appendLog:@"store segnale: Documents rifiuta la scrittura (errore 513), uso la cartella alternativa"]; }
 }}
 - (NSMutableDictionary *)prekeys { { WA_LOCKED [self load]; return [_root objectForKey:@"prekeys"]; } }
 - (NSMutableDictionary *)sessions { { WA_LOCKED [self load]; return [_root objectForKey:@"sessions"]; } }

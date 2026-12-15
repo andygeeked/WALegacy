@@ -576,7 +576,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     _quoteText.lineBreakMode = NSLineBreakByTruncatingTail;
     _react = [[UILabel alloc] init];
     _react.font = [UIFont systemFontOfSize:14]; _react.textAlignment = NSTextAlignmentCenter;
-    _react.backgroundColor = [UIColor whiteColor]; _react.layer.cornerRadius = 6; _react.layer.borderWidth = 1;
+    _react.backgroundColor = [UIColor whiteColor]; _react.layer.cornerRadius = 10; _react.layer.borderWidth = 1;
     _react.layer.borderColor = [WA_RGB(184, 184, 184) CGColor]; _react.clipsToBounds = YES; _react.layer.shouldRasterize = YES; _react.layer.rasterizationScale = [UIScreen mainScreen].scale;
     _action = [[UILabel alloc] init];
     _action.font = [UIFont boldSystemFontOfSize:14]; _action.textAlignment = NSTextAlignmentCenter;
@@ -644,7 +644,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   if (!m) return 44;
   if (m.kind == WAKindSystem || m.kind == WAKindDate) return 34;
   // UITableView asks for every row's height up front; text measuring is the slow part, so cache it per message/width/content
-  static NSCache *hc = nil; if (!hc) { hc = [[NSCache alloc] init]; hc.countLimit = 4000; }
+  static NSCache *hc = nil; if (!hc) { hc = [[NSCache alloc] init]; hc.countLimit = WACacheLimit(4000, 1500); }
   NSString *key = [NSString stringWithFormat:@"%p|%d|%lu|%d|%.0f|%lu|%d|%lu", m, (int)w, (unsigned long)[m.text length], (int)m.kind,
                    m.image ? m.image.size.width + m.image.size.height : 0.0, (unsigned long)[m.reactions count], (int)m.viewOnce + 2 * (int)m.edited + 4 * (int)m.starred + 8 * (int)m.forwarded, (unsigned long)([m.replyText length] + ([m.senderName length] && m.showSender ? 1000 : 0)) + (m.kind == WAKindText && [WALinkPreview heightForText:m.text] > 0 ? 100000UL : 0UL)];
   key = [key stringByAppendingFormat:@"|%@|%d|%d%d%d%d%d%d|%lu", m.msgId ? m.msgId : @"", (int)[m.date timeIntervalSince1970],     // pointers get reused by new messages: add what really identifies and shapes the bubble
@@ -684,7 +684,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   if (m.sticker) return src;
   if ([m.videoPath length]) {                                              // videos: the stored thumbnail is tiny, so show a real frame of the file once it is on the phone
     static NSCache *pc = nil; static NSMutableSet *pbusy = nil, *pnone = nil;
-    if (!pc) { pc = [[NSCache alloc] init]; pc.countLimit = 40; pbusy = [NSMutableSet set]; pnone = [NSMutableSet set]; }
+    if (!pc) { pc = [[NSCache alloc] init]; pc.countLimit = WACacheLimit(40, 16); pbusy = [NSMutableSet set]; pnone = [NSMutableSet set]; }
     NSString *vp = [m.videoPath isAbsolutePath] ? m.videoPath : [[WASettings documentsPath] stringByAppendingPathComponent:m.videoPath];
     UIImage *ph = [pc objectForKey:vp]; if (ph) return ph;
     if (![pnone containsObject:vp] && ![pbusy containsObject:vp] && [[NSFileManager defaultManager] fileExistsAtPath:vp]) {
@@ -707,7 +707,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   }
   if (MAX(src.size.width, src.size.height) <= MAX(sz.width, sz.height) * 1.3) return src;
   static NSCache *cache = nil; static NSMutableSet *busy = nil;
-  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = 80; busy = [NSMutableSet set]; }
+  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = WACacheLimit(80, 30); busy = [NSMutableSet set]; }
   NSString *key = [NSString stringWithFormat:@"%p|%.0f|%.0f", m, sz.width, sz.height];
   target.accessibilityLabel = key;
   UIImage *hit = [cache objectForKey:key]; if (hit) return hit;
@@ -729,7 +729,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
 
 - (void)animateSticker:(WAMessage *)m {
   static NSCache *cache = nil; static NSMutableSet *busy = nil, *none = nil;
-  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = 16; busy = [NSMutableSet set]; none = [NSMutableSet set]; }
+  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = WACacheLimit(16, 8); busy = [NSMutableSet set]; none = [NSMutableSet set]; }
   NSString *wp = [[[[WASettings documentsPath] stringByAppendingPathComponent:m.mediaFile] stringByDeletingPathExtension] stringByAppendingPathExtension:@"webp"];
   if ([none containsObject:wp]) return;
   UIImage *hit = [cache objectForKey:wp]; if (hit) { _pic.image = hit; return; }
@@ -958,7 +958,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     if ([m.reactions count] > 1) [s appendFormat:@" %lu", (unsigned long)[m.reactions count]];
     _react.hidden = NO; _react.text = s;
     CGFloat rw = MAX(36, [s sizeWithFont:_react.font].width + 18);
-    _react.frame = CGRectMake(m.outgoing ? bx + bw - tw - rw - 6 : bx + tw + 6, 4 + bh + 2, rw, 20);   // fully below the bubble: never covers text or time
+    _react.frame = CGRectMake(m.outgoing ? bx + bw - tw - rw - 6 : bx + tw + 6, 4 + bh - 7, rw, 20);   // pill anchored on the bubble's bottom edge (7pt over it: the padding below the time is empty, text and ticks stay clear)
   }
 }
 @end

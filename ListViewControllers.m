@@ -333,7 +333,12 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
   [self presentViewController:[[UINavigationController alloc] initWithRootViewController:g] animated:YES completion:nil];
 }
 
-- (void)searchBar:(UISearchBar *)sb textDidChange:(NSString *)t { _query = t ? t : @""; [self reload]; }
+- (void)searchBar:(UISearchBar *)sb textDidChange:(NSString *)t {
+  _query = t ? t : @"";
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reload) object:nil];
+  if ([_query length] < 2) [self reload];                                     // cleared or one letter: only names are checked, instant
+  else [self performSelector:@selector(reload) withObject:nil afterDelay:0.25];   // searching inside the messages: wait until typing pauses
+}
 - (void)searchBarSearchButtonClicked:(UISearchBar *)sb { [sb resignFirstResponder]; }
 
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return [_visible count]; }

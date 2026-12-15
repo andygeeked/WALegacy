@@ -256,6 +256,7 @@ static UILabel *Label(NSString *t, CGFloat size, BOOL bold, UIColor *col, CGRect
   self.view.backgroundColor = [WAUI darkLinen];
   CGRect b = self.view.bounds;
   UIViewAutoresizing full = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  [self.view insertSubview:[WAUI linenBackdropWithFrame:b] atIndex:0];        // the supplied dark linen behind the welcome page and the QR page (tiled, so it stays sharp)
   UIViewAutoresizing mid = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
   UIColor *light = WA_RGB(212, 216, 222);
   (void)mid;
@@ -317,7 +318,15 @@ static UILabel *Label(NSString *t, CGFloat size, BOOL bold, UIColor *col, CGRect
     _featCard = [[UIImageView alloc] initWithImage:[WAUI panelImage]]; _featCard.userInteractionEnabled = YES; [_scroll addSubview:_featCard];
     _featHead = Label(WAT(@"Benvenuto in WALegacy"), 24, YES, WA_RGB(40, 46, 58), CGRectZero); _featHead.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featHead];
     _featBadge = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 76, 76)]; _featBadge.backgroundColor = WA_RGB(52, 160, 70); _featBadge.layer.cornerRadius = 38; [_featCard addSubview:_featBadge];
+    { CAGradientLayer *bg = [CAGradientLayer layer]; bg.frame = CGRectMake(0, 0, 76, 76); bg.cornerRadius = 38;       // same glossy green + silver bezel as the "Mentre aspetti" card badge
+      bg.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithRed:0.48 green:0.84 blue:0.42 alpha:1].CGColor, (id)[UIColor colorWithRed:0.12 green:0.55 blue:0.19 alpha:1].CGColor, nil];
+      [_featBadge.layer addSublayer:bg];
+      CAGradientLayer *gl = [CAGradientLayer layer]; gl.frame = CGRectMake(76 * 0.14f, 76 * 0.05f, 76 * 0.72f, 76 * 0.42f); gl.cornerRadius = 76 * 0.21f;
+      gl.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithWhite:1 alpha:0.55].CGColor, (id)[UIColor colorWithWhite:1 alpha:0.05].CGColor, nil];
+      [_featBadge.layer addSublayer:gl]; }
     _featIcon = [[UIImageView alloc] initWithFrame:CGRectMake(23, 23, 30, 30)]; [_featBadge addSubview:_featIcon];
+    { UIImageView *ring = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 76, 76)]; ring.userInteractionEnabled = NO;
+      ring.image = [WAUI metalBezelImageSize:76 width:5 radius:38]; [_featBadge addSubview:ring]; }
     _featTitle = Label(@"", 20, YES, WA_RGB(40, 46, 58), CGRectZero); _featTitle.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featTitle];
     _featBody = Label(@"", 16, NO, WA_RGB(70, 78, 92), CGRectZero); _featBody.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featBody];
     _dots = [[UIPageControl alloc] initWithFrame:CGRectMake(0, 0, 200, 20)]; _dots.numberOfPages = (NSInteger)[FeatureSlides() count]; _dots.userInteractionEnabled = NO;

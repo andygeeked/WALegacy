@@ -100,6 +100,10 @@ static BOOL ArtHandset(CGFloat sz, UIColor *col) {
       CGContextMoveToPoint(c, 4.5, 11); CGContextAddLineToPoint(c, 3, 16.5); CGContextAddLineToPoint(c, 9.5, 12.5); CGContextClosePath(c); CGContextFillPath(c); }
     else if (which == 1) { [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(1, 4, 11, 10) cornerRadius:2] fill];
       CGContextMoveToPoint(c, 12.5, 9); CGContextAddLineToPoint(c, 17.5, 5); CGContextAddLineToPoint(c, 17.5, 13); CGContextClosePath(c); CGContextFillPath(c); }
+    else if (which == 4) {                                                                     // save contact: person + plus
+      CGContextFillEllipseInRect(c, CGRectMake(2, 1.5, 8, 8));
+      [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0.5, 11, 11, 6.5) cornerRadius:3.2f] fill];
+      CGContextSetLineWidth(c, 2); CGContextMoveToPoint(c, 15, 4); CGContextAddLineToPoint(c, 15, 11); CGContextMoveToPoint(c, 11.5, 7.5); CGContextAddLineToPoint(c, 18, 7.5); CGContextStrokePath(c); }
     else { CGContextMoveToPoint(c, 2, 7); CGContextAddLineToPoint(c, 6, 7); CGContextAddLineToPoint(c, 10.5, 3); CGContextAddLineToPoint(c, 10.5, 15); CGContextAddLineToPoint(c, 6, 11); CGContextAddLineToPoint(c, 2, 11); CGContextClosePath(c); CGContextFillPath(c);
       CGContextSetLineWidth(c, 1.8); CGContextAddArc(c, 11, 9, 4, (CGFloat)(-0.3 * M_PI), (CGFloat)(0.3 * M_PI), 0); CGContextStrokePath(c); }
   });

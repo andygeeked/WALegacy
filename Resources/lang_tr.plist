@@ -1928,5 +1928,69 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Anketler: tüm oy çubukları yeşil; oy anket türüne uyar (tek seçim veya birden fazla) ve birden fazla seçince hepsi işaretlenir</string>
 	<key>Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora è più sicuro</key>
 	<string>Bekleme modundan sonra çökme (iPhone 5, iOS 10): arka planda uyanma artık daha güvenli</string>
+	<key>Messaggi non supportati: niente più finestra blu, restano nella chat e arrivano in notifica</key>
+	<string>Desteklenmeyen mesajlar: mavi pencere yok, sohbette kalır ve bildirim gelir</string>
+	<key>Messaggi di gruppo non decifrati: ora compare un avviso nel gruppo (e la notifica) invece di perderli in silenzio</key>
+	<string>Çözülemeyen grup mesajları: sessizce kaybolmak yerine grupta bir uyarı (ve bildirim) görünür</string>
+	<key>Salva contatto: nella scheda di un numero non salvato compare il tasto «Salva», che sparisce appena lo salvi</key>
+	<string>Kişiyi kaydet: kaydedilmemiş bir numaranın kartında «Kaydet» düğmesi çıkar ve kaydedince kaybolur</string>
+	<key>Chiavi di cifratura: se la cartella Documenti rifiuta la scrittura (errore 513) l'app usa una cartella alternativa, così le sessioni non si perdono e i messaggi non restano «non decifrati»</key>
+	<string>Şifreleme anahtarları: Belgeler klasörü yazmayı reddederse (hata 513) uygulama başka bir klasör kullanır; oturumlar kaybolmaz</string>
+	<key>Suono notifiche</key>
+	<string>Bildirim sesi</string>
+	<key>Tono %d</key>
+	<string>Ses %d</string>
+	<key>Suono delle notifiche: scegli un tono per i messaggi (Impostazioni > Chat)</key>
+	<string>Bildirim sesi: mesajlar için bir ses seçin</string>
+	<key>Messaggi che arrivavano solo dopo aver scritto tu per primo: quando manca la sessione l'app manda subito le chiavi al mittente, che le rimanda e crea la sessione da solo</key>
+	<string>Sen ilk yazmadan gelmeyen mesajlar: oturum yoksa uygulama gönderene hemen anahtar yollar, gönderen yeniden gönderir ve oturum kendiliğinden kurulur</string>
+	<key>Installazione da Cydia: l'app viene registrata subito nel sistema (uicache), così le notifiche funzionano senza dover riavviare lo SpringBoard</key>
+	<string>Cydia'dan kurulum: uygulama sisteme hemen kaydedilir (uicache), bildirimler respring gerekmeden çalışır</string>
+ <key>Fine</key>
+ <string>Bitti</string>
+ <key>Elimina sticker</key>
+ <string>Çıkartmayı sil</string>
+ <key>Ripristina eliminati</key>
+ <string>Silinenleri geri yükle</string>
+ <key>Sticker: nel vassoio puoi eliminarli (Modifica, oppure tieni premuto); le chat restano com'erano</key>
+ <string>Çıkartmalar: tepsiden silebilirsin (Düzenle veya uzun bas); sohbetler aynı kalır</string>
+ <key>Schermata di sincronizzazione: sfondo lino scuro, icona iPad o iPhone collegata alla nuvola e scheda «Mentre aspetti…» anche su iPhone</key>
+ <string>Eşitleme ekranı: koyu keten arka plan, buluta bağlı iPad veya iPhone simgesi ve iPhone'da da «Beklerken…» kartı</string>
+ <key>Reazioni: il fumetto della reazione ora è agganciato al bordo della bolla</key>
+ <string>Tepkiler: tepki balonu artık mesajın kenarına tutturuldu</string>
+ <key>Notifiche: il registro connessione indica se iOS ha disattivato le notifiche dell'app</key>
+ <string>Bildirimler: bağlantı günlüğü iOS'un uygulama bildirimlerini kapatıp kapatmadığını gösterir</string>
+ <key>Messaggi non decifrati: dopo un reinvio le sessioni non vengono più azzerate subito e, se mancano molte prekey, ne vengono caricate di nuove</key>
+ <string>Çözülemeyen mesajlar: yeniden gönderimden sonra oturumlar hemen sıfırlanmaz, çok prekey eksikse yenileri yüklenir</string>
+	<key>Scorri per annullare</key>
+	<string>İptal için kaydır</string>
+	<key>Rilascia per eliminare</key>
+	<string>Silmek için bırak</string>
+	<key>Note vocali: tieni premuto il microfono (scorri a sinistra per annullare, in alto sul lucchetto per bloccare) e nuova barra con cestino, Pausa e Invia</key>
+	<string>Sesli mesajlar: mikrofonu basılı tut (iptal için sola, kilitlemek için kilide doğru yukarı kaydır) ve çöp, Duraklat ve Gönder içeren yeni çubuk</string>
+	<key>Icona dell'app: tolti gli angoli chiari che comparivano attorno all'icona dopo l'aggiornamento</key>
+	<string>Uygulama simgesi: güncellemeden sonra simgenin etrafında görünen açık köşeler kaldırıldı</string>
+	<key>iPad: la scheda contatto ha lo sfondo chiaro a gruppi di iOS 6 (su iPhone resta com'è)</key>
+	<string>iPad: kişi bilgisi açık iOS 6 gruplu arka planı kullanır (iPhone'da aynı kalır)</string>
+	<key>Sincronizzazione: sfondo lino scuro identico al riferimento</key>
+	<string>Eşitleme: referansla aynı koyu keten arka plan</string>
+	<key>Barra di scrittura: aspetto metallico iOS 6 con pulsanti arrotondati (freccia, sticker, microfono)</key>
+	<string>Mesaj çubuğu: yuvarlak düğmeli (ok, çıkartma, mikrofon) metalik iOS 6 görünümü</string>
+	<key>Sincronizzazione e collegamento: sfondo lino scuro, nuvola bianca e barra come in Scan QR</key>
+	<string>Eşitleme ve bağlama: koyu keten arka plan, beyaz bulut ve Scan QR gibi üst çubuk</string>
+	<key>iPad: scheda contatto con foto quadrata incorniciata, nome e numero accanto e quattro tasti in fila</key>
+	<string>iPad: çerçeveli kare fotoğraflı, yanında ad ve numaralı ve sıralı dört düğmeli kişi bilgisi</string>
+	<key>Corretto il nero sul pulsante freccia, sul campo di testo e sulla nuvola; sfondo lino nitido; barra, telefono e nuvola di sincronizzazione come nel riferimento</key>
+	<string>Gönderme okunda, metin alanında ve bulutta görülen siyah lekeler giderildi; net keten arka plan; eşitleme çubuğu, telefon ve bulut referansa uygun</string>
+	<key>Ottimizzazione: cache immagini più leggere sui dispositivi con poca memoria e ricerca nelle chat più fluida</key>
+	<string>Optimizasyon: az belleği olan cihazlarda daha hafif görsel önbelleği ve daha akıcı sohbet araması</string>
+	<key>Ghiera metallica attorno al logo di benvenuto e alle icone delle card; testo centrato nel selettore sticker</key>
+	<string>Karşılama logosu ve kart simgeleri etrafında metal çerçeve; çıkartma seçicideki metin ortalandı</string>
+	<key>Schermata di sincronizzazione su iPhone: icone più grandi, niente scheda "Mentre aspetti" e pulsante per personalizzare i colori; logo di benvenuto senza anello metallico</key>
+	<string>iPhone senkronizasyon ekranı: daha büyük simgeler, "Beklerken" kartı yok, renkleri özelleştirme düğmesi var; hoş geldin logosunda metal halka yok</string>
+	<key>Codice</key>
+	<string>Kod</string>
+	<key>Codici di verifica (OTP) e messaggi con pulsanti dei servizi: ora vedi il testo invece di "messaggio non compatibile"</key>
+	<string>Servislerden gelen doğrulama kodları (OTP) ve düğmeli mesajlar: artık "uyumlu değil" yerine metni görebilirsin</string>
 </dict>
 </plist>
