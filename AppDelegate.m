@@ -64,7 +64,7 @@ static void WAHandleSignal(int sig) {
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 154;
+static const int kWAAppBuild = 156;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {
@@ -227,6 +227,15 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
 
   // Started in the background by the WALegacy Background Service: never start a new pairing there (the keychain may not be readable yet).
   if (a.applicationState != UIApplicationStateBackground) [self presentPairingIfNeededTry:0];
+  else {
+    // Launched straight into the background (WALegacy Background Service, or iOS relaunching a VoIP app after a crash / reboot). applicationDidEnterBackground is NOT
+    // delivered in that case, so the silent audio and the 10-minute VoIP keep-alive were never started: iOS suspended the app a few seconds later and the
+    // notifications stopped, although the app looked "running". Start them here.
+    [WAPairing appendLog:@"background: app avviata in background, attivo la connessione permanente"];
+    [WAKeepAlive start];
+    [self armKeepAlive];
+    __block UIBackgroundTaskIdentifier bg0 = [a beginBackgroundTaskWithExpirationHandler:^{ [a endBackgroundTask:bg0]; bg0 = UIBackgroundTaskInvalid; }];
+  }
   return YES;
 }
 - (void)presentPairingIfNeeded { [self presentPairingIfNeededTry:2]; }
@@ -343,6 +352,12 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];         // show what arrived in the background right away
 }
 - (void)applicationWillEnterForeground:(UIApplication *)app { [WAKeepAlive stop]; [[WAPairing live] kick]; }
+
+// iOS 8+: what the user really allowed. If it is "none" nothing is ever displayed, whatever the app does: the log says so.
+- (void)application:(UIApplication *)app didRegisterUserNotificationSettings:(UIUserNotificationSettings *)s {
+  NSUInteger t = (NSUInteger)[s types];
+  [WAPairing appendLog:[NSString stringWithFormat:@"notifiche: permessi di iOS = %@%@%@%@", (t & UIUserNotificationTypeAlert) ? @"avviso " : @"", (t & UIUserNotificationTypeSound) ? @"suono " : @"", (t & UIUserNotificationTypeBadge) ? @"badge" : @"", t ? @"" : @"NESSUNO (disattivate in Impostazioni > Notifiche > WALegacy)"]];
+}
 
 - (void)application:(UIApplication *)app didReceiveLocalNotification:(UILocalNotification *)n {
   NSString *cid = [n.userInfo objectForKey:@"chatId"];

@@ -51,13 +51,15 @@ static BOOL sWanted = NO;
   NSError *e = nil;
   if ([s respondsToSelector:@selector(setCategory:withOptions:error:)]) [s setCategory:AVAudioSessionCategoryPlayback withOptions:AVAudioSessionCategoryOptionMixWithOthers error:&e];   // never stops the user's music
   else [s setCategory:AVAudioSessionCategoryPlayback error:&e];
-  [s setActive:YES error:NULL];
+  NSError *ae = nil; BOOL active = [s setActive:YES error:&ae];
   NSURL *u = [NSURL fileURLWithPath:[WAKeepAlive silencePath]];
   sPlayer = [[AVAudioPlayer alloc] initWithContentsOfURL:u error:&e];
   if (!sPlayer) { [WAPairing appendLog:@"background: audio silenzioso non avviato"]; return; }
   sPlayer.delegate = self; sPlayer.numberOfLoops = -1; sPlayer.volume = 0.0;
-  [sPlayer prepareToPlay]; [sPlayer play];
-  [WAPairing appendLog:@"background: connessione mantenuta attiva"];
+  [sPlayer prepareToPlay];
+  static BOOL sLoggedFail = NO;
+  if ([sPlayer play]) { sLoggedFail = NO; [WAPairing appendLog:@"background: connessione mantenuta attiva"]; }
+  else if (!sLoggedFail) { sLoggedFail = YES; [WAPairing appendLog:[NSString stringWithFormat:@"background: audio silenzioso non partito (sessione %@, errore %ld): riprovo ogni 45 s", active ? @"attiva" : @"NON attiva", (long)[ae code]]]; }
   [sWatch invalidate];
   sWatch = [NSTimer scheduledTimerWithTimeInterval:45 target:self selector:@selector(check) userInfo:nil repeats:YES];
 }

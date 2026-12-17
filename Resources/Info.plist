@@ -10,11 +10,22 @@
  <key>CFBundleName</key><string>WALegacy</string>
  <key>CFBundleDisplayName</key><string>WALegacy</string>
  <key>CFBundlePackageType</key><string>APPL</string>
- <key>CFBundleShortVersionString</key><string>1.0.9</string>
+ <key>CFBundleShortVersionString</key><string>1.0.10</string>
  <key>CFBundleVersion</key><string>1</string>
  <key>CFBundleIconFiles</key><array><string>Icon.png</string><string>Icon@2x.png</string><string>Icon-72.png</string><string>Icon-72@2x.png</string></array>
  <key>UIBackgroundModes</key><array><string>voip</string><string>audio</string></array>
  <key>UIPrerenderedIcon</key><true/>
+ <!-- Launch images: without one that matches the screen, iPhone 6/6s/7 and the Plus models run the app zoomed (blurry, 320 pt wide) -->
+ <key>UILaunchImages</key><array>
+ <dict><key>UILaunchImageMinimumOSVersion</key><string>7.0</string><key>UILaunchImageName</key><string>Default</string><key>UILaunchImageOrientation</key><string>Portrait</string><key>UILaunchImageSize</key><string>{320, 480}</string></dict>
+ <dict><key>UILaunchImageMinimumOSVersion</key><string>7.0</string><key>UILaunchImageName</key><string>Default-568h</string><key>UILaunchImageOrientation</key><string>Portrait</string><key>UILaunchImageSize</key><string>{320, 568}</string></dict>
+ <dict><key>UILaunchImageMinimumOSVersion</key><string>8.0</string><key>UILaunchImageName</key><string>Default-667h</string><key>UILaunchImageOrientation</key><string>Portrait</string><key>UILaunchImageSize</key><string>{375, 667}</string></dict>
+ <dict><key>UILaunchImageMinimumOSVersion</key><string>8.0</string><key>UILaunchImageName</key><string>Default-736h</string><key>UILaunchImageOrientation</key><string>Portrait</string><key>UILaunchImageSize</key><string>{414, 736}</string></dict>
+ </array>
+ <key>UILaunchImages~ipad</key><array>
+ <dict><key>UILaunchImageMinimumOSVersion</key><string>7.0</string><key>UILaunchImageName</key><string>Default-Portrait</string><key>UILaunchImageOrientation</key><string>Portrait</string><key>UILaunchImageSize</key><string>{768, 1024}</string></dict>
+ <dict><key>UILaunchImageMinimumOSVersion</key><string>7.0</string><key>UILaunchImageName</key><string>Default-Landscape</string><key>UILaunchImageOrientation</key><string>Landscape</string><key>UILaunchImageSize</key><string>{768, 1024}</string></dict>
+ </array>
  <key>LSRequiresIPhoneOS</key><true/>
  <key>MinimumOSVersion</key><string>6.0</string>
  <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>

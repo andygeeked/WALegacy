@@ -9,6 +9,21 @@ static NSError *KCError(OSStatus st, NSString *what) {
                          userInfo:[NSDictionary dictionaryWithObject:msg forKey:NSLocalizedDescriptionKey]];
 }
 
+// In-memory copy of every item, filled on the first read (or write). The login is read very often (every save of the chats, every tab switch, every
+// "is there a login" check) and, on devices where the Keychain refuses this app (missing entitlement, seen on iOS 6/7/9), every read used to cost two failed
+// round trips to securityd plus a rewrite of the backup file ON THE MAIN THREAD: that is what made the app stutter and freeze on some phones.
+static NSMutableDictionary *sKCCache = nil;
+static NSString *CacheKey(NSString *account, NSString *service) { return [NSString stringWithFormat:@"%@\n%@", service, account]; }
+static NSData *CacheGet(NSString *account, NSString *service) {
+  @synchronized([WAKeychain class]) { return [sKCCache objectForKey:CacheKey(account, service)]; }
+}
+static void CachePut(NSString *account, NSString *service, NSData *d) {
+  @synchronized([WAKeychain class]) {
+    if (!sKCCache) sKCCache = [NSMutableDictionary dictionary];
+    if (d) [sKCCache setObject:d forKey:CacheKey(account, service)]; else [sKCCache removeObjectForKey:CacheKey(account, service)];
+  }
+}
+
 // Backup copy of each item in the app's Documents (file protection until first unlock). The Keychain can be lost when the app is
 // re-signed / re-installed with a different identity while Documents survives: without this copy the login would vanish and the
 // "Welcome" screen would come back.
@@ -35,6 +50,7 @@ static NSString *BackupPath(NSString *account, NSString *service) {
   }
   if (![data writeToFile:BackupPath(account, service) options:NSDataWritingAtomic | NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:NULL])
     [data writeToFile:BackupPath(account, service) options:NSDataWritingAtomic error:NULL];     // devices without data protection (older iPads) refuse the protected write: keep the copy anyway
+  CachePut(account, service, data);
   NSMutableDictionary *add = [self queryForAccount:account service:service];
   [add setObject:data forKey:(__bridge id)kSecValueData];
   [add setObject:(__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly forKey:(__bridge id)kSecAttrAccessible];
@@ -58,6 +74,7 @@ static NSString *BackupPath(NSString *account, NSString *service) {
 }
 
 + (NSData *)dataForAccount:(NSString *)account service:(NSString *)service error:(NSError **)error {
+  NSData *hit = CacheGet(account, service); if (hit) return hit;
   NSMutableDictionary *q = [self queryForAccount:account service:service];
   [q setObject:(__bridge id)kCFBooleanTrue forKey:(__bridge id)kSecReturnData];
   [q setObject:(__bridge id)kSecMatchLimitOne forKey:(__bridge id)kSecMatchLimit];
@@ -78,12 +95,18 @@ static NSString *BackupPath(NSString *account, NSString *service) {
   if (st != errSecSuccess || !out) {
     if (out) CFRelease(out);
     NSData *bk = [NSData dataWithContentsOfFile:BackupPath(account, service)];            // Keychain lost or unreadable: use the backup copy
-    if (bk) { [self setData:bk account:account service:service error:NULL]; return bk; }
+    if (bk) {
+      if (st == errSecItemNotFound) [self setData:bk account:account service:service error:NULL];        // the Keychain really lost it: put it back once
+      else CachePut(account, service, bk);                                                               // refused (missing entitlement, locked): the file copy is the login, do not ask again
+      return bk;
+    }
     if (st == errSecItemNotFound) return nil;
     if (error) *error = KCError(st, @"SecItemCopyMatching");
     return nil;
   }
-  return (__bridge_transfer NSData *)out;
+  NSData *good = (__bridge_transfer NSData *)out;
+  CachePut(account, service, good);
+  return good;
 }
 
 static NSString *ShortPrint(NSData *d) {
@@ -102,6 +125,7 @@ static NSString *ShortPrint(NSData *d) {
 }
 
 + (BOOL)removeAccount:(NSString *)account service:(NSString *)service error:(NSError **)error {
+  CachePut(account, service, nil);
   [[NSFileManager defaultManager] removeItemAtPath:BackupPath(account, service) error:NULL];
   OSStatus st = SecItemDelete((__bridge CFDictionaryRef)[self queryForAccount:account service:service]);
   if (st != errSecSuccess && st != errSecItemNotFound) {

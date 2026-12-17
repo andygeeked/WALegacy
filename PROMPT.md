@@ -31,6 +31,6 @@ Known: history media is no longer downloaded (only live photos are kept); chat u
 Start by asking me what I want to do next, and keep answers short and in Italian.
 
 
-Latest findings (build 154; Cydia Version is 1.0.9; iMessage bubble style added): the server closes the connection after bursts of read receipts (now spaced 0.6 s, history older than 3 days skipped); notification posting now logs `notifica: mostrata` / `notifica: chat silenziata` to diagnose missing notifications; last crash SIGNAL 11 in a main-thread UI event is still unexplained; the login is lost when switching between .deb (system app) and IPA (user app) installs; no custom notification sound (cancelled).
+Latest findings (build 156; Cydia Version is 1.0.10; iMessage bubble style added): the server closes the connection after bursts of read receipts (now spaced 0.6 s, history older than 3 days skipped); notification posting now logs `notifica: mostrata` / `notifica: chat silenziata` to diagnose missing notifications; last crash SIGNAL 11 in a main-thread UI event is still unexplained; the login is lost when switching between .deb (system app) and IPA (user app) installs; no custom notification sound (cancelled).
 
 Build 125: unblock fixed to use the exact LID jid from the block list; the server answers 400 to the plain phone-number form; notifications confirmed working on build 124 (`notifica: mostrata`). Open: E-NOSESSION decrypt errors from some @lid senders.

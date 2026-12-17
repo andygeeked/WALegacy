@@ -64,7 +64,12 @@ for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0'
 <div class="btns"><a class="pill big" href="https://github.com/andygeeked/WALegacy/releases">Download from GitHub</a><a class="pill big gray" href="cydia://url/https://cydia.saurik.com/api/share#?source=https://andygeeked.github.io/WALegacy/repo/">Add to Cydia</a><a class="pill big gray" href="https://github.com/andygeeked/WALegacy">View the source</a></div>
 <p class="note"><b>Unofficial.</b> WALegacy is an independent project. It is not made, endorsed or supported by WhatsApp LLC, Meta Platforms, Inc. or Apple Inc. Using an unofficial client may violate WhatsApp&rsquo;s terms and your account could be limited or banned. Use it at your own risk.</p></div></div>
 
-<div id="fixes"><div class="wrap"><h3>Bug fixes</h3><p>What changed after the first public beta. The same list is inside the app, in Settings &rsaquo; News and fixes.</p><div class="fixbox"><h4>Version 1.0.9</h4><ul>
+<div id="fixes"><div class="wrap"><h3>Bug fixes</h3><p>What changed after the first public beta. The same list is inside the app, in Settings &rsaquo; News and fixes.</p><div class="fixbox"><h4>Version 1.0.10</h4><ul>
+<li>Freezes and stutters on phones where the Keychain is not accessible (iPhone 5s on iOS 7 and others): the login is now read only once</li>
+<li>Native screen size on iPhone 6, 6s, 7 and Plus models: the app used to be zoomed and blurry</li>
+<li>Notifications: when the app is relaunched in the background (WALegacy service or iOS) it now stays connected; the log also shows the notification permissions from iOS</li>
+</ul></div>
+<div class="fixbox"><h4>Version 1.0.9</h4><ul>
 <li>Crash after standby (iPhone 5, iOS 10): the background wake-up is now safer</li>
 <li>Unsupported messages: no more blue pop-up, they stay in the chat and trigger a notification</li>
 <li>Undecryptable group messages: a notice now appears in the group (and a notification) instead of silently disappearing</li>

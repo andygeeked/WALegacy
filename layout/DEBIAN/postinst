@@ -5,4 +5,7 @@ uicache >/dev/null 2>&1 || true
 # Give the service back once the new version is in place (unless the user paused it).
 P=/Library/LaunchDaemons/com.andylegacylabs.walegacyd.plist
 [ -f "$P" ] && [ ! -f /var/mobile/walegacy.off ] && launchctl load "$P" 2>/dev/null
+# Ask Cydia to restart SpringBoard at the end of the install: SpringBoard reads the notification settings of an app when it starts,
+# so a freshly installed or updated app can stay silent until then.
+if [ -n "$CYDIA" ]; then eval "echo 'finish:restart' >&${CYDIA%% *}" 2>/dev/null; fi
 exit 0

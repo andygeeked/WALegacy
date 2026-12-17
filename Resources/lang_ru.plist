@@ -1994,5 +1994,17 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Код</string>
 	<key>Codici di verifica (OTP) e messaggi con pulsanti dei servizi: ora vedi il testo invece di "messaggio non compatibile"</key>
 	<string>Коды подтверждения (OTP) и сообщения с кнопками от сервисов: теперь виден текст вместо «сообщение не поддерживается»</string>
+	<key>Blocchi e scatti sui telefoni dove il portachiavi non è accessibile (iPhone 5s con iOS 7 e altri): il login ora viene letto una volta sola</key>
+	<string>Зависания и подтормаживания на телефонах, где связка ключей недоступна (iPhone 5s с iOS 7 и другие): вход теперь читается только один раз</string>
+	<key>Schermo nativo sugli iPhone 6, 6s, 7 e Plus: prima l'app veniva ingrandita e risultava sfocata</key>
+	<string>Родной размер экрана на iPhone 6, 6s, 7 и моделях Plus: раньше приложение увеличивалось и выглядело размытым</string>
+	<key>Notifiche: se l'app viene riavviata in background (servizio WALegacy o iOS) ora resta connessa; il log mostra anche i permessi notifiche di iOS</key>
+	<string>Уведомления: если приложение перезапускается в фоне (служба WALegacy или iOS), оно теперь остаётся подключённым; в журнале также показаны разрешения на уведомления iOS</string>
+	<key>Versione 1.0.8</key>
+	<string>Версия 1.0.8</string>
+	<key>Versione 1.0.9</key>
+	<string>Версия 1.0.9</string>
+	<key>Versione 1.0.10</key>
+	<string>Версия 1.0.10</string>
 </dict>
 </plist>

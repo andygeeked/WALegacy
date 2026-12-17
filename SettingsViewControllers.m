@@ -462,6 +462,11 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.10"),
+      WAT(@"Blocchi e scatti sui telefoni dove il portachiavi non \u00e8 accessibile (iPhone 5s con iOS 7 e altri): il login ora viene letto una volta sola"),
+      WAT(@"Schermo nativo sugli iPhone 6, 6s, 7 e Plus: prima l'app veniva ingrandita e risultava sfocata"),
+      WAT(@"Notifiche: se l'app viene riavviata in background (servizio WALegacy o iOS) ora resta connessa; il log mostra anche i permessi notifiche di iOS"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.9"),
       WAT(@"Crash dopo lo standby (iPhone 5, iOS 10): il risveglio in background ora \u00e8 pi\u00f9 sicuro"),
       WAT(@"Messaggi non supportati: niente pi\u00f9 finestra blu, restano nella chat e arrivano in notifica"),

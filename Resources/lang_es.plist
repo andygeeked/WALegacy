@@ -1966,5 +1966,17 @@ Al tocar “Acepto” declaras haber leído y aceptado estos términos.</string>
 	<string>Código</string>
 	<key>Codici di verifica (OTP) e messaggi con pulsanti dei servizi: ora vedi il testo invece di "messaggio non compatibile"</key>
 	<string>Códigos de verificación (OTP) y mensajes con botones de servicios: ahora ves el texto en lugar de "mensaje no compatible"</string>
+	<key>Blocchi e scatti sui telefoni dove il portachiavi non è accessibile (iPhone 5s con iOS 7 e altri): il login ora viene letto una volta sola</key>
+	<string>Bloqueos y tirones en teléfonos donde el llavero no es accesible (iPhone 5s con iOS 7 y otros): ahora el inicio de sesión se lee una sola vez</string>
+	<key>Schermo nativo sugli iPhone 6, 6s, 7 e Plus: prima l'app veniva ingrandita e risultava sfocata</key>
+	<string>Pantalla nativa en iPhone 6, 6s, 7 y modelos Plus: antes la app aparecía ampliada y borrosa</string>
+	<key>Notifiche: se l'app viene riavviata in background (servizio WALegacy o iOS) ora resta connessa; il log mostra anche i permessi notifiche di iOS</key>
+	<string>Notificaciones: si la app se reinicia en segundo plano (servicio WALegacy o iOS) ahora sigue conectada; el registro también muestra los permisos de notificaciones de iOS</string>
+	<key>Versione 1.0.8</key>
+	<string>Versión 1.0.8</string>
+	<key>Versione 1.0.9</key>
+	<string>Versión 1.0.9</string>
+	<key>Versione 1.0.10</key>
+	<string>Versión 1.0.10</string>
 </dict>
 </plist>
