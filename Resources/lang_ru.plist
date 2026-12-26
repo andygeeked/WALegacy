@@ -2006,5 +2006,75 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Версия 1.0.9</string>
 	<key>Versione 1.0.10</key>
 	<string>Версия 1.0.10</string>
+	<key>Versione 1.0.11</key>
+	<string>Версия 1.0.11</string>
+	<key>iPad: nuova barra laterale con Chat, Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo al posto della barra in basso, in stile iOS 6, con il numero dei messaggi non letti</key>
+	<string>iPad: новая боковая панель с Чатами, Статусами, Звонками, Архивом, Избранным, Настройками и Профилем вместо нижней панели, в стиле iOS 6 и со счётчиком непрочитанных</string>
+	<key>iPad: le info del contatto o del gruppo si aprono in una colonna a destra della chat (in verticale scorre sopra la chat); toccando la foto di un partecipante nei gruppi la sua scheda si apre lì</key>
+	<string>iPad: сведения о контакте или группе открываются в колонке справа от чата (в вертикальной ориентации она сдвигается поверх чата); если нажать на фото участника группы, его карточка откроется там же</string>
+	<key>Chiudi</key>
+	<string>Закрыть</string>
+	<key>Con stella</key>
+	<string>Избранное</string>
+	<key>Chiamate: finché le chiamate WhatsApp non sono supportate, i tasti telefono e video propongono una normale chiamata (o FaceTime) al numero del contatto</key>
+	<string>Звонки: пока звонки WhatsApp не поддерживаются, кнопки телефона и видео предлагают обычный звонок (или FaceTime) на номер контакта</string>
+	<key>Chiamate WhatsApp non supportate</key>
+	<string>Звонки WhatsApp не поддерживаются</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Vuoi fare una normale chiamata telefonica a %@?</key>
+	<string>Звонки WhatsApp пока не поддерживаются. Позвонить на номер %@ обычным звонком?</string>
+	<key>Le videochiamate WhatsApp non sono ancora supportate. Vuoi provare con FaceTime a %@? Funziona solo se anche l'altra persona usa FaceTime.</key>
+	<string>Видеозвонки WhatsApp пока не поддерживаются. Попробовать FaceTime с номером %@? Работает, только если собеседник тоже использует FaceTime.</string>
+	<key>Chiama</key>
+	<string>Позвонить</string>
+	<key>Seleziona una chat</key>
+	<string>Выберите чат</string>
+	<key>Tocca una chat nella lista a sinistra per leggere e rispondere.</key>
+	<string>Коснитесь чата в списке слева, чтобы читать и отвечать.</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Dalla scheda di un contatto puoi fare una normale chiamata o una videochiamata FaceTime.</key>
+	<string>Звонки WhatsApp пока не поддерживаются. В карточке контакта можно сделать обычный звонок или видеозвонок FaceTime.</string>
+	<key>Le chat archiviate non compaiono nella lista principale. Toccane una per aprirla.</key>
+	<string>Архивные чаты не показываются в основном списке. Коснитесь чата, чтобы открыть его.</string>
+	<key>Tocca un messaggio con la stella nella lista per aprire la sua chat. Per aggiungerne uno, tieni premuto un messaggio e scegli Stella.</key>
+	<string>Коснитесь избранного сообщения в списке, чтобы открыть его чат. Чтобы добавить сообщение, удерживайте его и выберите «Звезда».</string>
+	<key>Scegli una voce dalla lista a sinistra.</key>
+	<string>Выберите пункт в списке слева.</string>
+	<key>Qui trovi il tuo nome, la tua foto e le info del tuo account.</key>
+	<string>Здесь вы найдёте своё имя, фото и данные аккаунта.</string>
+	<key>iPad: a destra delle liste Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo compare una scheda in stile iOS 6 invece di uno spazio vuoto; nel registro chiamate un tocco su una riga apre la chat (sull'iPhone propone di richiamare)</key>
+	<string>iPad: справа от списков «Статус», «Звонки», «В архиве», «Избранное», «Настройки» и «Профиль» теперь показывается карточка в стиле iOS 6 вместо пустого места; в журнале звонков касание строки открывает чат (на iPhone предлагается перезвонить)</string>
+	<key>Condividi stati</key>
+	<string>Делитесь статусами</string>
+	<key>Condividi foto e testi che spariscono dopo 24 ore.</key>
+	<string>Делитесь фото и текстом, которые исчезают через 24 часа.</string>
+	<key>Stato di testo</key>
+	<string>Текстовый статус</string>
+	<key>Impossibile riprodurre questo video: guarda il Connection log.</key>
+	<string>Не удаётся воспроизвести это видео: см. Connection log.</string>
+	<key>iPad: la scheda Stati a destra permette di condividere uno stato di testo o una foto con due pulsanti tondi, come WhatsApp Web; la scheda Chiamate usa l'icona del telefono corretta</key>
+	<string>iPad: карточка «Статус» справа позволяет опубликовать текстовый статус или фото двумя круглыми кнопками, как в WhatsApp Web; в карточке «Звонки» теперь правильный значок телефона</string>
+	<key>Video e GIF: le GIF ora si ripetono in ciclo; se un video non si riesce a riprodurre compare un avviso e il motivo va nel Connection log</key>
+	<string>Видео и GIF: GIF теперь воспроизводятся по кругу; если видео не удаётся воспроизвести, появляется сообщение, а причина записывается в Connection log</string>
+	<key>GIF e video: se il lettore di iOS rifiuta il file ora si prova un lettore di riserva (prima AVPlayer, poi i frame animati); il Connection log riporta codec e motivo dell'errore</key>
+	<string>GIF и видео: если плеер iOS отклоняет файл, теперь пробуется запасной плеер (сначала AVPlayer, затем анимированные кадры); Connection log показывает кодек и причину ошибки</string>
+	<key>Foto e video «visualizza una volta»: quando WhatsApp li invia ai dispositivi collegati si aprono una sola volta; il Connection log mostra cosa è arrivato</key>
+	<string>Фото и видео «Просмотр один раз»: если WhatsApp отправляет их на связанные устройства, они открываются только один раз; Connection log показывает, что пришло</string>
+	<key>Messaggio da visualizzare una volta. Controlla il telefono principale.</key>
+	<string>Сообщение для одного просмотра. Проверьте основной телефон.</string>
+	<key>Reazioni: con il doppio tocco su un messaggio compare la barra delle reazioni con un tasto + per scegliere qualsiasi emoji</key>
+	<string>Реакции: двойное нажатие на сообщение открывает панель реакций с кнопкой +, чтобы выбрать любой эмодзи</string>
+	<key>GIF: ora si muovono da sole nella bolla, in ciclo; dopo qualche giro si fermano e un tocco le riprende</key>
+	<string>GIF: теперь они сами движутся в пузыре, в цикле; после нескольких кругов они ставятся на паузу, нажатие возобновляет их</string>
+	<key>Messaggi «visualizza una volta»: se WhatsApp non li invia ai dispositivi collegati compare il testo «Controlla il telefono principale»</key>
+	<string>Сообщения «одноразовый просмотр»: если WhatsApp не присылает их на связанные устройства, появляется текст «Проверьте основной телефон»</string>
+	<key>Stati: il download automatico delle impostazioni ora vale anche per gli stati (prima venivano scaricati sempre, anche con i dati cellulare); gli stati scaduti e i file rimasti vengono eliminati da soli</key>
+	<string>Статусы: настройка автозагрузки теперь относится и к статусам (раньше они загружались всегда, даже по сотовой сети); устаревшие статусы и остаточные файлы удаляются сами</string>
+	<key>Dopo aver rimosso WALegacy da Cydia l'app ora risulta davvero disinstallata: il file .ipa si può reinstallare senza l'errore «ApplicationAlreadyInstalled»</key>
+	<string>После удаления WALegacy из Cydia приложение настояще снято с регистрации: .ipa можно установить снова без ошибки «ApplicationAlreadyInstalled»</string>
+	<key>La data o l'ora del dispositivo non sono corrette: correggile in Impostazioni &gt; Generali &gt; Data e ora.</key>
+	<string>Дата или время на устройстве неверны: исправьте в Настройки &gt; Основные &gt; Дата и время.</string>
+	<key>TLS: certificato del server non accettato (OSStatus %d). Controlla data e ora e che la rete non abbia un proxy o un filtro.</key>
+	<string>TLS: сертификат сервера не принят (OSStatus %d). Проверьте дату и время, а также нет ли в сети прокси или фильтра.</string>
+	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
+	<string>Ошибка TLS (-9807) при подключении: приложение теперь сообщает, если дата на устройстве неверна, а Connection log показывает полученную цепочку сертификатов, чтобы найти причину</string>
 </dict>
 </plist>

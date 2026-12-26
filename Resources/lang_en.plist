@@ -1796,5 +1796,75 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>Version 1.0.9</string>
 	<key>Versione 1.0.10</key>
 	<string>Version 1.0.10</string>
+	<key>Versione 1.0.11</key>
+	<string>Version 1.0.11</string>
+	<key>iPad: nuova barra laterale con Chat, Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo al posto della barra in basso, in stile iOS 6, con il numero dei messaggi non letti</key>
+	<string>iPad: new side bar with Chats, Status, Calls, Archived, Starred, Settings and Profile instead of the bottom bar, in iOS 6 style, with the unread count</string>
+	<key>iPad: le info del contatto o del gruppo si aprono in una colonna a destra della chat (in verticale scorre sopra la chat); toccando la foto di un partecipante nei gruppi la sua scheda si apre lì</key>
+	<string>iPad: contact and group info open in a column to the right of the chat (in portrait it slides over the chat); tapping a group member's photo opens their card there</string>
+	<key>Chiudi</key>
+	<string>Close</string>
+	<key>Con stella</key>
+	<string>Starred</string>
+	<key>Chiamate: finché le chiamate WhatsApp non sono supportate, i tasti telefono e video propongono una normale chiamata (o FaceTime) al numero del contatto</key>
+	<string>Calls: until WhatsApp calls are supported, the phone and video buttons offer a normal phone call (or FaceTime) to the contact's number</string>
+	<key>Chiamate WhatsApp non supportate</key>
+	<string>WhatsApp calls not supported</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Vuoi fare una normale chiamata telefonica a %@?</key>
+	<string>WhatsApp calls are not supported yet. Make a normal phone call to %@ instead?</string>
+	<key>Le videochiamate WhatsApp non sono ancora supportate. Vuoi provare con FaceTime a %@? Funziona solo se anche l'altra persona usa FaceTime.</key>
+	<string>WhatsApp video calls are not supported yet. Try FaceTime with %@ instead? It only works if the other person uses FaceTime.</string>
+	<key>Chiama</key>
+	<string>Call</string>
+	<key>Seleziona una chat</key>
+	<string>Select a chat</string>
+	<key>Tocca una chat nella lista a sinistra per leggere e rispondere.</key>
+	<string>Tap a chat in the list on the left to read and reply.</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Dalla scheda di un contatto puoi fare una normale chiamata o una videochiamata FaceTime.</key>
+	<string>WhatsApp calls are not supported yet. From a contact's card you can make a normal phone call or a FaceTime video call.</string>
+	<key>Le chat archiviate non compaiono nella lista principale. Toccane una per aprirla.</key>
+	<string>Archived chats do not appear in the main list. Tap one to open it.</string>
+	<key>Tocca un messaggio con la stella nella lista per aprire la sua chat. Per aggiungerne uno, tieni premuto un messaggio e scegli Stella.</key>
+	<string>Tap a starred message in the list to open its chat. To add one, press and hold a message and choose Star.</string>
+	<key>Scegli una voce dalla lista a sinistra.</key>
+	<string>Choose an item from the list on the left.</string>
+	<key>Qui trovi il tuo nome, la tua foto e le info del tuo account.</key>
+	<string>Here you find your name, your photo and your account info.</string>
+	<key>iPad: a destra delle liste Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo compare una scheda in stile iOS 6 invece di uno spazio vuoto; nel registro chiamate un tocco su una riga apre la chat (sull'iPhone propone di richiamare)</key>
+	<string>iPad: to the right of the Status, Calls, Archived, Starred, Settings and Profile lists there is now an iOS 6 style card instead of an empty space; in the call log a tap on a row opens the chat (on iPhone it offers to call back)</string>
+	<key>Condividi stati</key>
+	<string>Share statuses</string>
+	<key>Condividi foto e testi che spariscono dopo 24 ore.</key>
+	<string>Share photos and text that disappear after 24 hours.</string>
+	<key>Stato di testo</key>
+	<string>Text status</string>
+	<key>Impossibile riprodurre questo video: guarda il Connection log.</key>
+	<string>This video cannot be played: see the Connection log.</string>
+	<key>iPad: la scheda Stati a destra permette di condividere uno stato di testo o una foto con due pulsanti tondi, come WhatsApp Web; la scheda Chiamate usa l'icona del telefono corretta</key>
+	<string>iPad: the Status card on the right lets you share a text status or a photo with two round buttons, like WhatsApp Web; the Calls card uses the correct phone icon</string>
+	<key>Video e GIF: le GIF ora si ripetono in ciclo; se un video non si riesce a riprodurre compare un avviso e il motivo va nel Connection log</key>
+	<string>Videos and GIFs: GIFs now loop; if a video cannot be played an alert appears and the reason goes to the Connection log</string>
+	<key>GIF e video: se il lettore di iOS rifiuta il file ora si prova un lettore di riserva (prima AVPlayer, poi i frame animati); il Connection log riporta codec e motivo dell'errore</key>
+	<string>GIFs and videos: if the iOS player refuses a file, a backup player is now tried (first AVPlayer, then animated frames); the Connection log shows the codec and the reason for the error</string>
+	<key>Foto e video «visualizza una volta»: quando WhatsApp li invia ai dispositivi collegati si aprono una sola volta; il Connection log mostra cosa è arrivato</key>
+	<string>“View once” photos and videos: when WhatsApp sends them to linked devices they open only once; the Connection log shows what arrived</string>
+	<key>Messaggio da visualizzare una volta. Controlla il telefono principale.</key>
+	<string>View once message. Check the main phone.</string>
+	<key>Reazioni: con il doppio tocco su un messaggio compare la barra delle reazioni con un tasto + per scegliere qualsiasi emoji</key>
+	<string>Reactions: double-tap a message to open the reactions bar, with a + button to pick any emoji</string>
+	<key>GIF: ora si muovono da sole nella bolla, in ciclo; dopo qualche giro si fermano e un tocco le riprende</key>
+	<string>GIFs: they now play by themselves in the bubble, in a loop; after a few loops they pause and a tap resumes them</string>
+	<key>Messaggi «visualizza una volta»: se WhatsApp non li invia ai dispositivi collegati compare il testo «Controlla il telefono principale»</key>
+	<string>“View once” messages: if WhatsApp does not send them to linked devices, the text “Check the main phone” appears</string>
+	<key>Stati: il download automatico delle impostazioni ora vale anche per gli stati (prima venivano scaricati sempre, anche con i dati cellulare); gli stati scaduti e i file rimasti vengono eliminati da soli</key>
+	<string>Statuses: the automatic download setting now covers statuses too (they used to be fetched always, even on cellular data); expired statuses and leftover files are deleted automatically</string>
+	<key>Dopo aver rimosso WALegacy da Cydia l'app ora risulta davvero disinstallata: il file .ipa si può reinstallare senza l'errore «ApplicationAlreadyInstalled»</key>
+	<string>After removing WALegacy from Cydia the app is now really unregistered: the .ipa can be installed again without the “ApplicationAlreadyInstalled” error</string>
+	<key>La data o l'ora del dispositivo non sono corrette: correggile in Impostazioni &gt; Generali &gt; Data e ora.</key>
+	<string>The device date or time is wrong: fix it in Settings &gt; General &gt; Date &amp; Time.</string>
+	<key>TLS: certificato del server non accettato (OSStatus %d). Controlla data e ora e che la rete non abbia un proxy o un filtro.</key>
+	<string>TLS: the server certificate was not accepted (OSStatus %d). Check the date and time, and that the network has no proxy or filter.</string>
+	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
+	<string>TLS error (-9807) when connecting: the app now says if the device date is wrong and the Connection log shows the certificate chain it received, to find the cause</string>
 </dict>
 </plist>

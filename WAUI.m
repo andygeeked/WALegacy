@@ -73,6 +73,77 @@ NSString *WAT(NSString *s) {
 - (void)drawRect:(CGRect)r { [WAUI drawLinenInRect:self.bounds]; }
 @end
 
+// Shapes of the tab-bar pictures on a 30x30 grid, drawn in black (they are used as alpha masks). 10 = archive box, 11 = star, 12 = pencil, 13 = camera.
+static void WADrawTabShape(int w, CGContextRef c) {
+  [[UIColor blackColor] setFill];
+  [[UIColor blackColor] setStroke];
+  if (w == 0) {          // chat bubble
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(3, 5, 24, 17) cornerRadius:6] fill];
+    UIBezierPath *t = [UIBezierPath bezierPath];
+    [t moveToPoint:CGPointMake(9, 20)]; [t addLineToPoint:CGPointMake(8, 27)]; [t addLineToPoint:CGPointMake(16, 20)];
+    [t fill];
+  } else if (w == 1) {   // contacts
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10, 3, 10, 10)] fill];
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(5, 15, 20, 11) cornerRadius:5] fill];
+  } else if (w == 2) {   // gear: eight trapezoid teeth around a body with a centre hole
+    UIBezierPath *g = [UIBezierPath bezierPath]; int i;
+    for (i = 0; i < 8; i++) {
+      CGFloat a0 = i * M_PI / 4, tw = 0.20, bw = 0.31, ro = 14, ri = 10.2;
+      CGPoint p1 = CGPointMake(15 + ri * cos(a0 - bw), 15 + ri * sin(a0 - bw)), p2 = CGPointMake(15 + ro * cos(a0 - tw), 15 + ro * sin(a0 - tw));
+      CGPoint p3 = CGPointMake(15 + ro * cos(a0 + tw), 15 + ro * sin(a0 + tw)), p4 = CGPointMake(15 + ri * cos(a0 + bw), 15 + ri * sin(a0 + bw));
+      if (i == 0) [g moveToPoint:p1]; else [g addLineToPoint:p1];
+      [g addLineToPoint:p2]; [g addLineToPoint:p3]; [g addLineToPoint:p4];
+      [g addArcWithCenter:CGPointMake(15, 15) radius:ri startAngle:a0 + bw endAngle:a0 + M_PI / 4 - bw clockwise:YES];
+    }
+    [g closePath];
+    [g appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10.2, 10.2, 9.6, 9.6)]];
+    g.usesEvenOddFillRule = YES; [g fill];
+  } else if (w == 4) {   // calls: phone handset
+    CGContextTranslateCTM(c, 1, 1);
+    WADrawHandset();
+  } else if (w == 5) {   // status: ring made of three arcs around a solid dot
+    int i; for (i = 0; i < 3; i++) {
+      CGFloat a0 = -M_PI / 2 + i * 2 * M_PI / 3 + 0.22;
+      UIBezierPath *arc = [UIBezierPath bezierPathWithArcCenter:CGPointMake(15, 15) radius:11.5 startAngle:a0 endAngle:a0 + 2 * M_PI / 3 - 0.44 clockwise:YES];
+      arc.lineWidth = 3; arc.lineCapStyle = kCGLineCapRound; [arc stroke];
+    }
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(9.5, 9.5, 11, 11)] fill];
+  } else if (w == 10) {  // archive box: lid and a box with a slot cut out
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(3, 5, 24, 7) cornerRadius:2] fill];
+    UIBezierPath *body = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(5, 13.5, 20, 13) cornerRadius:2.5];
+    [body appendPath:[UIBezierPath bezierPathWithRoundedRect:CGRectMake(11, 16.5, 8, 3.2) cornerRadius:1.6]];
+    body.usesEvenOddFillRule = YES; [body fill];
+  } else if (w == 11) {  // star
+    UIBezierPath *st = [UIBezierPath bezierPath]; int k;
+    for (k = 0; k < 10; k++) {
+      CGFloat r = (k % 2 == 0) ? 13.5 : 5.6, an = -M_PI / 2 + k * M_PI / 5;
+      CGPoint pt = CGPointMake(15 + r * cos(an), 15.8 + r * sin(an));
+      if (k == 0) [st moveToPoint:pt]; else [st addLineToPoint:pt];
+    }
+    [st closePath]; [st fill];
+  } else if (w == 12) {  // pencil (text status): eraser, body and a pointed tip, turned 45 degrees
+    CGContextSaveGState(c); CGContextTranslateCTM(c, 15, 15); CGContextRotateCTM(c, M_PI / 4);
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(-3.4, -13, 6.8, 3.6) cornerRadius:1.2] fill];
+    UIBezierPath *pb = [UIBezierPath bezierPath];
+    [pb moveToPoint:CGPointMake(-3.4, -7.6)]; [pb addLineToPoint:CGPointMake(3.4, -7.6)]; [pb addLineToPoint:CGPointMake(3.4, 6)];
+    [pb addLineToPoint:CGPointMake(0, 13)]; [pb addLineToPoint:CGPointMake(-3.4, 6)]; [pb closePath]; [pb fill];
+    CGContextRestoreGState(c);
+  } else if (w == 13) {  // camera (photo status): body with a lens ring cut out and a small hump on top
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(10, 5.5, 10, 5) cornerRadius:1.6] fill];
+    UIBezierPath *cb = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(3, 9, 24, 17) cornerRadius:3.2];
+    [cb appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(9.6, 12.6, 10.8, 10.8)]];
+    cb.usesEvenOddFillRule = YES; [cb fill];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(12.2, 15.2, 5.6, 5.6)] fill];
+  } else {               // profile: person inside a ring
+    UIBezierPath *ring = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(3, 3, 24, 24)];
+    ring.lineWidth = 2.2; [ring stroke];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10.5, 7.5, 9, 9)] fill];
+    CGContextSaveGState(c); [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(5, 5, 20, 20)] addClip];
+    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(6.5, 18, 17, 14)] fill];
+    CGContextRestoreGState(c);
+  }
+}
+
 @implementation WAUI
 
 + (NSArray *)navColorNames { return [NSArray arrayWithObjects:WAT(@"Nero"), WAT(@"Blu classico"), WAT(@"Verde"), WAT(@"Viola"), WAT(@"Rosso"), WAT(@"Grigio"), nil]; }
@@ -438,47 +509,18 @@ static NSString *sCurChat = nil;
   }
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(30, 30), NO, 0);
   CGContextRef c = UIGraphicsGetCurrentContext();
-  [[UIColor blackColor] setFill];
-  [[UIColor blackColor] setStroke];
-  if (w == 0) {          // chat bubble
-    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(3, 5, 24, 17) cornerRadius:6] fill];
-    UIBezierPath *t = [UIBezierPath bezierPath];
-    [t moveToPoint:CGPointMake(9, 20)]; [t addLineToPoint:CGPointMake(8, 27)]; [t addLineToPoint:CGPointMake(16, 20)];
-    [t fill];
-  } else if (w == 1) {   // contacts
-    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10, 3, 10, 10)] fill];
-    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(5, 15, 20, 11) cornerRadius:5] fill];
-  } else if (w == 2) {   // gear: eight trapezoid teeth around a body with a centre hole
-    UIBezierPath *g = [UIBezierPath bezierPath]; int i;
-    for (i = 0; i < 8; i++) {
-      CGFloat a0 = i * M_PI / 4, tw = 0.20, bw = 0.31, ro = 14, ri = 10.2;
-      CGPoint p1 = CGPointMake(15 + ri * cos(a0 - bw), 15 + ri * sin(a0 - bw)), p2 = CGPointMake(15 + ro * cos(a0 - tw), 15 + ro * sin(a0 - tw));
-      CGPoint p3 = CGPointMake(15 + ro * cos(a0 + tw), 15 + ro * sin(a0 + tw)), p4 = CGPointMake(15 + ri * cos(a0 + bw), 15 + ri * sin(a0 + bw));
-      if (i == 0) [g moveToPoint:p1]; else [g addLineToPoint:p1];
-      [g addLineToPoint:p2]; [g addLineToPoint:p3]; [g addLineToPoint:p4];
-      [g addArcWithCenter:CGPointMake(15, 15) radius:ri startAngle:a0 + bw endAngle:a0 + M_PI / 4 - bw clockwise:YES];
-    }
-    [g closePath];
-    [g appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10.2, 10.2, 9.6, 9.6)]];
-    g.usesEvenOddFillRule = YES; [g fill];
-  } else if (w == 4) {   // calls: phone handset
-    CGContextTranslateCTM(c, 1, 1);
-    WADrawHandset();
-  } else if (w == 5) {   // status: ring made of three arcs around a solid dot
-    int i; for (i = 0; i < 3; i++) {
-      CGFloat a0 = -M_PI / 2 + i * 2 * M_PI / 3 + 0.22;
-      UIBezierPath *arc = [UIBezierPath bezierPathWithArcCenter:CGPointMake(15, 15) radius:11.5 startAngle:a0 endAngle:a0 + 2 * M_PI / 3 - 0.44 clockwise:YES];
-      arc.lineWidth = 3; arc.lineCapStyle = kCGLineCapRound; [arc stroke];
-    }
-    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(9.5, 9.5, 11, 11)] fill];
-  } else {               // profile: person inside a ring
-    UIBezierPath *ring = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(3, 3, 24, 24)];
-    ring.lineWidth = 2.2; [ring stroke];
-    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10.5, 7.5, 9, 9)] fill];
-    CGContextSaveGState(c); [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(5, 5, 20, 20)] addClip];
-    [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(6.5, 18, 17, 14)] fill];
-    CGContextRestoreGState(c);
-  }
+  WADrawTabShape(w, c);
+  UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
+  UIGraphicsEndImageContext();
+  return img;
+}
+
+// The same pictures as tabIcon: but drawn as vectors at any size (alpha mask), so they stay sharp when large. 10 = archive box, 11 = star.
++ (UIImage *)glyphMask:(int)w size:(CGFloat)pt {
+  UIGraphicsBeginImageContextWithOptions(CGSizeMake(pt, pt), NO, 0);
+  CGContextRef c = UIGraphicsGetCurrentContext();
+  CGContextScaleCTM(c, pt / 30.0f, pt / 30.0f);
+  WADrawTabShape(w, c);
   UIImage *img = UIGraphicsGetImageFromCurrentImageContext();
   UIGraphicsEndImageContext();
   return img;

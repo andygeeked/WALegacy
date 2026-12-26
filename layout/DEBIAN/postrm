@@ -1,0 +1,7 @@
+#!/bin/sh
+# After the package is removed, tell the system the app is gone. Without this installd and SpringBoard keep the bundle id registered,
+# and installing the .ipa afterwards (ideviceinstaller, Filza, IPAInstaller) fails with "ApplicationAlreadyInstalled".
+case "$1" in
+  remove|purge) uicache >/dev/null 2>&1 || true ;;
+esac
+exit 0

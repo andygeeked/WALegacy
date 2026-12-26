@@ -33,6 +33,48 @@ static UIImage *WAStatusThumb(UIImage *im) {
   if (t) objc_setAssociatedObject(im, &kWAStThumbKey, t, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
   return t ? t : im;
 }
+// ---- calls: stand-in until WhatsApp calls are supported ------------------------------------------------------------
+@interface WACallOffer : NSObject <UIAlertViewDelegate> { NSURL *_url; }
+- (id)initWithURL:(NSURL *)u;
+@end
+static WACallOffer *sCallOffer;                          // keeps the alert delegate alive while the alert is on screen
+@implementation WACallOffer
+- (id)initWithURL:(NSURL *)u { self = [super init]; if (self) _url = u; return self; }
+- (void)alertView:(UIAlertView *)av clickedButtonAtIndex:(NSInteger)i {
+  if (i != av.cancelButtonIndex && _url) [[UIApplication sharedApplication] openURL:_url];
+}
+@end
+
+// Number to dial: the WhatsApp number of the chat (international), else the address-book number saved under the same name. nil for groups.
+static NSString *WADialNumber(WAChat *c) {
+  if (!c || c.isGroup) return nil;
+  NSMutableString *d = [NSMutableString string]; NSString *p = c.phone;
+  for (NSUInteger i = 0; i < [p length]; i++) { unichar ch = [p characterAtIndex:i]; if (ch >= '0' && ch <= '9') [d appendFormat:@"%C", ch]; }
+  if ([d length] >= 7) return [@"+" stringByAppendingString:d];
+  for (NSDictionary *e in [WAContacts cached]) {
+    if (![[e objectForKey:@"name"] isEqualToString:c.name]) continue;
+    NSString *q = [e objectForKey:@"phone"]; NSMutableString *r = [NSMutableString string];
+    for (NSUInteger i = 0; i < [q length]; i++) { unichar ch = [q characterAtIndex:i]; if ((ch >= '0' && ch <= '9') || (ch == '+' && ![r length])) [r appendFormat:@"%C", ch]; }
+    if ([r length] >= 7) return r;
+  }
+  return nil;
+}
+
+void WAOfferSystemCall(WAChat *chat, BOOL video) {
+  NSString *num = WADialNumber(chat);
+  NSURL *url = [num length] ? [NSURL URLWithString:[(video ? @"facetime://" : @"tel:") stringByAppendingString:num]] : nil;
+  if (!url || ![[UIApplication sharedApplication] canOpenURL:url]) {                 // group, no number, or no Phone / FaceTime app on this device
+    [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")];
+    return;
+  }
+  NSString *fmt = video ? WAT(@"Le videochiamate WhatsApp non sono ancora supportate. Vuoi provare con FaceTime a %@? Funziona solo se anche l'altra persona usa FaceTime.")
+                        : WAT(@"Le chiamate WhatsApp non sono ancora supportate. Vuoi fare una normale chiamata telefonica a %@?");
+  sCallOffer = [[WACallOffer alloc] initWithURL:url];
+  UIAlertView *a = [[UIAlertView alloc] initWithTitle:WAT(@"Chiamate WhatsApp non supportate") message:[NSString stringWithFormat:fmt, num]
+                                             delegate:sCallOffer cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Chiama"), nil];
+  [a show];
+}
+
 @implementation ContactInfoViewController {
   WAChat *_chat;
 }
@@ -139,6 +181,7 @@ static UIImage *WAStatusThumb(UIImage *im) {
   if (canSave) [h addSubview:[self actionButton:WAT(@"Salva") icon:4 frame:CGRectMake(16 + 3 * (bw + 8), by, bw, 42) action:@selector(saveContactTapped)]];
   { int bt = 9011; for (UIView *v in [h subviews]) if ([v isKindOfClass:[UIButton class]]) v.tag = bt++; }
   self.tableView.tableHeaderView = h;
+  if (self.inPanel) self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Chiudi") style:UIBarButtonItemStyleBordered target:self action:@selector(closePanel)];
   if (!_chat.isGroup) self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Modifica nome") style:UIBarButtonItemStyleBordered target:self action:@selector(editNameTapped)];
   if (!_chat.isGroup) {
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(aboutChanged) name:WAPresenceChanged object:nil];
@@ -170,6 +213,7 @@ static UIImage *WAStatusThumb(UIImage *im) {
 }
 
 - (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
+- (void)closePanel { [(AppDelegate *)[UIApplication sharedApplication].delegate hideInfoPanel]; }
 
 - (void)editNameTapped {
   UIAlertView *av = [[UIAlertView alloc] initWithTitle:WAT(@"Modifica nome") message:WAT(@"Il nome resta solo su questo telefono. Lascia vuoto per tornare al nome originale.") delegate:self cancelButtonTitle:WAT(@"Annulla") otherButtonTitles:WAT(@"Salva"), nil];
@@ -218,8 +262,8 @@ static UIImage *WAStatusThumb(UIImage *im) {
     }];
   }];
 }
-- (void)callTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
-- (void)videoTapped { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
+- (void)callTapped { WAOfferSystemCall(_chat, NO); }
+- (void)videoTapped { WAOfferSystemCall(_chat, YES); }
 - (void)muteTapped:(UIButton *)b {
   _chat.muted = !_chat.muted;
   [b setTitle:_chat.muted ? WAT(@"Unmute") : WAT(@"Mute") forState:UIControlStateNormal];
@@ -579,7 +623,8 @@ static UIImage *StatusFrame34(UIImage *im) {
 
 - (void)viewDidLoad {
   [super viewDidLoad];
-  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(storeChangedForStatuses) name:WAStoreChanged object:nil];   // new statuses show up while the screen is open
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(storeChangedForStatuses) name:WAStoreChanged object:nil];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(statusAddNote:) name:@"WAStatusAdd" object:nil];   // new statuses show up while the screen is open
   if ([UIRefreshControl class]) {                               // pull down: reconnect, fetch what the server kept for us, refresh the list
     UIRefreshControl *rc = [[UIRefreshControl alloc] init];
     [rc addTarget:self action:@selector(pullRefresh:) forControlEvents:UIControlEventValueChanged];
@@ -712,26 +757,47 @@ static NSString *Ago(NSDate *d) {
   UIImage *img = [info objectForKey:UIImagePickerControllerOriginalImage];
   p.delegate = nil;
   if (img) img = [WAUI scaled:img max:1280];
-  void (^edit)(void) = ^{
-    if (!img) return;
-    StatusEditorViewController *ed = [[StatusEditorViewController alloc] initWithImage:img];
-    ed.completion = ^(UIImage *fin) {
-      if (fin) {
-        fin = StatusFrame34(fin);
-        NSString *stId = [WAPairing newMessageId];
-        [[WAStatusStore shared] addMine:fin sid:stId];
-        NSMutableArray *ph = [NSMutableArray array];
-        for (WAChat *c in [WAStore shared].chats) if (!c.isGroup && [c.phone length] && [ph count] < 40) [ph addObject:c.phone];   // most recent 100 chats: encrypting for every contact takes too long on iOS 6
-        NSData *jpg = UIImageJPEGRepresentation(fin, 0.8);
-        BOOL sent = [[WAPairing live] publishStatusImage:jpg width:(int)fin.size.width height:(int)fin.size.height caption:nil msgId:stId recipients:ph];
-        [WAUI alert:sent ? WAT(@"Stato pubblicato: lo vedranno i tuoi contatti per 24 ore.") : WAT(@"Non sei connesso: lo stato \u00e8 salvato solo su questo telefono.")];
-      }
-      [self viewWillAppear:NO]; [self.tableView reloadData];
-    };
-    [self presentViewController:[[UINavigationController alloc] initWithRootViewController:ed] animated:YES completion:nil];
-  };
+  void (^edit)(void) = ^{ if (img) [self editAndPost:img]; };
   if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; dispatch_async(dispatch_get_main_queue(), edit); }
   else [self dismissViewControllerAnimated:YES completion:edit];
+}
+- (void)editAndPost:(UIImage *)img {                                    // photo editor, then publish as a 24 h status
+  StatusEditorViewController *ed = [[StatusEditorViewController alloc] initWithImage:img];
+  ed.completion = ^(UIImage *fin) {
+    if (fin) {
+      fin = StatusFrame34(fin);
+      NSString *stId = [WAPairing newMessageId];
+      [[WAStatusStore shared] addMine:fin sid:stId];
+      NSMutableArray *ph = [NSMutableArray array];
+      for (WAChat *c in [WAStore shared].chats) if (!c.isGroup && [c.phone length] && [ph count] < 40) [ph addObject:c.phone];   // most recent 100 chats: encrypting for every contact takes too long on iOS 6
+      NSData *jpg = UIImageJPEGRepresentation(fin, 0.8);
+      BOOL sent = [[WAPairing live] publishStatusImage:jpg width:(int)fin.size.width height:(int)fin.size.height caption:nil msgId:stId recipients:ph];
+      [WAUI alert:sent ? WAT(@"Stato pubblicato: lo vedranno i tuoi contatti per 24 ore.") : WAT(@"Non sei connesso: lo stato \u00e8 salvato solo su questo telefono.")];
+    }
+    [self viewWillAppear:NO]; [self.tableView reloadData];
+  };
+  [self presentViewController:[[UINavigationController alloc] initWithRootViewController:ed] animated:YES completion:nil];
+}
+
+// Round buttons of the iPad pane on the right (Status): "text" = a plain coloured card to write on, "photo" = camera / library sheet.
+- (void)statusAddNote:(NSNotification *)n {
+  if (!self.view.window) return;
+  if ([n.object isEqual:@"text"]) {
+    CGSize sz = CGSizeMake(720, 960);
+    UIGraphicsBeginImageContextWithOptions(sz, YES, 1);
+    CGContextRef c = UIGraphicsGetCurrentContext();
+    CGColorSpaceRef sp = CGColorSpaceCreateDeviceRGB();
+    CGFloat cols[8] = {0.20, 0.62, 0.35, 1,  0.04, 0.30, 0.20, 1};
+    CGGradientRef g = CGGradientCreateWithColorComponents(sp, cols, NULL, 2);
+    CGContextDrawLinearGradient(c, g, CGPointMake(0, 0), CGPointMake(0, sz.height), 0);
+    CGGradientRelease(g); CGColorSpaceRelease(sp);
+    UIImage *bg = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+    [self editAndPost:bg];
+    return;
+  }
+  UIActionSheet *s = [[UIActionSheet alloc] initWithTitle:nil delegate:self cancelButtonTitle:WAT(@"Annulla") destructiveButtonTitle:nil
+    otherButtonTitles:WAT(@"Scatta foto"), WAT(@"Scegli dalla libreria"), nil];
+  [s showInView:self.view];
 }
 - (void)imagePickerControllerDidCancel:(UIImagePickerController *)p {
   if (_pop) { [_pop dismissPopoverAnimated:YES]; _pop = nil; } else [self dismissViewControllerAnimated:YES completion:nil];

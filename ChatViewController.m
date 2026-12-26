@@ -11,6 +11,7 @@
 #import "WAIcons.h"
 #import "WAMultiPicker.h"
 #import <AVFoundation/AVFoundation.h>
+#import <CoreMedia/CoreMedia.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <MediaPlayer/MediaPlayer.h>
 #import <CoreLocation/CoreLocation.h>
@@ -343,6 +344,209 @@ static NSString *DocMimeFor(NSString *name) {
 }
 @end
 
+// ---- Video fallback viewer ----------------------------------------------------------------------------------------------------
+// Some clips (mostly GIFs: short mp4 files without a sound track) are refused by the movie player of old iOS versions. This viewer tries
+// AVPlayer first (it says why it fails) and, if that fails too, decodes a few frames with AVAssetImageGenerator and loops them.
+static NSString *WAErrCode(NSError *e) {
+  if (!e) return @"?";
+  NSError *u = [[e userInfo] objectForKey:NSUnderlyingErrorKey];
+  return [NSString stringWithFormat:@"%@ %ld%@", [e domain], (long)[e code], u ? [NSString stringWithFormat:@" / %ld", (long)[u code]] : @""];
+}
+static NSString *WAFour(const uint8_t *p) {
+  char c[5]; int j; for (j = 0; j < 4; j++) c[j] = (p[j] >= 32 && p[j] < 127) ? (char)p[j] : '?'; c[4] = 0;
+  return [NSString stringWithUTF8String:c];
+}
+// Top-level boxes of an mp4 file ("ftyp moov mdat"): a "moof" box means a fragmented file, which old iOS versions cannot play.
+static NSString *WAMp4Boxes(NSData *d) {
+  NSMutableString *s = [NSMutableString string];
+  const uint8_t *p = [d bytes]; unsigned long long n = [d length], pos = 0; int k = 0;
+  while (pos + 8 <= n && k < 10) {
+    unsigned long long sz = ((unsigned long long)p[pos] << 24) | ((unsigned long long)p[pos + 1] << 16) | ((unsigned long long)p[pos + 2] << 8) | p[pos + 3];
+    [s appendFormat:@"%@ ", WAFour(p + pos + 4)];
+    if (sz == 1 && pos + 16 <= n) { int j; sz = 0; for (j = 0; j < 8; j++) sz = (sz << 8) | p[pos + 8 + j]; }
+    if (sz < 8) break;
+    pos += sz; k++;
+  }
+  return s;
+}
+static NSString *WATrackInfo(AVURLAsset *as) {
+  NSArray *vt = [as tracksWithMediaType:AVMediaTypeVideo];
+  if (![vt count]) return @"nessuna traccia video";
+  AVAssetTrack *t = [vt objectAtIndex:0];
+  NSString *cc = @"?"; NSArray *fd = t.formatDescriptions;
+  if ([fd count]) { uint32_t st = (uint32_t)CMFormatDescriptionGetMediaSubType((__bridge CMFormatDescriptionRef)[fd objectAtIndex:0]); uint8_t b[4] = { (uint8_t)(st >> 24), (uint8_t)(st >> 16), (uint8_t)(st >> 8), (uint8_t)st }; cc = WAFour(b); }
+  CGSize sz = t.naturalSize;
+  return [NSString stringWithFormat:@"%d tracce video, codec %@, %.0fx%.0f, %.0f fps, %.0f kbps", (int)[vt count], cc, sz.width, sz.height, t.nominalFrameRate, t.estimatedDataRate / 1000.0];
+}
+
+@interface WAVideoFallbackViewController : UIViewController
+@property (nonatomic, copy) void (^onClose)(void);
+- (id)initWithPath:(NSString *)path loop:(BOOL)loop;
+@end
+
+@implementation WAVideoFallbackViewController {
+  NSString *_path; BOOL _loop;
+  AVPlayer *_player; AVPlayerItem *_item; AVPlayerLayer *_layer;
+  UIImageView *_iv; UILabel *_msg; UIActivityIndicatorView *_spin; UIButton *_closeBtn;
+  AVAssetImageGenerator *_gen; NSTimer *_wd;
+  BOOL _obs, _framesStarted, _playing, _closed; id _endTok;
+}
+- (id)initWithPath:(NSString *)path loop:(BOOL)loop {
+  self = [super init];
+  if (self) { _path = [path copy]; _loop = loop; self.modalTransitionStyle = UIModalTransitionStyleCrossDissolve; }
+  return self;
+}
+- (BOOL)shouldAutorotate { return YES; }
+- (NSUInteger)supportedInterfaceOrientations { return UIInterfaceOrientationMaskAll; }
+- (BOOL)shouldAutorotateToInterfaceOrientation:(UIInterfaceOrientation)o { return YES; }
+- (void)viewDidLoad {
+  [super viewDidLoad];
+  self.view.backgroundColor = [UIColor blackColor];
+  CGRect b = self.view.bounds;
+  _iv = [[UIImageView alloc] initWithFrame:b]; _iv.contentMode = UIViewContentModeScaleAspectFit; _iv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  [self.view addSubview:_iv];
+  _msg = [[UILabel alloc] initWithFrame:CGRectInset(b, 24, 80)]; _msg.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  _msg.backgroundColor = [UIColor clearColor]; _msg.textColor = [UIColor whiteColor]; _msg.textAlignment = NSTextAlignmentCenter; _msg.numberOfLines = 0; _msg.font = [UIFont systemFontOfSize:15]; _msg.hidden = YES;
+  [self.view addSubview:_msg];
+  _spin = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhiteLarge];
+  _spin.center = CGPointMake(b.size.width / 2, b.size.height / 2); _spin.autoresizingMask = UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin | UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
+  [self.view addSubview:_spin]; [_spin startAnimating];
+  _closeBtn = [UIButton buttonWithType:UIButtonTypeCustom]; _closeBtn.frame = CGRectMake(8, 26, 44, 44);
+  [_closeBtn setTitle:@"\u2715" forState:UIControlStateNormal]; _closeBtn.titleLabel.font = [UIFont boldSystemFontOfSize:24];
+  [_closeBtn setTitleColor:[UIColor colorWithWhite:1 alpha:0.85] forState:UIControlStateNormal];
+  [_closeBtn addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];
+  [self.view addSubview:_closeBtn];
+  UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(close)]; [self.view addGestureRecognizer:tap];
+  [self startPlayer];
+}
+- (void)viewDidLayoutSubviews { [super viewDidLayoutSubviews]; _layer.frame = self.view.bounds; }
+
+- (void)startPlayer {
+  _item = [AVPlayerItem playerItemWithURL:[NSURL fileURLWithPath:_path]];
+  [_item addObserver:self forKeyPath:@"status" options:NSKeyValueObservingOptionNew context:NULL]; _obs = YES;
+  _player = [AVPlayer playerWithPlayerItem:_item];
+  _layer = [AVPlayerLayer playerLayerWithPlayer:_player]; _layer.frame = self.view.bounds; _layer.videoGravity = AVLayerVideoGravityResizeAspect;
+  [self.view.layer insertSublayer:_layer atIndex:0];
+  __weak WAVideoFallbackViewController *ws = self;
+  if (_loop) _endTok = [[NSNotificationCenter defaultCenter] addObserverForName:AVPlayerItemDidPlayToEndTimeNotification object:_item queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *n) {
+    WAVideoFallbackViewController *s = ws; if (!s || !s->_player) return;
+    [s->_player seekToTime:kCMTimeZero]; [s->_player play];
+  }];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(itemFailed:) name:AVPlayerItemFailedToPlayToEndTimeNotification object:_item];
+  [_player play];
+  _wd = [NSTimer scheduledTimerWithTimeInterval:3.0 target:self selector:@selector(watchdog) userInfo:nil repeats:NO];
+}
+- (void)observeValueForKeyPath:(NSString *)kp ofObject:(id)o change:(NSDictionary *)c context:(void *)ctx {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    if (_closed || _framesStarted || o != _item) return;
+    if (_item.status == AVPlayerItemStatusReadyToPlay) { _playing = YES; [_spin stopAnimating]; [WAPairing appendLog:@"video: lettore alternativo (AVPlayer) in riproduzione"]; }
+    else if (_item.status == AVPlayerItemStatusFailed) { [WAPairing appendLog:[NSString stringWithFormat:@"video: AVPlayer fallito (%@): %@", WAErrCode(_item.error), [_item.error localizedDescription]]]; [self startFrames]; }
+  });
+}
+- (void)itemFailed:(NSNotification *)n {
+  NSError *e = [[n userInfo] objectForKey:AVPlayerItemFailedToPlayToEndTimeErrorKey];
+  [WAPairing appendLog:[NSString stringWithFormat:@"video: AVPlayer si \u00e8 fermato (%@)", WAErrCode(e)]];
+  [self startFrames];
+}
+- (void)watchdog {
+  _wd = nil;
+  if (!_playing && !_framesStarted && !_closed) { [WAPairing appendLog:@"video: AVPlayer non parte entro 3 s, provo i frame"]; [self startFrames]; }
+}
+- (void)stopPlayer {
+  if (_endTok) { [[NSNotificationCenter defaultCenter] removeObserver:_endTok]; _endTok = nil; }
+  if (_item) [[NSNotificationCenter defaultCenter] removeObserver:self name:AVPlayerItemFailedToPlayToEndTimeNotification object:_item];
+  if (_obs) { [_item removeObserver:self forKeyPath:@"status"]; _obs = NO; }
+  [_player pause]; [_layer removeFromSuperlayer]; _layer = nil; _player = nil; _item = nil;
+}
+- (void)fail:(NSString *)why {
+  [WAPairing appendLog:[@"video: nessun metodo ha funzionato: " stringByAppendingString:why]];
+  [_spin stopAnimating]; _msg.text = [NSString stringWithFormat:@"%@\n\n%@", WAT(@"Impossibile riprodurre questo video: guarda il Connection log."), why]; _msg.hidden = NO;
+}
+// Last resort: decode up to 36 frames of the clip (memory capped at about 9 MB) and loop them as an animation.
+- (void)startFrames {
+  if (_framesStarted || _closed) return;
+  _framesStarted = YES; [_wd invalidate]; _wd = nil; [self stopPlayer];
+  AVURLAsset *as = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:_path] options:nil];
+  double secs = CMTimeGetSeconds(as.duration); if (!(secs > 0.2)) secs = 3; if (secs > 8) secs = 8;
+  NSArray *vt = [as tracksWithMediaType:AVMediaTypeVideo];
+  if (![vt count]) { [self fail:@"nessuna traccia video"]; return; }
+  CGSize ns = ((AVAssetTrack *)[vt objectAtIndex:0]).naturalSize; if (ns.width < 2 || ns.height < 2) ns = CGSizeMake(320, 240);
+  int n = (int)MIN(36.0, MAX(6.0, secs * 10.0));
+  double sc = MIN(1.0, sqrt((9.0e6 / 4.0 / n) / (ns.width * ns.height)));
+  _gen = [[AVAssetImageGenerator alloc] initWithAsset:as];
+  _gen.appliesPreferredTrackTransform = YES; _gen.maximumSize = CGSizeMake(floor(ns.width * sc), floor(ns.height * sc));
+  _gen.requestedTimeToleranceBefore = kCMTimeZero; _gen.requestedTimeToleranceAfter = kCMTimeZero;
+  NSMutableArray *times = [NSMutableArray array], *got = [NSMutableArray array]; int i;
+  for (i = 0; i < n; i++) { [times addObject:[NSValue valueWithCMTime:CMTimeMakeWithSeconds(secs * i / n, 600)]]; [got addObject:[NSNull null]]; }
+  double step = secs / n; __block int done = 0; __block NSString *lastErr = nil;
+  [WAPairing appendLog:[NSString stringWithFormat:@"video: provo %d frame (%.0fx%.0f)", n, ns.width * sc, ns.height * sc]];
+  [_gen generateCGImagesAsynchronouslyForTimes:times completionHandler:^(CMTime rt, CGImageRef im, CMTime at, AVAssetImageGeneratorResult res, NSError *err) {
+    UIImage *ui = (res == AVAssetImageGeneratorSucceeded && im) ? [UIImage imageWithCGImage:im] : nil;
+    int idx = (int)floor(CMTimeGetSeconds(rt) / step + 0.5);
+    NSString *es = (res == AVAssetImageGeneratorFailed && err) ? WAErrCode(err) : nil;
+    dispatch_async(dispatch_get_main_queue(), ^{
+      if (_closed) return;
+      if (ui && idx >= 0 && idx < n) [got replaceObjectAtIndex:idx withObject:ui];
+      if (es) lastErr = es;
+      if (++done < n) return;
+      NSMutableArray *fr = [NSMutableArray array]; for (id o in got) if ([o isKindOfClass:[UIImage class]]) [fr addObject:o];
+      _gen = nil;
+      if (![fr count]) { [self fail:[NSString stringWithFormat:@"frame: %@", lastErr ? lastErr : @"nessun frame"]]; return; }
+      [WAPairing appendLog:[NSString stringWithFormat:@"video: %d frame su %d decodificati, animazione avviata", (int)[fr count], n]];
+      [_spin stopAnimating]; _iv.animationImages = fr; _iv.animationDuration = secs; _iv.animationRepeatCount = _loop ? 0 : 1; [_iv startAnimating];
+    });
+  }];
+}
+- (void)close {
+  if (_closed) return; _closed = YES;
+  [_wd invalidate]; _wd = nil; [_gen cancelAllCGImageGeneration]; _gen = nil; [self stopPlayer]; [_iv stopAnimating];
+  void (^cb)(void) = self.onClose; self.onClose = nil;
+  [self dismissViewControllerAnimated:YES completion:^{ if (cb) cb(); }];
+}
+- (void)dealloc { [_wd invalidate]; [self stopPlayer]; }
+@end
+
+// Plays a received video. GIFs arrive as short mp4 files without a sound track: they open in the fallback viewer and loop. Other videos use
+// the movie player and, if it refuses the file, the same fallback viewer. The log gets the size, the box layout, the codec and the reason
+// of every failure, so a damaged download can be told from a codec the phone lacks. `done` runs when the video was watched (view once).
+static void WAPlayVideo(UIViewController *host, NSString *path, void (^done)(void)) {
+  NSData *d = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:NULL];
+  NSString *tp = @"?", *br = @"?"; if ([d length] >= 12) { tp = WAFour((const uint8_t *)[d bytes] + 4); br = WAFour((const uint8_t *)[d bytes] + 8); }
+  AVURLAsset *as = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:path] options:nil];
+  BOOL noAudio = [[as tracksWithMediaType:AVMediaTypeAudio] count] == 0;
+  double secs = CMTimeGetSeconds(as.duration); if (secs != secs || secs < 0) secs = 0;
+  BOOL gif = noAudio && secs > 0 && secs < 20;
+  [WAPairing appendLog:[NSString stringWithFormat:@"video: %lu byte, tipo '%@' marca '%@', box [%@], %.1f s, %@, %@", (unsigned long)[d length], tp, br, WAMp4Boxes(d), secs, noAudio ? @"senza audio (GIF?)" : @"con audio", [path lastPathComponent]]];
+  [WAPairing appendLog:[NSString stringWithFormat:@"video: %@, riproducibile per iOS: %@", WATrackInfo(as), as.playable ? @"s\u00ec" : @"no"]];
+  void (^viaFallback)(void) = ^{
+    WAVideoFallbackViewController *fv = [[WAVideoFallbackViewController alloc] initWithPath:path loop:gif];
+    fv.onClose = done;
+    [host presentViewController:fv animated:YES completion:nil];
+  };
+  if (gif) { viaFallback(); return; }
+  MPMoviePlayerViewController *mv = [[MPMoviePlayerViewController alloc] initWithContentURL:[NSURL fileURLWithPath:path]];
+  __block id tok = [[NSNotificationCenter defaultCenter] addObserverForName:MPMoviePlayerPlaybackDidFinishNotification object:mv.moviePlayer queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *n) {
+    int why = [[[n userInfo] objectForKey:MPMoviePlayerPlaybackDidFinishReasonUserInfoKey] intValue];
+    [[NSNotificationCenter defaultCenter] removeObserver:tok]; tok = nil;
+    if (why == MPMovieFinishReasonPlaybackError) {
+      NSError *me = [[n userInfo] objectForKey:@"error"];
+      [WAPairing appendLog:[NSString stringWithFormat:@"video: riproduzione fallita (%@) %@, provo il lettore alternativo", [path lastPathComponent], me ? WAErrCode(me) : @""]];
+      [host dismissMoviePlayerViewControllerAnimated];
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.7 * NSEC_PER_SEC)), dispatch_get_main_queue(), viaFallback);
+    } else if (done) done();
+  }];
+  [host presentMoviePlayerViewControllerAnimated:mv];
+}
+
+// A short clip without a sound track and under 3 MB is a GIF even when the sender did not mark it (messages received before the flag was read).
+static BOOL WALooksLikeGif(NSString *path) {
+  NSDictionary *at = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:NULL];
+  if ([[at objectForKey:NSFileSize] unsignedLongLongValue] > 3ULL * 1024 * 1024) return NO;
+  AVURLAsset *as = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:path] options:nil];
+  double secs = CMTimeGetSeconds(as.duration);
+  return secs > 0 && secs < 15 && [[as tracksWithMediaType:AVMediaTypeVideo] count] > 0 && [[as tracksWithMediaType:AVMediaTypeAudio] count] == 0;
+}
+
 @implementation ChatViewController {
   NSUInteger _winLimit, _winLastN; BOOL _winLoading;          // only the newest messages are laid out at first: opening a long chat was slow
   UIImageView *_wpView;
@@ -357,6 +561,7 @@ static NSString *DocMimeFor(NSString *name) {
   NSMutableArray *_saveQueue; NSInteger _saveTotal, _saveFail;                    // batch save to the gallery
   UIButton *_emojiBtn;
   WAEmojiPanel *_emojiPanel;
+  WAEmojiPanel *_reactPanel; UIControl *_reactDim;          // emoji picker opened by "+" on the reactions bar
   BOOL _emojiOn;
   UILabel *_replyName, *_replyText, *_unknownLabel;
   UITextField *_field;
@@ -1027,11 +1232,17 @@ static BOOL sSwipeDeleting;
   if ([_field isFirstResponder]) [_field reloadInputViews]; else [_field becomeFirstResponder];
 }
 - (void)emojiPanel:(id)panel didPick:(NSString *)emoji {
+  if (panel == _reactPanel) {                                  // reaction picked with "+"
+    WAMessage *rm = _target; CGPoint rc = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2);
+    [self closeReactPicker]; _target = nil;
+    if (rm && [emoji length] && [self setReaction:emoji onMessage:rm]) [self floatEmoji:emoji from:rc];
+    return;
+  }
   UITextRange *r = [_field selectedTextRange];
   if (r) [_field replaceRange:r withText:emoji]; else _field.text = [_field.text stringByAppendingString:emoji];
   [self fieldChanged];
 }
-- (void)emojiPanelDidDelete:(id)panel { [_field deleteBackward]; [self fieldChanged]; }
+- (void)emojiPanelDidDelete:(id)panel { if (panel == _reactPanel) return; [_field deleteBackward]; [self fieldChanged]; }
 
 - (void)fieldChanged {
   BOOL has = [_field.text length] > 0;
@@ -1159,7 +1370,7 @@ static BOOL Owned(WAChat *c, WAMessage *m) { return m.kind == WAKindAlbum ? ([m.
         pc = [[WAChat alloc] init]; pc.chatId = [@"tmp" stringByAppendingString:ph]; pc.phone = ph; pc.messages = [NSMutableArray array];
         pc.name = cn ? cn : ([m.senderName length] ? m.senderName : [@"+" stringByAppendingString:ph]);
       }
-      if (pc) { [_field resignFirstResponder]; ContactInfoViewController *civ = [[ContactInfoViewController alloc] initWithChat:pc]; civ.writeShortcut = YES; [self.navigationController pushViewController:civ animated:YES]; return; }
+      if (pc) { [_field resignFirstResponder]; AppDelegate *adg = (AppDelegate *)[UIApplication sharedApplication].delegate; if (adg.split) { [adg showInfoForChat:pc writeShortcut:YES]; return; } ContactInfoViewController *civ = [[ContactInfoViewController alloc] initWithChat:pc]; civ.writeShortcut = YES; [self.navigationController pushViewController:civ animated:YES]; return; }
     }
   }
   if (!m.outgoing && m.replyStatus && [m.replyId length]) {         // status mention: tap opens that status
@@ -1188,8 +1399,13 @@ static BOOL Owned(WAChat *c, WAMessage *m) { return m.kind == WAKindAlbum ? ([m.
     if (url && ![[UIApplication sharedApplication] openURL:url]) [WAUI alert:WAT(@"Could not open Maps.")];
   } else if (m.kind == WAKindImage && [m.videoPath length]) {
     if (![[NSFileManager defaultManager] fileExistsAtPath:m.videoPath]) { [WAUI alert:WAT(@"Video non disponibile.")]; return; }
-    MPMoviePlayerViewController *mv = [[MPMoviePlayerViewController alloc] initWithContentURL:[NSURL fileURLWithPath:m.videoPath]];
-    [self presentMoviePlayerViewControllerAnimated:mv];
+    if (!m.gif && !m.viewOnce && WALooksLikeGif(m.videoPath)) { m.gif = YES; [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:_chat]; return; }   // from now on it loops in the bubble
+    if (m.gif) {                                                      // GIF: a tap pauses / resumes it in the bubble, no player
+      NSIndexPath *gip = [_table indexPathForRowAtPoint:_lastTap]; WAMessageCell *gc = gip ? (WAMessageCell *)[_table cellForRowAtIndexPath:gip] : nil;
+      if ([gc respondsToSelector:@selector(toggleGif)] && [gc toggleGif]) return;
+    }
+    void (^once)(void) = nil; if (m.viewOnce && !m.outgoing) once = ^{ [self consumeViewOnce:m]; };
+    WAPlayVideo(self, m.videoPath, once);
   } else if (m.kind == WAKindDocument) {
     NSString *fp = [m docFullPath];
     if (!fp && m.dlBusy && m.docTask) {                                  // downloading: pause / resume / cancel
@@ -1216,10 +1432,23 @@ static BOOL Owned(WAChat *c, WAMessage *m) { return m.kind == WAKindAlbum ? ([m.
   } else if (m.kind == WAKindImage && ([m ensureImage], YES) && m.image) {
     PhotoViewerViewController *v = [[PhotoViewerViewController alloc] initWithImage:m.image];
     [self presentViewController:[[UINavigationController alloc] initWithRootViewController:v] animated:YES completion:nil];
+    if (m.viewOnce && !m.outgoing) [self consumeViewOnce:m];            // photo "view once": gone after it was opened
   } else if ([m.reactions count]) {
     ReactionsViewController *r = [[ReactionsViewController alloc] initWithMessage:m];
     [self presentViewController:[[UINavigationController alloc] initWithRootViewController:r] animated:YES completion:nil];
   }
+}
+
+// A photo or video sent "view once" is erased from the phone after the person opened it (the bubble stays as a note, like WhatsApp).
+- (void)consumeViewOnce:(WAMessage *)m {
+  NSFileManager *fm = [NSFileManager defaultManager]; NSString *dd = [WASettings documentsPath];
+  BOOL vid = [m.videoPath length] > 0;
+  if ([m.mediaFile length]) [fm removeItemAtPath:[dd stringByAppendingPathComponent:m.mediaFile] error:NULL];
+  if (vid) { NSString *vp = [m.videoPath isAbsolutePath] ? m.videoPath : [dd stringByAppendingPathComponent:m.videoPath]; [fm removeItemAtPath:vp error:NULL]; [fm removeItemAtPath:[vp stringByAppendingString:@".jpg"] error:NULL]; }
+  m.image = nil; m.lazyImagePath = nil; m.videoPath = nil; m.mediaFile = nil; m.pendingDl = nil;
+  m.kind = WAKindText; m.mediaTag = 0; m.viewOnce = NO;
+  m.text = vid ? WAT(@"\u2460  Video aperto") : WAT(@"\u2460  Foto aperta");
+  [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:_chat];
 }
 
 #pragma mark - search in chat
@@ -1328,12 +1557,14 @@ static NSString *Snippet(WAMessage *m) {
 
 - (void)showInfo {
   [_field resignFirstResponder];
+  AppDelegate *adi = (AppDelegate *)[UIApplication sharedApplication].delegate;
+  if (adi.split) { [adi toggleInfoForChat:_chat]; return; }                  // iPad: info in the column on the right
   ContactInfoViewController *v = [[ContactInfoViewController alloc] initWithChat:_chat];
   [self.navigationController pushViewController:v animated:YES];
 }
 
-- (void)voiceCall { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
-- (void)videoCall { [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: rispondi o chiama dal telefono.")]; }
+- (void)voiceCall { WAOfferSystemCall(_chat, NO); }
+- (void)videoCall { WAOfferSystemCall(_chat, YES); }
 
 #pragma mark - swipe right to reply
 
@@ -2226,7 +2457,7 @@ static BOOL CanForwardMsg(WAMessage *m) { return m.kind != WAKindUnsupported && 
   else [WAUI alert:[NSString stringWithFormat:WAT(@"Salvati %d su %d. Controlla l'accesso alle foto in Impostazioni \u2192 Privacy."), (int)ok, (int)tot]];
 }
 
-#pragma mark - reactions (double-tap = heart, long press > React... = picker)
+#pragma mark - reactions (double-tap or long press > React... = quick bar with "+")
 
 - (void)doubleTap:(UITapGestureRecognizer *)g {
   if (g.state != UIGestureRecognizerStateRecognized || _selMode) return;
@@ -2235,9 +2466,7 @@ static BOOL CanForwardMsg(WAMessage *m) { return m.kind != WAKindUnsupported && 
   NSIndexPath *ip = [_table indexPathForRowAtPoint:p];
   WAMessage *m = ip ? [self itemAtRow:ip.row] : nil;
   if (!m || m.kind == WAKindSystem || m.kind == WAKindDate || m.kind == WAKindUnsupported) return;
-  NSString *heart = [Emojis() objectAtIndex:1];
-  BOOL added = [self setReaction:heart onMessage:m];
-  if (added) [self floatEmoji:heart from:[self.view convertPoint:p fromView:_table]];
+  [self showReactionPopupForRow:ip.row];                         // double tap: the quick reactions bar (with "+" for any emoji)
 }
 
 // Toggles the user's reaction. Returns YES if a reaction was added.
@@ -2289,7 +2518,7 @@ static BOOL CanForwardMsg(WAMessage *m) { return m.kind != WAKindUnsupported && 
   _overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
   [_overlay addTarget:self action:@selector(hidePopup) forControlEvents:UIControlEventTouchDown];
   [self.view addSubview:_overlay];
-  CGFloat pw = 6 * 44 + 16, ph = 52;
+  CGFloat pw = 7 * 40 + 16, ph = 52;
   CGFloat y = r.origin.y - ph; if (y < 4) y = r.origin.y + r.size.height;
   CGFloat x = m.outgoing ? self.view.bounds.size.width - pw - 10 : 10;
   _popup = [[UIView alloc] initWithFrame:CGRectMake(MAX(4, x), y, pw, ph)];
@@ -2298,12 +2527,19 @@ static BOOL CanForwardMsg(WAMessage *m) { return m.kind != WAKindUnsupported && 
   NSArray *em = Emojis();
   for (int i = 0; i < 6; i++) {
     UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom];
-    b.frame = CGRectMake(8 + i * 44, 4, 44, 44); b.tag = i;
-    b.titleLabel.font = [UIFont systemFontOfSize:28];
+    b.frame = CGRectMake(8 + i * 40, 6, 40, 40); b.tag = i;
+    b.titleLabel.font = [UIFont systemFontOfSize:26];
     [b setTitle:[em objectAtIndex:i] forState:UIControlStateNormal];
     [b addTarget:self action:@selector(react:) forControlEvents:UIControlEventTouchUpInside];
     [_popup addSubview:b];
   }
+  { UIButton *pb = [UIButton buttonWithType:UIButtonTypeCustom];                 // "+": pick any emoji
+    pb.frame = CGRectMake(8 + 6 * 40 + 4, 10, 32, 32); pb.tag = 100; pb.layer.cornerRadius = 16; pb.backgroundColor = [UIColor colorWithWhite:1 alpha:0.22];
+    pb.layer.borderWidth = 1; pb.layer.borderColor = [[UIColor colorWithWhite:1 alpha:0.6] CGColor];
+    [pb setTitle:@"+" forState:UIControlStateNormal]; pb.titleLabel.font = [UIFont boldSystemFontOfSize:24]; pb.titleEdgeInsets = UIEdgeInsetsMake(-2, 0, 0, 0);
+    [pb setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    [pb addTarget:self action:@selector(reactPlus) forControlEvents:UIControlEventTouchUpInside];
+    [_popup addSubview:pb]; }
   [self.view addSubview:_popup];
   _popup.alpha = 0;
   _popup.transform = CGAffineTransformMakeScale(0.4, 0.4);
@@ -2318,6 +2554,28 @@ static BOOL CanForwardMsg(WAMessage *m) { return m.kind != WAKindUnsupported && 
 - (void)hidePopup {
   [_popup removeFromSuperview]; _popup = nil;
   [_overlay removeFromSuperview]; _overlay = nil;
+  [self closeReactPicker];
+}
+
+// "+" on the reactions bar: the same emoji keyboard as the text field, shown at the bottom, and the picked emoji becomes the reaction.
+- (void)reactPlus {
+  if (!_target || _reactDim) return;
+  [_popup removeFromSuperview]; _popup = nil; [_overlay removeFromSuperview]; _overlay = nil;
+  _reactDim = [[UIControl alloc] initWithFrame:self.view.bounds];
+  _reactDim.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; _reactDim.backgroundColor = [UIColor colorWithWhite:0 alpha:0.35];
+  [_reactDim addTarget:self action:@selector(closeReactPicker) forControlEvents:UIControlEventTouchDown];
+  [self.view addSubview:_reactDim];
+  _reactPanel = [[WAEmojiPanel alloc] initWithWidth:self.view.bounds.size.width]; _reactPanel.delegate = (id<WAEmojiPanelDelegate>)self;
+  CGFloat ph = _reactPanel.frame.size.height, H = self.view.bounds.size.height;
+  _reactPanel.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+  _reactPanel.frame = CGRectMake(0, H, self.view.bounds.size.width, ph);
+  [self.view addSubview:_reactPanel];
+  WAEmojiPanel *rp = _reactPanel;
+  [UIView animateWithDuration:0.22 animations:^{ rp.frame = CGRectMake(0, H - ph, rp.frame.size.width, ph); }];
+}
+- (void)closeReactPicker {
+  [_reactPanel removeFromSuperview]; _reactPanel = nil;
+  [_reactDim removeFromSuperview]; _reactDim = nil;
 }
 
 - (void)react:(UIButton *)b {

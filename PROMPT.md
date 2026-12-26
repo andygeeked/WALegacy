@@ -22,7 +22,7 @@ Status likes (reaction via `status@broadcast`), read receipts switch, document p
 ## Open items (in order)
 1. Poll votes and reactions **sent by us** are not seen by the recipient (server acks, code matches whatsmeow). Ask me for two logs (vote on someone's poll / react to someone's message: lines "voto:", "reazione", "stanza a").
 2. Lottie (animated) stickers show only a placeholder.
-3. Calls: signalling, decrypted offer and relays are reachable, but there is **no audio**; the relays answer every STUN variant identically. The real call audio path (accept stanza, SRTP from the call key + hbh key, Opus) is not implemented and I cannot guarantee it. Only attempt it if I send logs.
+3. Calls: signalling, decrypted offer and relays are reachable, but there is **no audio**; the relays answer every STUN variant identically. The real call audio path (accept stanza, SRTP from the call key + hbh key, Opus, relay handshake) is not implemented and I cannot guarantee it: it needs the full `chiamata nodo:` log lines of one incoming call answered on the phone (build 160 logs up to 6000 characters per node) and, for the relay handshake, a capture of the official client. Meanwhile (build 160) the phone and video buttons in the chat header and in the contact info offer a normal phone call (`tel:`) or FaceTime video to the contact's number (`WAOfferSystemCall` in ExtraViewControllers.m); groups, chats without a number and devices without Phone/FaceTime keep the old notice.
 4. App icon source is only ~100 px; ask me for a 512 px+ original.
 5. Optional: PIN lock, chat export.
 
@@ -31,6 +31,6 @@ Known: history media is no longer downloaded (only live photos are kept); chat u
 Start by asking me what I want to do next, and keep answers short and in Italian.
 
 
-Latest findings (build 156; Cydia Version is 1.0.10; iMessage bubble style added): the server closes the connection after bursts of read receipts (now spaced 0.6 s, history older than 3 days skipped); notification posting now logs `notifica: mostrata` / `notifica: chat silenziata` to diagnose missing notifications; last crash SIGNAL 11 in a main-thread UI event is still unexplained; the login is lost when switching between .deb (system app) and IPA (user app) installs; no custom notification sound (cancelled).
+Latest findings (build 166; Cydia Version is 1.0.11; iMessage bubble style added; iPad right pane shows a card (WAPaneViewController in AppDelegate.m) for Status/Calls/Archived/Starred/Settings/Profile and keeps the open chat in heldChat until the user is back on Chats): the server closes the connection after bursts of read receipts (now spaced 0.6 s, history older than 3 days skipped); notification posting now logs `notifica: mostrata` / `notifica: chat silenziata` to diagnose missing notifications; last crash SIGNAL 11 in a main-thread UI event is still unexplained; the login is lost when switching between .deb (system app) and IPA (user app) installs; no custom notification sound (cancelled).
 
 Build 125: unblock fixed to use the exact LID jid from the block list; the server answers 400 to the plain phone-number form; notifications confirmed working on build 124 (`notifica: mostrata`). Open: E-NOSESSION decrypt errors from some @lid senders.

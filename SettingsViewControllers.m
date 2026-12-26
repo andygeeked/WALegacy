@@ -462,6 +462,22 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.0.11"),
+      WAT(@"iPad: nuova barra laterale con Chat, Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo al posto della barra in basso, in stile iOS 6, con il numero dei messaggi non letti"),
+      WAT(@"iPad: le info del contatto o del gruppo si aprono in una colonna a destra della chat (in verticale scorre sopra la chat); toccando la foto di un partecipante nei gruppi la sua scheda si apre l\u00ec"),
+      WAT(@"Chiamate: finch\u00e9 le chiamate WhatsApp non sono supportate, i tasti telefono e video propongono una normale chiamata (o FaceTime) al numero del contatto"),
+      WAT(@"iPad: a destra delle liste Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo compare una scheda in stile iOS 6 invece di uno spazio vuoto; nel registro chiamate un tocco su una riga apre la chat (sull'iPhone propone di richiamare)"),
+      WAT(@"iPad: la scheda Stati a destra permette di condividere uno stato di testo o una foto con due pulsanti tondi, come WhatsApp Web; la scheda Chiamate usa l'icona del telefono corretta"),
+      WAT(@"Video e GIF: le GIF ora si ripetono in ciclo; se un video non si riesce a riprodurre compare un avviso e il motivo va nel Connection log"),
+       WAT(@"GIF e video: se il lettore di iOS rifiuta il file ora si prova un lettore di riserva (prima AVPlayer, poi i frame animati); il Connection log riporta codec e motivo dell'errore"),
+      WAT(@"Foto e video \u00abvisualizza una volta\u00bb: quando WhatsApp li invia ai dispositivi collegati si aprono una sola volta; il Connection log mostra cosa \u00e8 arrivato"),
+      WAT(@"Reazioni: con il doppio tocco su un messaggio compare la barra delle reazioni con un tasto + per scegliere qualsiasi emoji"),
+      WAT(@"GIF: ora si muovono da sole nella bolla, in ciclo; dopo qualche giro si fermano e un tocco le riprende"),
+      WAT(@"Messaggi \u00abvisualizza una volta\u00bb: se WhatsApp non li invia ai dispositivi collegati compare il testo \u00abControlla il telefono principale\u00bb"),
+      WAT(@"Stati: il download automatico delle impostazioni ora vale anche per gli stati (prima venivano scaricati sempre, anche con i dati cellulare); gli stati scaduti e i file rimasti vengono eliminati da soli"),
+      WAT(@"Dopo aver rimosso WALegacy da Cydia l'app ora risulta davvero disinstallata: il file .ipa si pu\u00f2 reinstallare senza l'errore \u00abApplicationAlreadyInstalled\u00bb"),
+      WAT(@"Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo \u00e8 sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.10"),
       WAT(@"Blocchi e scatti sui telefoni dove il portachiavi non \u00e8 accessibile (iPhone 5s con iOS 7 e altri): il login ora viene letto una volta sola"),
       WAT(@"Schermo nativo sugli iPhone 6, 6s, 7 e Plus: prima l'app veniva ingrandita e risultava sfocata"),
@@ -864,6 +880,8 @@ NSArray *WALatestNewsSlide(void) {
   [self reload];
 }
 @end
+UIViewController *WAMakeStarredViewController(void) { return [[WAStarredViewController alloc] init]; }
+
 
 @implementation SettingsViewController {
   WAMeHeader *_header;

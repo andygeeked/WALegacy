@@ -2004,5 +2004,75 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Sürüm 1.0.9</string>
 	<key>Versione 1.0.10</key>
 	<string>Sürüm 1.0.10</string>
+	<key>Versione 1.0.11</key>
+	<string>Sürüm 1.0.11</string>
+	<key>iPad: nuova barra laterale con Chat, Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo al posto della barra in basso, in stile iOS 6, con il numero dei messaggi non letti</key>
+	<string>iPad: alttaki çubuğun yerine Sohbetler, Durum, Aramalar, Arşiv, Yıldızlılar, Ayarlar ve Profil içeren yeni yan çubuk; iOS 6 tarzında ve okunmamış sayısıyla</string>
+	<key>iPad: le info del contatto o del gruppo si aprono in una colonna a destra della chat (in verticale scorre sopra la chat); toccando la foto di un partecipante nei gruppi la sua scheda si apre lì</key>
+	<string>iPad: kişi veya grup bilgisi sohbetin sağındaki bir sütunda açılır (dikeyde sohbetin üzerine kayar); bir grup üyesinin fotoğrafına dokunmak kartını orada açar</string>
+	<key>Chiudi</key>
+	<string>Kapat</string>
+	<key>Con stella</key>
+	<string>Yıldızlı</string>
+	<key>Chiamate: finché le chiamate WhatsApp non sono supportate, i tasti telefono e video propongono una normale chiamata (o FaceTime) al numero del contatto</key>
+	<string>Aramalar: WhatsApp aramaları desteklenene kadar telefon ve video düğmeleri, kişinin numarasına normal bir arama (veya FaceTime) önerir</string>
+	<key>Chiamate WhatsApp non supportate</key>
+	<string>WhatsApp aramaları desteklenmiyor</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Vuoi fare una normale chiamata telefonica a %@?</key>
+	<string>WhatsApp aramaları henüz desteklenmiyor. %@ numarasını normal telefon aramasıyla aramak ister misin?</string>
+	<key>Le videochiamate WhatsApp non sono ancora supportate. Vuoi provare con FaceTime a %@? Funziona solo se anche l'altra persona usa FaceTime.</key>
+	<string>WhatsApp görüntülü aramaları henüz desteklenmiyor. %@ ile FaceTime denemek ister misin? Yalnızca karşı taraf da FaceTime kullanıyorsa çalışır.</string>
+	<key>Chiama</key>
+	<string>Ara</string>
+	<key>Seleziona una chat</key>
+	<string>Bir sohbet seçin</string>
+	<key>Tocca una chat nella lista a sinistra per leggere e rispondere.</key>
+	<string>Okumak ve yanıtlamak için soldaki listeden bir sohbete dokunun.</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Dalla scheda di un contatto puoi fare una normale chiamata o una videochiamata FaceTime.</key>
+	<string>WhatsApp aramaları henüz desteklenmiyor. Bir kişinin kartından normal bir arama veya FaceTime görüntülü araması yapabilirsiniz.</string>
+	<key>Le chat archiviate non compaiono nella lista principale. Toccane una per aprirla.</key>
+	<string>Arşivlenen sohbetler ana listede görünmez. Açmak için birine dokunun.</string>
+	<key>Tocca un messaggio con la stella nella lista per aprire la sua chat. Per aggiungerne uno, tieni premuto un messaggio e scegli Stella.</key>
+	<string>Sohbetini açmak için listeden yıldızlı bir mesaja dokunun. Yıldız eklemek için bir mesaja basılı tutun ve Yıldız’ı seçin.</string>
+	<key>Scegli una voce dalla lista a sinistra.</key>
+	<string>Soldaki listeden bir öğe seçin.</string>
+	<key>Qui trovi il tuo nome, la tua foto e le info del tuo account.</key>
+	<string>Burada adınızı, fotoğrafınızı ve hesap bilgilerinizi bulursunuz.</string>
+	<key>iPad: a destra delle liste Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo compare una scheda in stile iOS 6 invece di uno spazio vuoto; nel registro chiamate un tocco su una riga apre la chat (sull'iPhone propone di richiamare)</key>
+	<string>iPad: Durum, Aramalar, Arşivlenenler, Yıldızlı, Ayarlar ve Profil listelerinin sağında artık boş alan yerine iOS 6 tarzı bir kart görünüyor; arama kaydında bir satıra dokunmak sohbeti açar (iPhone’da geri aramayı önerir)</string>
+	<key>Condividi stati</key>
+	<string>Durum paylaş</string>
+	<key>Condividi foto e testi che spariscono dopo 24 ore.</key>
+	<string>24 saat sonra kaybolan fotoğraflar ve metinler paylaşın.</string>
+	<key>Stato di testo</key>
+	<string>Metin durumu</string>
+	<key>Impossibile riprodurre questo video: guarda il Connection log.</key>
+	<string>Bu video oynatılamıyor: Connection log’a bakın.</string>
+	<key>iPad: la scheda Stati a destra permette di condividere uno stato di testo o una foto con due pulsanti tondi, come WhatsApp Web; la scheda Chiamate usa l'icona del telefono corretta</key>
+	<string>iPad: Sağdaki Durum kartı, WhatsApp Web gibi iki yuvarlak düğmeyle metin durumu veya fotoğraf paylaşmanızı sağlar; Aramalar kartı doğru telefon simgesini kullanır</string>
+	<key>Video e GIF: le GIF ora si ripetono in ciclo; se un video non si riesce a riprodurre compare un avviso e il motivo va nel Connection log</key>
+	<string>Videolar ve GIF’ler: GIF’ler artık döngüyle oynar; bir video oynatılamazsa uyarı çıkar ve nedeni Connection log’a yazılır</string>
+	<key>GIF e video: se il lettore di iOS rifiuta il file ora si prova un lettore di riserva (prima AVPlayer, poi i frame animati); il Connection log riporta codec e motivo dell'errore</key>
+	<string>GIF ve videolar: iOS oynatıcısı bir dosyayı reddederse artık yedek oynatıcı denenir (önce AVPlayer, sonra animasyonlu kareler); Connection log codec bilgisini ve hata nedenini gösterir</string>
+	<key>Foto e video «visualizza una volta»: quando WhatsApp li invia ai dispositivi collegati si aprono una sola volta; il Connection log mostra cosa è arrivato</key>
+	<string>«Bir kez görüntüle» fotoğraf ve videolar: WhatsApp bunları bağlı cihazlara gönderirse yalnızca bir kez açılır; Connection log neyin geldiğini gösterir</string>
+	<key>Messaggio da visualizzare una volta. Controlla il telefono principale.</key>
+	<string>Tek seferlik mesaj. Ana telefonu kontrol edin.</string>
+	<key>Reazioni: con il doppio tocco su un messaggio compare la barra delle reazioni con un tasto + per scegliere qualsiasi emoji</key>
+	<string>Tepkiler: bir mesaja çift dokununca herhangi bir emoji seçmek için + düğmeli tepki çubuğu açılır</string>
+	<key>GIF: ora si muovono da sole nella bolla, in ciclo; dopo qualche giro si fermano e un tocco le riprende</key>
+	<string>GIF'ler: artık balonda kendi kendine döngü halinde oynar; birkaç turdan sonra durur ve dokunmak devam ettirir</string>
+	<key>Messaggi «visualizza una volta»: se WhatsApp non li invia ai dispositivi collegati compare il testo «Controlla il telefono principale»</key>
+	<string>“Bir kez görüntüle” mesajları: WhatsApp bunları bağlı cihazlara göndermezse “Ana telefonu kontrol edin” metni görünür</string>
+	<key>Stati: il download automatico delle impostazioni ora vale anche per gli stati (prima venivano scaricati sempre, anche con i dati cellulare); gli stati scaduti e i file rimasti vengono eliminati da soli</key>
+	<string>Durumlar: otomatik indirme ayarı artık durumları da kapsar (eskiden hep indiriliyordu, mobil veride bile); süresi dolan durumlar ve artan dosyalar kendiliğinden silinir</string>
+	<key>Dopo aver rimosso WALegacy da Cydia l'app ora risulta davvero disinstallata: il file .ipa si può reinstallare senza l'errore «ApplicationAlreadyInstalled»</key>
+	<string>WALegacy Cydia'dan kaldırıldıktan sonra uygulama gerçekten kayıttan düşer: .ipa dosyası “ApplicationAlreadyInstalled” hatası olmadan yeniden kurulabilir</string>
+	<key>La data o l'ora del dispositivo non sono corrette: correggile in Impostazioni &gt; Generali &gt; Data e ora.</key>
+	<string>Cihazın tarihi veya saati yanlış: Ayarlar &gt; Genel &gt; Tarih ve Saat bölümünden düzeltin.</string>
+	<key>TLS: certificato del server non accettato (OSStatus %d). Controlla data e ora e che la rete non abbia un proxy o un filtro.</key>
+	<string>TLS: sunucu sertifikası kabul edilmedi (OSStatus %d). Tarih ve saati, ayrıca ağda proxy veya filtre olup olmadığını kontrol edin.</string>
+	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
+	<string>Bağlanırken TLS hatası (-9807): uygulama artık cihaz tarihi yanlışsa bunu söyler ve Connection log alınan sertifika zincirini gösterir, nedeni bulmak için</string>
 </dict>
 </plist>

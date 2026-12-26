@@ -11,6 +11,7 @@
 #import <zlib.h>
 #import "WAUI.h"
 #import "WAModels.h"
+#import "WAReachability.h"
 #import <Security/Security.h>
 #import <Security/SecureTransport.h>
 #import <CommonCrypto/CommonDigest.h>
@@ -159,6 +160,19 @@ static NSString *TopFields(NSData *pt) {
     else if (wt == 5) { if (n - pos < 4) break; pos += 4; }
     else break;
   }
+  return s;
+}
+
+// For the log: the shape of a "view once" message (wrapper fields and the fields of the media inside, never any content). It shows whether
+// WhatsApp really sends the photo to linked devices or only an empty placeholder.
+static NSString *DescribeVO(NSData *m, int depth) {
+  if (!m || depth > 4) return @"-";
+  NSCharacterSet *ws = [NSCharacterSet whitespaceCharacterSet];
+  NSMutableString *s = [NSMutableString stringWithFormat:@"[%@]", [TopFields(m) stringByTrimmingCharactersInSet:ws]];
+  uint32_t wr[8] = {40, 37, 55, 53, 58, 59, 31, 91}; int i; NSData *d;
+  for (i = 0; i < 8; i++) if ((d = PBGetBytes(m, wr[i]))) [s appendFormat:@" %u{%@}", wr[i], DescribeVO(wr[i] == 31 ? PBGetBytes(d, 2) : PBGetBytes(d, 1), depth + 1)];
+  uint32_t mf[3] = {3, 9, 8};
+  for (i = 0; i < 3; i++) if ((d = PBGetBytes(m, mf[i]))) [s appendFormat:@" media%u(%@)", mf[i], [TopFields(d) stringByTrimmingCharactersInSet:ws]];
   return s;
 }
 // A ProtocolMessage of type MESSAGE_EDIT (14) can sit inside any wrapper WhatsApp invents: look for it at any depth.
@@ -581,6 +595,30 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
   if (_fd >= 0) { close(_fd); _fd = -1; }
 }
 
+// TLS certificate errors: -9807 chain invalid, -9808 bad cert, -9812 unknown root, -9813 no root, -9814 expired, -9815 not yet valid.
+static BOOL WAIsCertError(OSStatus s) { return s == -9807 || s == -9808 || s == -9812 || s == -9813 || s == -9814 || s == -9815; }
+// A device clock before the day this build was compiled is certainly wrong: every certificate then looks "not yet valid".
+static BOOL WAClockLooksWrong(void) {
+  NSDateFormatter *f = [[NSDateFormatter alloc] init];
+  [f setLocale:[[NSLocale alloc] initWithLocaleIdentifier:@"en_US_POSIX"]]; [f setDateFormat:@"MMM d yyyy"];
+  NSDate *built = [f dateFromString:[[NSString stringWithUTF8String:__DATE__] stringByReplacingOccurrencesOfString:@"  " withString:@" "]];
+  return built && [[NSDate date] timeIntervalSinceDate:built] < -86400.0;
+}
+// Writes what the server sent to the log (subjects of the chain, evaluation result, device date), so a failure can be told apart:
+// wrong clock, a root certificate missing on an old iOS, or a proxy / filter in the middle.
+static void WALogTrust(SSLContextRef ctx) {
+  SecTrustRef trust = NULL;
+  if (SSLCopyPeerTrust(ctx, &trust) != noErr || !trust) { LiveLog([NSString stringWithFormat:@"TLS: catena del certificato non disponibile (data dispositivo %@)", [NSDate date]]); return; }
+  SecTrustResultType r = kSecTrustResultInvalid; SecTrustEvaluate(trust, &r);
+  CFIndex n = SecTrustGetCertificateCount(trust); NSMutableString *chain = [NSMutableString string];
+  for (CFIndex i = 0; i < n; i++) {
+    SecCertificateRef c = SecTrustGetCertificateAtIndex(trust, i); CFStringRef sum = c ? SecCertificateCopySubjectSummary(c) : NULL;
+    [chain appendFormat:@"%@%@", i ? @" > " : @"", sum ? (__bridge NSString *)sum : @"?"]; if (sum) CFRelease(sum);
+  }
+  LiveLog([NSString stringWithFormat:@"TLS: catena: %@ (valutazione %d, data dispositivo %@)", chain, (int)r, [NSDate date]]);
+  CFRelease(trust);
+}
+
 // Opens TCP + TLS + WebSocket. Returns nil on success or an error text.
 - (NSString *)openSocket {
   struct addrinfo hints, *res = NULL; memset(&hints, 0, sizeof hints); hints.ai_socktype = SOCK_STREAM;
@@ -602,6 +640,12 @@ static int TLSReadExact(SSLContextRef ctx, uint8_t *d, size_t n, volatile BOOL *
   SSLSetPeerDomainName(_ctx, [kHost UTF8String], [kHost length]);
   SSLSetProtocolVersionMax(_ctx, kTLSProtocol12);
   OSStatus hs; int tries = 0; do { hs = SSLHandshake(_ctx); } while (hs == errSSLWouldBlock && ++tries < 3);
+  if (hs != noErr && WAIsCertError(hs)) {
+    WALogTrust(_ctx); BOOL clk = WAClockLooksWrong();
+    LiveLog([NSString stringWithFormat:@"TLS: certificato non accettato (OSStatus %d), orologio %@", (int)hs, clk ? @"SBAGLIATO" : @"plausibile"]);
+    if (clk) return WAT(@"La data o l'ora del dispositivo non sono corrette: correggile in Impostazioni > Generali > Data e ora.");
+    return [NSString stringWithFormat:WAT(@"TLS: certificato del server non accettato (OSStatus %d). Controlla data e ora e che la rete non abbia un proxy o un filtro."), (int)hs];
+  }
   if (hs != noErr) return [NSString stringWithFormat:WAT(@"TLS: handshake fallito (OSStatus %d)."), (int)hs];
   uint8_t kraw[16]; RandBytes(kraw, 16); char k64[40]; size_t kl = wa_base64_encode(kraw, 16, k64); k64[kl] = 0;
   NSString *req = [NSString stringWithFormat:@"GET %@ HTTP/1.1\r\nHost: %@\r\nOrigin: https://web.whatsapp.com\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n", kPath, kHost, k64];
@@ -912,7 +956,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #156");
+  LiveLog(@"build #166");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
@@ -1329,10 +1373,11 @@ static NSString *ErrHint(NSString *e) {
     if (isGroup) { [self deliverGroupPlain:pt node:node group:from sender:addr mine:mine]; got++; _statOK++; continue; }
     NSString *dest = nil; int mtag = 0; NSString *text = MsgText(pt, &dest, &mtag, 0);
     got++; _statOK++;
+    if (HasViewOnceWrapper(pt, 0)) LiveLog([@"view once: " stringByAppendingString:DescribeVO(pt, 0)]);
     LiveLog([NSString stringWithFormat:@"OK %@ da %@ (%lu byte) — totale ok %d / errori %d", type, fromUser, (unsigned long)[pt length], _statOK, _statFail]);
     BOOL unsup = NO;
     if (!text) {
-      if (!mine && HasUnknownContent(pt)) { LiveLog([@"messaggio non riconosciuto, campi: " stringByAppendingString:TopFields(pt)]); text = HasViewOnceWrapper(pt, 0) ? WAT(@"Hai ricevuto un messaggio da visualizzare una volta. Per maggiore privacy, puoi aprirlo solo sul telefono.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; LiveLog(@"messaggio di tipo non supportato"); }
+      if (!mine && HasUnknownContent(pt)) { LiveLog([@"messaggio non riconosciuto, campi: " stringByAppendingString:TopFields(pt)]); text = HasViewOnceWrapper(pt, 0) ? WAT(@"Messaggio da visualizzare una volta. Controlla il telefono principale.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; LiveLog(@"messaggio di tipo non supportato"); }
       else { LiveLog(@"contenuto non testuale (protocollo/reazione): ignorato"); continue; }
     }
     NSString *chatUser = peer;
@@ -1448,6 +1493,7 @@ static NSDictionary *ParseMedia(NSData *m, int depth) {
     [o setObject:@"video" forKey:@"kind"];
     u = Str(PBGetBytes(d, 1)); mi = Str(PBGetBytes(d, 2)); cap = Str(PBGetBytes(d, 7)); dp = Str(PBGetBytes(d, 13));
     mk = PBGetBytes(d, 6); es = PBGetBytes(d, 11); th = PBGetBytes(d, 16); PBGetUInt(d, 5, &secs);
+    { uint64_t gp = 0; if (PBGetUInt(d, 8, &gp) && gp) [o setObject:[NSNumber numberWithBool:YES] forKey:@"gif"]; }      // gifPlayback
   } else if ((d = PBGetBytes(m, 8))) {
     [o setObject:@"audio" forKey:@"kind"];
     u = Str(PBGetBytes(d, 1)); mi = Str(PBGetBytes(d, 2)); dp = Str(PBGetBytes(d, 9));
@@ -1543,10 +1589,11 @@ static void DlPump(void) {
   BOOL isImg = [k isEqualToString:@"image"], isVid = [k isEqualToString:@"video"], isAud = [k isEqualToString:@"audio"];
   if (!isImg && !isVid && !isAud) return;
   m.dlBusy = YES; m.pendingDl = media;
-    if (isAud && [[media objectForKey:@"viewOnce"] boolValue]) m.viewOnce = YES;
+    if ([[media objectForKey:@"viewOnce"] boolValue] && !m.outgoing) m.viewOnce = YES;        // voice notes, photos and videos "view once"
     BOOL isStk = isImg && [[media objectForKey:@"sticker"] boolValue];
     if (isStk) m.sticker = YES;
     if (isVid && [[media objectForKey:@"seconds"] intValue] > 0) m.duration = [[media objectForKey:@"seconds"] doubleValue];
+    if (isVid && [[media objectForKey:@"gif"] boolValue]) m.gif = YES;
     NSMutableDictionary *dl = [NSMutableDictionary dictionaryWithDictionary:media];
     __block void (^attempt)(int) = nil; __block BOOL released = NO;
     void (^relSlot)(void) = ^{ if (!released) { released = YES; m.dlBusy = NO; sDlActive--; DlPump(); } };
@@ -1725,10 +1772,11 @@ static NSDictionary *ParseQuote(NSData *pt) {
 
 - (void)deliverGroupPlain:(NSData *)pt node:(NSDictionary *)node group:(NSString *)gid sender:(NSString *)addr mine:(BOOL)mine {
   NSString *dest = nil; int mtag = 0; NSString *text = MsgText(pt, &dest, &mtag, 0);
+  if (HasViewOnceWrapper(pt, 0)) LiveLog([@"view once (gruppo): " stringByAppendingString:DescribeVO(pt, 0)]);
   if (![_groupParts objectForKey:gid] && ![_groupAsked containsObject:gid]) [self fetchGroupInfo:gid for:nil];
   BOOL unsup = NO;
   if (!text) {
-    if (!mine && HasUnknownContent(pt)) { LiveLog([@"messaggio non riconosciuto, campi: " stringByAppendingString:TopFields(pt)]); text = HasViewOnceWrapper(pt, 0) ? WAT(@"Hai ricevuto un messaggio da visualizzare una volta. Per maggiore privacy, puoi aprirlo solo sul telefono.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; }
+    if (!mine && HasUnknownContent(pt)) { LiveLog([@"messaggio non riconosciuto, campi: " stringByAppendingString:TopFields(pt)]); text = HasViewOnceWrapper(pt, 0) ? WAT(@"Messaggio da visualizzare una volta. Controlla il telefono principale.") : WAT(@"This message is not compatible with this WhatsApp version."); unsup = YES; }
     else { LiveLog(@"gruppo: contenuto non testuale (chiave/protocollo): ignorato"); return; }
   }
   NSString *pn = Attr(node, @"participant_pn"); if (!pn) pn = Attr(node, @"sender_pn");
@@ -2108,7 +2156,7 @@ static NSString *NodeDump(NSDictionary *n, int d) {
 }
 
 - (void)handleCall:(NSDictionary *)node {
-  { NSString *dump = NodeDump(node, 0); LiveLog([NSString stringWithFormat:@"chiamata nodo: %@", [dump length] > 1800 ? [dump substringToIndex:1800] : dump]); }
+  { NSString *dump = NodeDump(node, 0); LiveLog([NSString stringWithFormat:@"chiamata nodo: %@", [dump length] > 6000 ? [dump substringToIndex:6000] : dump]); }
   NSArray *cs = [WABinary children:node tag:nil]; NSDictionary *c = [cs count] ? [cs objectAtIndex:0] : nil; if (!c) return;
   NSString *t = [c objectForKey:@"tag"], *cid = Attr(c, @"call-id"), *creator = Attr(c, @"call-creator");
   if (![cid length]) return;
@@ -2174,6 +2222,12 @@ static NSString *NodeDump(NSDictionary *n, int d) {
 
 #pragma mark statuses
 
+// "Automatic download" in Settings now also covers statuses (they used to be fetched always, on any network, and filled the storage).
+static BOOL WAStatusAutoDownloadOK(void) {
+  if ([WAReachability shared].kind == WANetCellular) return [WASettings flag:@"autoCell" def:NO];
+  return [WASettings flag:@"autoWifi" def:YES];
+}
+
 - (void)deliverStatusPlain:(NSData *)pt node:(NSDictionary *)node sender:(NSString *)addr {
   NSString *pn = Attr(node, @"participant_pn"); if (!pn) pn = Attr(node, @"sender_pn");
   BOOL own = [UserOf(addr) isEqualToString:UserOf(_jid)] || ([pn length] && [UserOf(pn) isEqualToString:UserOf(_jid)]);
@@ -2184,6 +2238,7 @@ static NSString *NodeDump(NSDictionary *n, int d) {
   NSDictionary *media = ParseMedia(pt, 0);
   NSString *sid = Attr(node, @"id"), *sph = own ? nil : ResolvePhone(addr, pn);
   if (!own) LiveLog([NSString stringWithFormat:@"stato ricevuto da %@ (%@)", who, media ? [media objectForKey:@"kind"] : @"testo"]);
+  if (media && !own && !WAStatusAutoDownloadOK() && ([[media objectForKey:@"kind"] isEqualToString:@"image"] || [[media objectForKey:@"kind"] isEqualToString:@"video"])) { LiveLog(@"stato: download automatico disattivato per questa rete, salto"); return; }
   if ([[media objectForKey:@"kind"] isEqualToString:@"image"]) {
     NSString *cap = [media objectForKey:@"caption"];
     dispatch_async(dispatch_get_main_queue(), ^{

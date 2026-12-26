@@ -208,7 +208,7 @@ static BOOL WAWriteChats(NSData *data, NSString *path, NSError **err) {
       WAMessage *m = [md objectForKey:@"sys"] ? [WAMessage system:[md objectForKey:@"text"]] : [WAMessage text:[md objectForKey:@"text"] outgoing:[[md objectForKey:@"out"] boolValue]];
       m.date = [md objectForKey:@"date"]; m.state = (WAMsgState)[[md objectForKey:@"state"] intValue]; m.mediaTag = [[md objectForKey:@"tag"] intValue];
       if ([[md objectForKey:@"mid"] length]) m.msgId = [md objectForKey:@"mid"];
-      if ([[md objectForKey:@"from"] length]) m.senderName = [md objectForKey:@"from"]; m.showSender = [[md objectForKey:@"ss"] boolValue]; m.senderPhone = [md objectForKey:@"sp"]; m.viewOnce = [[md objectForKey:@"vo"] boolValue]; m.sticker = [[md objectForKey:@"stk"] boolValue]; m.edited = [[md objectForKey:@"ed"] boolValue]; m.starred = [[md objectForKey:@"st"] boolValue]; m.forwarded = [[md objectForKey:@"fw"] boolValue]; m.replyName = [md objectForKey:@"rn"]; m.replyText = [md objectForKey:@"rq"]; m.replyId = [md objectForKey:@"ri"]; m.replyParticipant = [md objectForKey:@"rp"]; m.replyStatus = [[md objectForKey:@"rs"] boolValue]; m.replyFromMe = [[md objectForKey:@"rf"] boolValue]; m.rcptTo = [md objectForKey:@"rt"]; m.rcptPart = [md objectForKey:@"rtp"]; m.readSent = [[md objectForKey:@"rds"] boolValue]; { NSArray *rx = [md objectForKey:@"rx"]; if ([rx count]) m.reactions = [rx mutableCopy]; NSArray *rb = [md objectForKey:@"rb"]; if ([rb count]) m.readBy = [rb mutableCopy]; NSArray *db = [md objectForKey:@"db"]; if ([db count]) m.deliveredTo = [db mutableCopy]; }
+      if ([[md objectForKey:@"from"] length]) m.senderName = [md objectForKey:@"from"]; m.showSender = [[md objectForKey:@"ss"] boolValue]; m.senderPhone = [md objectForKey:@"sp"]; m.viewOnce = [[md objectForKey:@"vo"] boolValue]; m.gif = [[md objectForKey:@"gif"] boolValue]; m.sticker = [[md objectForKey:@"stk"] boolValue]; m.edited = [[md objectForKey:@"ed"] boolValue]; m.starred = [[md objectForKey:@"st"] boolValue]; m.forwarded = [[md objectForKey:@"fw"] boolValue]; m.replyName = [md objectForKey:@"rn"]; m.replyText = [md objectForKey:@"rq"]; m.replyId = [md objectForKey:@"ri"]; m.replyParticipant = [md objectForKey:@"rp"]; m.replyStatus = [[md objectForKey:@"rs"] boolValue]; m.replyFromMe = [[md objectForKey:@"rf"] boolValue]; m.rcptTo = [md objectForKey:@"rt"]; m.rcptPart = [md objectForKey:@"rtp"]; m.readSent = [[md objectForKey:@"rds"] boolValue]; { NSArray *rx = [md objectForKey:@"rx"]; if ([rx count]) m.reactions = [rx mutableCopy]; NSArray *rb = [md objectForKey:@"rb"]; if ([rb count]) m.readBy = [rb mutableCopy]; NSArray *db = [md objectForKey:@"db"]; if ([db count]) m.deliveredTo = [db mutableCopy]; }
       int mk = [[md objectForKey:@"kind"] intValue];
       if (mk == WAKindAudio && [md objectForKey:@"dl"] && ![[md objectForKey:@"file"] length]) {
         m.kind = WAKindAudio; m.text = nil; m.pendingDl = [md objectForKey:@"dl"]; m.duration = [[md objectForKey:@"dur"] doubleValue];
@@ -328,7 +328,7 @@ static BOOL WAWriteChats(NSData *data, NSString *path, NSError **err) {
       NSMutableDictionary *md = [NSMutableDictionary dictionaryWithObjectsAndKeys:(m.text ? m.text : @""), @"text", [NSNumber numberWithBool:m.outgoing], @"out", [NSNumber numberWithInt:(int)m.state], @"state", [NSNumber numberWithInt:m.mediaTag], @"tag", nil];
       if (m.date) [md setObject:m.date forKey:@"date"];
       if ([m.msgId length]) [md setObject:m.msgId forKey:@"mid"];
-      if (m.senderName) [md setObject:m.senderName forKey:@"from"]; if (m.showSender) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ss"]; if (m.senderPhone) [md setObject:m.senderPhone forKey:@"sp"]; if (m.viewOnce) [md setObject:[NSNumber numberWithBool:YES] forKey:@"vo"]; if (m.sticker) [md setObject:[NSNumber numberWithBool:YES] forKey:@"stk"]; if (m.edited) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ed"]; if (m.starred) [md setObject:[NSNumber numberWithBool:YES] forKey:@"st"]; if (m.forwarded) [md setObject:[NSNumber numberWithBool:YES] forKey:@"fw"]; if ([m.replyText length]) { [md setObject:m.replyText forKey:@"rq"]; if (m.replyName) [md setObject:m.replyName forKey:@"rn"]; if (m.replyId) [md setObject:m.replyId forKey:@"ri"]; if (m.replyParticipant) [md setObject:m.replyParticipant forKey:@"rp"]; if (m.replyStatus) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rs"]; if (m.replyFromMe) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rf"]; } if (!m.outgoing && [m.rcptTo length]) { [md setObject:m.rcptTo forKey:@"rt"]; if (m.rcptPart) [md setObject:m.rcptPart forKey:@"rtp"]; if (m.readSent) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rds"]; } if ([m.reactions count]) [md setObject:m.reactions forKey:@"rx"]; if ([m.readBy count]) [md setObject:m.readBy forKey:@"rb"]; if ([m.deliveredTo count]) [md setObject:m.deliveredTo forKey:@"db"];
+      if (m.senderName) [md setObject:m.senderName forKey:@"from"]; if (m.showSender) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ss"]; if (m.senderPhone) [md setObject:m.senderPhone forKey:@"sp"]; if (m.viewOnce) [md setObject:[NSNumber numberWithBool:YES] forKey:@"vo"]; if (m.gif) [md setObject:[NSNumber numberWithBool:YES] forKey:@"gif"]; if (m.sticker) [md setObject:[NSNumber numberWithBool:YES] forKey:@"stk"]; if (m.edited) [md setObject:[NSNumber numberWithBool:YES] forKey:@"ed"]; if (m.starred) [md setObject:[NSNumber numberWithBool:YES] forKey:@"st"]; if (m.forwarded) [md setObject:[NSNumber numberWithBool:YES] forKey:@"fw"]; if ([m.replyText length]) { [md setObject:m.replyText forKey:@"rq"]; if (m.replyName) [md setObject:m.replyName forKey:@"rn"]; if (m.replyId) [md setObject:m.replyId forKey:@"ri"]; if (m.replyParticipant) [md setObject:m.replyParticipant forKey:@"rp"]; if (m.replyStatus) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rs"]; if (m.replyFromMe) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rf"]; } if (!m.outgoing && [m.rcptTo length]) { [md setObject:m.rcptTo forKey:@"rt"]; if (m.rcptPart) [md setObject:m.rcptPart forKey:@"rtp"]; if (m.readSent) [md setObject:[NSNumber numberWithBool:YES] forKey:@"rds"]; } if ([m.reactions count]) [md setObject:m.reactions forKey:@"rx"]; if ([m.readBy count]) [md setObject:m.readBy forKey:@"rb"]; if ([m.deliveredTo count]) [md setObject:m.deliveredTo forKey:@"db"];
       if (m.kind == WAKindSystem) [md setObject:[NSNumber numberWithBool:YES] forKey:@"sys"];
       if (isPending) { [md setObject:[NSNumber numberWithInt:(int)m.kind] forKey:@"kind"]; if (m.kind == WAKindAudio) [md setObject:[NSNumber numberWithDouble:m.duration] forKey:@"dur"]; [md setObject:m.pendingDl forKey:@"dl"]; if (m.sticker) [md setObject:[NSNumber numberWithBool:YES] forKey:@"stk"]; }
       if (m.kind == WAKindPoll) { [md setObject:(m.pollQuestion ? m.pollQuestion : @"") forKey:@"pq"]; [md setObject:(m.pollOptions ? m.pollOptions : [NSArray array]) forKey:@"po"]; if (m.pollSecret) [md setObject:m.pollSecret forKey:@"ps"]; if (m.pollCreator) [md setObject:m.pollCreator forKey:@"pc"]; if (m.pollMulti) [md setObject:[NSNumber numberWithInt:m.pollMulti] forKey:@"pm"]; [md setObject:(m.pollVotes ? m.pollVotes : [NSDictionary dictionary]) forKey:@"pv"]; }
@@ -1038,7 +1038,11 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
   for (NSDictionary *d in saved) {
     NSDate *dt = [d objectForKey:@"date"];
     NSString *p = [d objectForKey:@"path"];
-    if (!dt || [[NSDate date] timeIntervalSinceDate:dt] > 86400) { if (p) [[NSFileManager defaultManager] removeItemAtPath:p error:nil]; continue; }
+    if (!dt || [[NSDate date] timeIntervalSinceDate:dt] > 86400) {
+      if (p) [[NSFileManager defaultManager] removeItemAtPath:p error:nil];
+      if ([[d objectForKey:@"vp"] length]) [[NSFileManager defaultManager] removeItemAtPath:[[WASettings documentsPath] stringByAppendingPathComponent:[d objectForKey:@"vp"]] error:nil];      // the video of an expired status too
+      continue;
+    }
     UIImage *img = [UIImage imageWithContentsOfFile:p];
     if (!img && [p length]) { NSString *p2 = [[WASettings documentsPath] stringByAppendingPathComponent:[p lastPathComponent]]; img = [UIImage imageWithContentsOfFile:p2]; if (img) p = p2; }      // the app folder can change after an update or reinstall
     if (!img) continue;
@@ -1050,6 +1054,22 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     [self.items addObject:s];
   }
   [self sort];
+  [self sweepOrphans];
+}
+// Deletes status files (photos, videos) that no item points to any more: left behind by older versions or by a status that was never saved.
+- (void)sweepOrphans {
+  NSFileManager *fm = [NSFileManager defaultManager]; NSString *dir = [WASettings documentsPath];
+  NSMutableSet *keep = [NSMutableSet set];
+  for (WAStatus *s in self.items) { if (s.path) [keep addObject:[s.path lastPathComponent]]; if (s.videoPath) [keep addObject:[s.videoPath lastPathComponent]]; }
+  NSInteger gone = 0;
+  for (NSString *f in [fm contentsOfDirectoryAtPath:dir error:nil]) {
+    if (![f hasPrefix:@"status_"] || [keep containsObject:f]) continue;
+    NSString *p = [dir stringByAppendingPathComponent:f];
+    NSDate *mt = [[fm attributesOfItemAtPath:p error:nil] fileModificationDate];
+    if (!mt || [[NSDate date] timeIntervalSinceDate:mt] < 600) continue;                  // a file that was just written may not be listed yet
+    if ([fm removeItemAtPath:p error:nil]) gone++;
+  }
+  if (gone) [WAPairing appendLog:[NSString stringWithFormat:@"stati: eliminati %ld file senza stato", (long)gone]];
 }
 - (void)sort {
   [self.items sortUsingComparator:^NSComparisonResult(id a, id b) { return [[(WAStatus *)b date] compare:[(WAStatus *)a date]]; }];
@@ -1068,6 +1088,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
   }
   BOOL changed = ([keep count] != [self.items count]);
   if (changed) { self.items = keep; [self persist]; }          // nothing expired: no write
+  [self sweepOrphans];
 }
 - (void)addFromName:(NSString *)name image:(UIImage *)img caption:(NSString *)cap date:(NSDate *)d {
   [self addFromName:name image:img caption:cap date:d sid:nil phone:nil];
@@ -1082,6 +1103,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     return;
   }
   for (WAStatus *e in self.items) if (!e.mine && [e.name isEqualToString:name] && [e.date isEqualToDate:d]) return;
+  [self purgeExpired];                                               // old statuses go away as new ones arrive, even if the Status tab is never opened
   WAStatus *s = [[WAStatus alloc] init];
   s.name = name; s.caption = cap; s.image = img; s.date = d ? d : [NSDate date]; s.mine = [name isEqualToString:WAT(@"Tu")]; s.viewed = s.mine; s.sid = sid; s.phone = phone; s.videoPath = videoPath;
   NSString *p = [[WASettings documentsPath] stringByAppendingPathComponent:[NSString stringWithFormat:@"status_rx_%.0f_%u.jpg", [[NSDate date] timeIntervalSince1970] * 1000, arc4random() % 1000]];

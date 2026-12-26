@@ -45,6 +45,7 @@ typedef enum { WAMsgSending = 0, WAMsgSent, WAMsgDelivered, WAMsgRead } WAMsgSta
 @property (nonatomic, strong) NSArray *albumItems;          // WAKindAlbum: the photos/videos grouped in this bubble (display only, never saved)
 @property (nonatomic, copy) NSString *stickerSrc;           // outgoing sticker: path of the original WebP file
 @property (nonatomic, assign) BOOL sticker;                 // WebP sticker (shown without a bubble)
+@property (nonatomic, assign) BOOL gif;                      // video sent as a GIF: loops by itself in the bubble, tap pauses / resumes
 @property (nonatomic, assign) BOOL viewOnce;                // voice note that can be heard a single time
 @property (nonatomic, copy) NSString *senderPhone;         // group incoming: digits of the author (thumbnail)
 @property (nonatomic, copy) NSString *senderName;          // incoming: contact name (audio thumbnail)
@@ -222,6 +223,7 @@ typedef void (^WAContactsBlock)(NSArray *contacts);
 @property (nonatomic, strong) NSMutableArray *items;   // newest first, expired items removed
 + (WAStatusStore *)shared;
 - (void)purgeExpired;
+- (void)sweepOrphans;
 - (void)removeStatusWithSid:(NSString *)sid;
 + (UIImage *)sampleImage:(int)i caption:(NSString *)cap;
 - (void)addMine:(UIImage *)img;

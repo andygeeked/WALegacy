@@ -3,6 +3,8 @@
 #import "WAModels.h"
 
 @interface ChatsViewController : UITableViewController
+- (BOOL)archiveMode;                       // YES while the archived chats are shown
+- (void)setArchiveMode:(BOOL)on;
 @end
 
 @interface CallsViewController : UITableViewController

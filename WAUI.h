@@ -41,6 +41,7 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 + (UIView *)titleViewWithText:(NSString *)text; // navigation-bar header with the app icon
 + (UIImage *)avatarForName:(NSString *)name size:(CGFloat)size;
 + (UIImage *)tabIcon:(int)which;
++ (UIImage *)glyphMask:(int)which size:(CGFloat)pt;   // tab-bar picture as sharp vectors at any size (alpha mask); 10 = archive box, 11 = star
 + (UIImage *)scaled:(UIImage *)img max:(CGFloat)m;
 + (NSString *)clock:(NSDate *)d;
 + (void)alert:(NSString *)msg;

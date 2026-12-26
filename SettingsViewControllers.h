@@ -12,3 +12,6 @@
 
 @interface WACustomizeViewController : UIViewController
 @end
+
+// The list of starred messages (also opened from the iPad side rail).
+UIViewController *WAMakeStarredViewController(void);

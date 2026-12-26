@@ -521,6 +521,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   NSMutableArray *_tiles; UILabel *_more;
   UILabel *_text, *_time, *_react, *_sys, *_quoteName, *_quoteText, *_action, *_who, *_fwd; UIImageView *_avatar;
   UIImageView *_play;
+  UIImage *_gifAnim; BOOL _gifRunning;                                    // GIF bubble: the animation and whether it is playing
   UIView *_audioHolder, *_quoteBar; UIImageView *_quoteThumb;
   WAMessage *_msg;
   CGFloat _cfgW;
@@ -700,7 +701,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
           [pbusy removeObject:vp];
           if (!img) { [pnone addObject:vp]; return; }
           [pc setObject:img forKey:vp];
-          if (_msg == m) target.image = img;
+          if (_msg == m && !(target == _pic && _gifRunning)) target.image = img;          // a running GIF keeps its animation
         });
       });
     }
@@ -727,6 +728,62 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
   return nil;
 }
 
+// A GIF (video with gifPlayback, or a short clip without sound) plays by itself, in a loop, inside the bubble: a few frames are decoded once, off the main
+// thread (about 100 KB each, at most 24 per GIF and a handful of GIFs cached), and the image view animates them. After a few loops it pauses on the first
+// frame with a play badge (battery and heat on old phones); a tap resumes it.
+- (void)animateGif:(WAMessage *)m size:(CGSize)sz {
+  static NSCache *cache = nil; static NSMutableSet *busy = nil, *none = nil; static dispatch_queue_t q = NULL;
+  if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = WACacheLimit(6, 3); busy = [NSMutableSet set]; none = [NSMutableSet set]; q = dispatch_queue_create("walegacy.gif", NULL); }
+  NSString *vp = [m.videoPath isAbsolutePath] ? m.videoPath : [[WASettings documentsPath] stringByAppendingPathComponent:m.videoPath];
+  if ([none containsObject:vp]) { _play.hidden = NO; return; }          // could not be decoded: it keeps the poster and the play badge, a tap opens the viewer
+  UIImage *hit = [cache objectForKey:vp]; if (hit) { [self gifStart:hit]; return; }
+  if ([busy containsObject:vp] || ![[NSFileManager defaultManager] fileExistsAtPath:vp]) return;
+  [busy addObject:vp];
+  CGFloat side = MIN(260.0, MAX(120.0, MAX(sz.width, sz.height)));
+  dispatch_async(q, ^{
+    UIImage *an = nil;
+    @autoreleasepool {
+      AVURLAsset *as = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:vp] options:nil];
+      double secs = CMTimeGetSeconds(as.duration); if (!(secs > 0.2)) secs = 2; if (secs > 6) secs = 6;
+      int n = (int)MIN(24.0, MAX(6.0, secs * 8.0)), i;
+      AVAssetImageGenerator *gen = [[AVAssetImageGenerator alloc] initWithAsset:as];
+      gen.appliesPreferredTrackTransform = YES; gen.maximumSize = CGSizeMake(side, side);
+      gen.requestedTimeToleranceBefore = kCMTimeZero; gen.requestedTimeToleranceAfter = kCMTimeZero;
+      NSMutableArray *fr = [NSMutableArray array];
+      for (i = 0; i < n; i++) {
+        CGImageRef cg = [gen copyCGImageAtTime:CMTimeMakeWithSeconds(secs * i / n, 600) actualTime:NULL error:NULL];
+        if (cg) { [fr addObject:[UIImage imageWithCGImage:cg]]; CGImageRelease(cg); }
+      }
+      if ([fr count] >= 2) an = [UIImage animatedImageWithImages:fr duration:secs * [fr count] / n];
+    }
+    dispatch_async(dispatch_get_main_queue(), ^{
+      [busy removeObject:vp];
+      if (!an) { [none addObject:vp]; if (self->_msg == m) self->_play.hidden = NO; return; }
+      [cache setObject:an forKey:vp];
+      if (self->_msg == m) [self gifStart:an];
+    });
+  });
+}
+- (void)gifStart:(UIImage *)an {
+  _gifAnim = an; _gifRunning = YES; _play.hidden = YES;
+  _pic.image = an;                                                              // an animated UIImage loops by itself
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(gifPause) object:nil];
+  [self performSelector:@selector(gifPause) withObject:nil afterDelay:MAX(8.0, an.duration * 3.0)];
+}
+- (void)gifPause {
+  if (!_gifAnim || !_gifRunning) return;
+  _gifRunning = NO;
+  UIImage *first = [_gifAnim.images count] ? [_gifAnim.images objectAtIndex:0] : nil;
+  if (first) _pic.image = first;
+  _play.hidden = NO;
+}
+- (BOOL)toggleGif {
+  if (!_gifAnim) return NO;
+  if (_gifRunning) { [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(gifPause) object:nil]; [self gifPause]; }
+  else [self gifStart:_gifAnim];
+  return YES;
+}
+
 - (void)animateSticker:(WAMessage *)m {
   static NSCache *cache = nil; static NSMutableSet *busy = nil, *none = nil;
   if (!cache) { cache = [[NSCache alloc] init]; cache.countLimit = WACacheLimit(16, 8); busy = [NSMutableSet set]; none = [NSMutableSet set]; }
@@ -749,6 +806,7 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
 
 - (void)configure:(WAMessage *)m width:(CGFloat)w {
   _msg = m; _cfgW = w;
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(gifPause) object:nil]; _gifAnim = nil; _gifRunning = NO;
   for (UIView *v in [_audioHolder subviews]) [v removeFromSuperview];
   _text.hidden = _pic.hidden = _audioHolder.hidden = _react.hidden = YES; _who.hidden = YES; _fwd.hidden = YES; _lpCard.hidden = YES;
   for (UIView *tv in _tiles) tv.hidden = YES; _more.hidden = YES;
@@ -831,7 +889,10 @@ NSString *WAClipText(WAMessage *m, NSString *t) {
     _pic.hidden = NO; _pic.image = [self displayImageFor:m size:pf.size into:_pic]; _pic.backgroundColor = m.sticker ? [UIColor clearColor] : WA_RGB(210, 214, 220); _pic.frame = pf;
     _pic.layer.cornerRadius = imsgPhoto ? 14 : 0; _pic.layer.masksToBounds = imsgPhoto; _pic.layer.borderWidth = imsgPhoto ? 0.5 : 0; _pic.layer.borderColor = [WA_RGB(150, 156, 166) CGColor];
     if (m.sticker && [m.mediaFile length]) [self animateSticker:m];
-    if ([m.videoPath length]) { _play.hidden = NO; _play.frame = CGRectMake(CGRectGetMidX(_pic.frame) - 22, CGRectGetMidY(_pic.frame) - 22, 44, 44); }
+    if ([m.videoPath length]) {
+      _play.frame = CGRectMake(CGRectGetMidX(_pic.frame) - 22, CGRectGetMidY(_pic.frame) - 22, 44, 44);
+      if (m.gif) { _play.hidden = YES; [self animateGif:m size:pf.size]; } else _play.hidden = NO;     // GIFs have no play badge while they run
+    }
   } else if (m.kind == WAKindAlbum) {
     CGFloat ts = 103, gap = 4; NSUInteger total = [m.albumItems count]; int i4;
     for (i4 = 0; i4 < 4 && (NSUInteger)i4 < total; i4++) {

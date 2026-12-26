@@ -7,6 +7,7 @@
 #import "AppDelegate.h"
 #import <QuartzCore/QuartzCore.h>
 #import "MediaViewControllers.h"
+#import "ExtraViewControllers.h"
 #import <objc/runtime.h>
 
 #pragma mark - Chat list cell
@@ -305,7 +306,10 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
   _archive = !_archive;
   self.navigationItem.titleView = [WAUI titleViewWithText:_archive ? WAT(@"Archived") : WAT(@"Chats")];
   [self reload];
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"WAArchiveModeChanged" object:nil];      // the iPad side rail follows
 }
+- (BOOL)archiveMode { return _archive; }
+- (void)setArchiveMode:(BOOL)on { if (on != _archive) [self toggleArchive]; }
 
 - (void)compose {
   UIActionSheet *s = [[UIActionSheet alloc] initWithTitle:nil delegate:self cancelButtonTitle:WAT(@"Cancel") destructiveButtonTitle:nil
@@ -470,6 +474,11 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
   [t deselectRowAtIndexPath:ip animated:YES];
   if ((NSUInteger)ip.row >= [_items count]) return;
+  NSDictionary *e = [_items objectAtIndex:ip.row];
+  WAChat *ch = [[WAStore shared] chatNamed:[e objectForKey:@"name"] create:NO];
+  AppDelegate *ad = (AppDelegate *)[UIApplication sharedApplication].delegate;
+  if (ch && ad.split) { [ad openChat:ch]; return; }                                              // iPad: the chat opens in the big pane on the right
+  if (ch) { WAOfferSystemCall(ch, [[e objectForKey:@"video"] boolValue]); return; }              // iPhone: offer a normal call (or FaceTime) back
   [WAUI alert:WAT(@"Le chiamate vocali e video non sono ancora supportate: richiama dal telefono.")];
 }
 @end

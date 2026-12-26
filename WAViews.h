@@ -21,6 +21,7 @@ NSString *WAClipText(WAMessage *m, NSString *t);
 - (BOOL)reactionHitAtPoint:(CGPoint)p inView:(UIView *)v;
 - (BOOL)avatarHitAtPoint:(CGPoint)p inView:(UIView *)v;       // tap on the sender picture next to a group message
 - (int)tileIndexAtPoint:(CGPoint)p inView:(UIView *)table;     // album tile under a point (table coordinates), or -1
+- (BOOL)toggleGif;                                                // GIF bubble: pause / resume; NO when the animation is not ready
 @end
 
 // Animated "sta scrivendo..." bubble (incoming = left, outgoing = right).

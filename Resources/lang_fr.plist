@@ -1994,5 +1994,75 @@ En touchant « J’accepte » vous déclarez avoir lu et accepté ces conditions
 	<string>Version 1.0.9</string>
 	<key>Versione 1.0.10</key>
 	<string>Version 1.0.10</string>
+	<key>Versione 1.0.11</key>
+	<string>Version 1.0.11</string>
+	<key>iPad: nuova barra laterale con Chat, Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo al posto della barra in basso, in stile iOS 6, con il numero dei messaggi non letti</key>
+	<string>iPad : nouvelle barre latérale avec Discussions, Statuts, Appels, Archivées, Importants, Réglages et Profil à la place de la barre du bas, dans le style iOS 6, avec le nombre de messages non lus</string>
+	<key>iPad: le info del contatto o del gruppo si aprono in una colonna a destra della chat (in verticale scorre sopra la chat); toccando la foto di un partecipante nei gruppi la sua scheda si apre lì</key>
+	<string>iPad : les infos du contact ou du groupe s’ouvrent dans une colonne à droite de la discussion (en portrait elle glisse par-dessus) ; toucher la photo d’un participant d’un groupe y ouvre sa fiche</string>
+	<key>Chiudi</key>
+	<string>Fermer</string>
+	<key>Con stella</key>
+	<string>Importants</string>
+	<key>Chiamate: finché le chiamate WhatsApp non sono supportate, i tasti telefono e video propongono una normale chiamata (o FaceTime) al numero del contatto</key>
+	<string>Appels : tant que les appels WhatsApp ne sont pas pris en charge, les boutons téléphone et vidéo proposent un appel normal (ou FaceTime) au numéro du contact</string>
+	<key>Chiamate WhatsApp non supportate</key>
+	<string>Appels WhatsApp non pris en charge</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Vuoi fare una normale chiamata telefonica a %@?</key>
+	<string>Les appels WhatsApp ne sont pas encore pris en charge. Passer un appel téléphonique normal à %@ ?</string>
+	<key>Le videochiamate WhatsApp non sono ancora supportate. Vuoi provare con FaceTime a %@? Funziona solo se anche l'altra persona usa FaceTime.</key>
+	<string>Les appels vidéo WhatsApp ne sont pas encore pris en charge. Essayer FaceTime avec %@ ? Cela ne fonctionne que si l'autre personne utilise FaceTime.</string>
+	<key>Chiama</key>
+	<string>Appeler</string>
+	<key>Seleziona una chat</key>
+	<string>Sélectionnez une discussion</string>
+	<key>Tocca una chat nella lista a sinistra per leggere e rispondere.</key>
+	<string>Touchez une discussion dans la liste de gauche pour lire et répondre.</string>
+	<key>Le chiamate WhatsApp non sono ancora supportate. Dalla scheda di un contatto puoi fare una normale chiamata o una videochiamata FaceTime.</key>
+	<string>Les appels WhatsApp ne sont pas encore pris en charge. Depuis la fiche d’un contact, vous pouvez passer un appel normal ou un appel vidéo FaceTime.</string>
+	<key>Le chat archiviate non compaiono nella lista principale. Toccane una per aprirla.</key>
+	<string>Les discussions archivées n’apparaissent pas dans la liste principale. Touchez-en une pour l’ouvrir.</string>
+	<key>Tocca un messaggio con la stella nella lista per aprire la sua chat. Per aggiungerne uno, tieni premuto un messaggio e scegli Stella.</key>
+	<string>Touchez un message étoilé dans la liste pour ouvrir sa discussion. Pour en ajouter un, maintenez un message appuyé et choisissez Étoile.</string>
+	<key>Scegli una voce dalla lista a sinistra.</key>
+	<string>Choisissez un élément dans la liste de gauche.</string>
+	<key>Qui trovi il tuo nome, la tua foto e le info del tuo account.</key>
+	<string>Vous trouvez ici votre nom, votre photo et les infos de votre compte.</string>
+	<key>iPad: a destra delle liste Stati, Chiamate, Archiviate, Con stella, Impostazioni e Profilo compare una scheda in stile iOS 6 invece di uno spazio vuoto; nel registro chiamate un tocco su una riga apre la chat (sull'iPhone propone di richiamare)</key>
+	<string>iPad : à droite des listes Statuts, Appels, Archivées, Importants, Réglages et Profil, une carte au style iOS 6 remplace désormais l’espace vide ; dans le journal des appels, toucher une ligne ouvre la discussion (sur iPhone, l’app propose de rappeler)</string>
+	<key>Condividi stati</key>
+	<string>Partager des statuts</string>
+	<key>Condividi foto e testi che spariscono dopo 24 ore.</key>
+	<string>Partagez des photos et des textes qui disparaissent après 24 heures.</string>
+	<key>Stato di testo</key>
+	<string>Statut texte</string>
+	<key>Impossibile riprodurre questo video: guarda il Connection log.</key>
+	<string>Impossible de lire cette vidéo : consultez le Connection log.</string>
+	<key>iPad: la scheda Stati a destra permette di condividere uno stato di testo o una foto con due pulsanti tondi, come WhatsApp Web; la scheda Chiamate usa l'icona del telefono corretta</key>
+	<string>iPad : la carte Statuts à droite permet de partager un statut texte ou une photo avec deux boutons ronds, comme WhatsApp Web ; la carte Appels utilise la bonne icône de téléphone</string>
+	<key>Video e GIF: le GIF ora si ripetono in ciclo; se un video non si riesce a riprodurre compare un avviso e il motivo va nel Connection log</key>
+	<string>Vidéos et GIF : les GIF tournent désormais en boucle ; si une vidéo ne peut pas être lue, une alerte s’affiche et la raison est notée dans le Connection log</string>
+	<key>GIF e video: se il lettore di iOS rifiuta il file ora si prova un lettore di riserva (prima AVPlayer, poi i frame animati); il Connection log riporta codec e motivo dell'errore</key>
+	<string>GIF et vidéos : si le lecteur d’iOS refuse un fichier, un lecteur de secours est maintenant essayé (d’abord AVPlayer, puis des images animées) ; le Connection log indique le codec et la cause de l’erreur</string>
+	<key>Foto e video «visualizza una volta»: quando WhatsApp li invia ai dispositivi collegati si aprono una sola volta; il Connection log mostra cosa è arrivato</key>
+	<string>Photos et vidéos « vue unique » : lorsque WhatsApp les envoie aux appareils associés, elles ne s’ouvrent qu’une fois ; le Connection log montre ce qui est arrivé</string>
+	<key>Messaggio da visualizzare una volta. Controlla il telefono principale.</key>
+	<string>Message à vue unique. Vérifiez le téléphone principal.</string>
+	<key>Reazioni: con il doppio tocco su un messaggio compare la barra delle reazioni con un tasto + per scegliere qualsiasi emoji</key>
+	<string>Réactions : un double toucher sur un message ouvre la barre de réactions avec un bouton + pour choisir n'importe quel emoji</string>
+	<key>GIF: ora si muovono da sole nella bolla, in ciclo; dopo qualche giro si fermano e un tocco le riprende</key>
+	<string>GIF : ils bougent maintenant tout seuls dans la bulle, en boucle ; après quelques tours ils se mettent en pause et un toucher les relance</string>
+	<key>Messaggi «visualizza una volta»: se WhatsApp non li invia ai dispositivi collegati compare il testo «Controlla il telefono principale»</key>
+	<string>Messages « vue unique » : si WhatsApp ne les envoie pas aux appareils associés, le texte « Vérifiez le téléphone principal » s'affiche</string>
+	<key>Stati: il download automatico delle impostazioni ora vale anche per gli stati (prima venivano scaricati sempre, anche con i dati cellulare); gli stati scaduti e i file rimasti vengono eliminati da soli</key>
+	<string>Statuts : le réglage de téléchargement automatique s'applique maintenant aussi aux statuts (avant, ils étaient toujours téléchargés, même en données mobiles) ; les statuts expirés et les fichiers restants sont supprimés automatiquement</string>
+	<key>Dopo aver rimosso WALegacy da Cydia l'app ora risulta davvero disinstallata: il file .ipa si può reinstallare senza l'errore «ApplicationAlreadyInstalled»</key>
+	<string>Après la suppression de WALegacy depuis Cydia, l'app est vraiment désenregistrée : le fichier .ipa peut être réinstallé sans l'erreur « ApplicationAlreadyInstalled »</string>
+	<key>La data o l'ora del dispositivo non sono corrette: correggile in Impostazioni &gt; Generali &gt; Data e ora.</key>
+	<string>La date ou l'heure de l'appareil sont incorrectes : corrigez-les dans Réglages &gt; Général &gt; Date et heure.</string>
+	<key>TLS: certificato del server non accettato (OSStatus %d). Controlla data e ora e che la rete non abbia un proxy o un filtro.</key>
+	<string>TLS : le certificat du serveur n'a pas été accepté (OSStatus %d). Vérifiez la date et l'heure, et que le réseau n'a ni proxy ni filtre.</string>
+	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
+	<string>Erreur TLS (-9807) à la connexion : l'app indique maintenant si la date de l'appareil est fausse et le Connection log montre la chaîne de certificats reçue, pour trouver la cause</string>
 </dict>
 </plist>

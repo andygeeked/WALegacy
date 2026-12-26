@@ -10,8 +10,13 @@
 // Contact / group info screen opened by the (i) button in a chat.
 @interface ContactInfoViewController : UITableViewController
 @property (nonatomic) BOOL writeShortcut;           // opened from a group: the first button writes to this person
+@property (nonatomic) BOOL inPanel;                 // iPad: shown in the right-hand column (adds a Close button)
 - (id)initWithChat:(WAChat *)chat;
 @end
+
+// Calls: WhatsApp calls are not supported yet. Offers a normal phone call (iPhone) or a FaceTime video call to the contact's number;
+// groups, chats without a number and devices without Phone / FaceTime get the old "not supported" notice.
+void WAOfferSystemCall(WAChat *chat, BOOL video);
 
 // Chat wallpaper chooser: 8 built-in backgrounds + photo library. chatId nil = default for every chat.
 @interface WAWallpaperViewController : UITableViewController
