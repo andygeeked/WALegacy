@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css">
 
 </head><body>
+<div id="hny" role="note"><span class="fl">&#10052;</span> Happy holidays from WALegacy <span class="fl">&#10052;</span><button type="button" id="snowbtn" aria-pressed="true" title="Turn the snow on or off">Snow: on</button></div>
 <div id="gnav"><a href="#" title="WALegacy">&#128172;</a><a class="on" href="index.html">Home</a><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#how">How it works</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#download">Download</a><a href="#fixes">Fixes</a><a href="#beta">Feedback</a><a href="#specs">Tech Specs</a><a href="https://github.com/andygeeked/WALegacy">GitHub</a></div>
 <div class="wrap" id="lnav"><h2><img src="img/icon.png" alt="WALegacy app icon">WALegacy</h2>
 <nav><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#specs">Tech Specs</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a class="pill" href="#download">Download</a></nav></div>
@@ -179,5 +180,31 @@ function go(n){n=n%s.length;if(n===i||busy)return;busy=1;var c=s[i],x=s[n];d[i].
  setTimeout(function(){c.className='slide';x.className='slide on pre';void x.offsetWidth;x.className='slide on';i=n;setTimeout(function(){busy=0},900)},850)}
 function run(){clearInterval(t);t=setInterval(function(){go(i+1)},6000)}
 for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0');e.setAttribute('role','button');e.setAttribute('aria-label','Slide '+(k+1));e.onclick=function(){go(k);run()};e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go(k);run()}}})(k);run()})();
+</script>
+<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+(function(){
+  // Seasonal snow: only until 6 January 2027, off for "reduce motion", with a button to switch it off (remembered).
+  var end=new Date(2027,0,7), now=new Date(), bar=document.getElementById('hny'), cv=document.getElementById('snow'), btn=document.getElementById('snowbtn');
+  if(now>=end){ if(bar)bar.parentNode.removeChild(bar); if(cv)cv.parentNode.removeChild(cv); return; }
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var on=!reduce; try{ if(localStorage.getItem('wl_snow')==='off') on=false; }catch(e){}
+  var ctx=cv.getContext&&cv.getContext('2d'), W=0,H=0,flakes=[],raf=0,t0=0;
+  function size(){ var d=Math.min(window.devicePixelRatio||1,2); W=window.innerWidth; H=window.innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+'px'; cv.style.height=H+'px'; ctx.setTransform(d,0,0,d,0,0); }
+  function make(){ var n=W<700?34:70; flakes=[]; for(var i=0;i<n;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1.6+Math.random()*3,v:.5+Math.random()*1.1,s:Math.random()*6.28,w:.4+Math.random()*.9}); }
+  function frame(t){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<flakes.length;i++){ var f=flakes[i]; f.y+=f.v; f.s+=.012*f.w; f.x+=Math.sin(f.s)*.5*f.w;
+      if(f.y>H+6){ f.y=-6; f.x=Math.random()*W; } if(f.x>W+6)f.x=-6; if(f.x<-6)f.x=W+6;
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.2832); ctx.fillStyle='rgba(255,255,255,.95)'; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle='rgba(95,125,175,.75)'; ctx.stroke(); }
+    raf=window.requestAnimationFrame(frame);
+  }
+  function start(){ if(!ctx||raf)return; size(); make(); cv.style.display='block'; raf=window.requestAnimationFrame(frame); }
+  function stop(){ if(raf){ window.cancelAnimationFrame(raf); raf=0; } if(ctx)ctx.clearRect(0,0,W,H); cv.style.display='none'; }
+  function show(){ if(btn){ btn.textContent='Snow: '+(on?'on':'off'); btn.setAttribute('aria-pressed',on?'true':'false'); } }
+  if(btn) btn.onclick=function(){ on=!on; try{ localStorage.setItem('wl_snow',on?'on':'off'); }catch(e){} show(); on?start():stop(); };
+  window.addEventListener('resize',function(){ if(raf){ size(); make(); } });
+  show(); if(on) start(); else cv.style.display='none';
+})();
 </script>
 </body></html>
