@@ -147,11 +147,11 @@ footer .copy{margin-top:16px}
 
 /* real iPhone 5 photo, with the app screenshot composited into its screen */
 .p5{display:block;width:310px;height:auto;flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,0))}
-.slide .ph .p5+.p5{margin-left:-70px;margin-top:56px}
-.feat .ph .p5{width:300px}.feat .ph .p5+.p5{margin-left:-60px;margin-top:50px}
+.slide .ph .hp+.hp{margin-left:-70px;margin-top:56px}
+.feat .ph .p5{width:300px}.feat .ph .hp+.hp{margin-left:-60px;margin-top:50px}
 .dev div{padding:18px 6px;border:1px solid #e4e4e4;border-radius:4px;background:#fafafa}
-@media(max-width:900px){.p5,.feat .ph .p5{width:236px}.slide .ph .p5+.p5{margin-left:-40px;margin-top:40px}}
-@media(max-width:480px){.p5,.feat .ph .p5{width:230px}.slide .ph .p5+.p5,.feat .ph .p5+.p5{display:none}}
+@media(max-width:900px){.p5,.feat .ph .p5{width:236px}.slide .ph .hp+.hp{margin-left:-40px;margin-top:40px}}
+@media(max-width:480px){.p5,.feat .ph .p5{width:230px}.slide .ph .hp+.hp,.feat .ph .hp+.hp{display:none}}
 
 /* works / doesn't work page */
 .page-h{text-align:center;padding:46px 0 10px}
@@ -179,7 +179,7 @@ footer .copy{margin-top:16px}
 .slide h1{left:max(20px,calc(50% - 470px))}
 .slide .ph.r{right:max(20px,calc(50% - 470px))}
 .slide .ph.big{top:70px}.slide .ph.big .p5{width:430px}
-.slide .ph.cut2{right:-150px;top:60px}.slide .ph.cut2 .p5{width:350px}.slide .ph.cut2 .p5+.p5{margin-left:-80px}
+.slide .ph.cut2{right:-150px;top:60px}.slide .ph.cut2 .p5{width:350px}.slide .ph.cut2 .hp+.hp{margin-left:-80px}
 .slide .ph.side{right:-120px;top:50px}.slide .ph.side .p5{width:420px}
 .band{position:relative;overflow:hidden;height:560px;border-bottom:1px solid #e4e4e4}
 .band .wrap{height:100%;display:flex;align-items:center}
@@ -195,7 +195,7 @@ footer .copy{margin-top:16px}
 @media(max-width:900px){
  .slide .ph.r,.slide .ph.cut2,.slide .ph.side,.slide .ph.big{right:auto;top:auto}
  .slide .ph.big .p5,.slide .ph.side .p5,.slide .ph.cut2 .p5{width:236px}
- .slide .ph.cut2 .p5+.p5{margin-left:-40px}
+ .slide .ph.cut2 .hp+.hp{margin-left:-40px}
  .band{height:auto;padding-top:44px}
  .band .wrap{height:auto}
  .band .txt{width:auto;margin:0 auto!important}
@@ -215,8 +215,8 @@ footer .copy{margin-top:16px}
 .slide.on.leaving .ph{opacity:0;transform:translate(55%,12%) rotate(-26deg);transition:transform .85s cubic-bezier(.55,0,.9,.6),opacity .85s ease-in .1s}
 .slide.on.pre h1{opacity:0;transform:translateX(-28px);transition:none}
 .slide.on.pre .ph{opacity:0;transform:translate(45%,38%) rotate(24deg);transition:none}
-.slide.on.pre .ph .p5+.p5{transform:translate(30%,20%) rotate(14deg)}
-.slide.on .ph .p5{transition:transform 1s cubic-bezier(.2,.75,.25,1) .08s}
+.slide.on.pre .ph .hp+.hp{transform:translate(30%,20%) rotate(14deg)}
+.slide.on .ph .hp{transition:transform 1s cubic-bezier(.2,.75,.25,1) .08s}
 /* wide screens: keep the phones close to the text instead of at the far edge */
 .slide .ph.cut2{right:max(-150px,calc(50% - 700px))}
 .slide .ph.side{right:max(-120px,calc(50% - 640px))}
@@ -248,12 +248,3 @@ a:focus-visible,.dots b:focus-visible,.ipd b:focus-visible{outline:2px solid #3b
 
 .bars{display:flex;flex-direction:column;gap:10px;margin-top:18px}.bars img{width:100%;max-width:440px;height:auto;margin:0 auto;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.18)}
 
-/* Happy holidays: slim bar above the nav + falling snow (index.html, until 6 Jan 2027) */
-#hny{margin:0;padding:6px 10px;text-align:center;font-size:12px;letter-spacing:.3px;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.45);
-  background:linear-gradient(#b3272d,#8e1a20);border-bottom:1px solid #5c0f13;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
-#hny .fl{opacity:.9;margin:0 4px}
-#hny button{margin-left:12px;font:11px "Lucida Grande","Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;cursor:pointer;padding:1px 9px;border-radius:10px;
-  border:1px solid rgba(0,0,0,.45);background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.06));text-shadow:0 -1px 0 rgba(0,0,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-#hny button:active{background:rgba(0,0,0,.25)}
-#snow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999}
-@media (prefers-reduced-motion:reduce){#snow{display:none!important}}
