@@ -91,7 +91,9 @@ for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0'
 <div class="btns"><a class="pill big" href="https://github.com/andygeeked/WALegacy/releases">Download from GitHub</a><a class="pill big gray" href="cydia://url/https://cydia.saurik.com/api/share#?source=https://andygeeked.github.io/WALegacy/repo/">Add to Cydia</a><a class="pill big gray" href="https://github.com/andygeeked/WALegacy">View the source</a></div>
 <p class="note"><b>Unofficial.</b> WALegacy is an independent project. It is not made, endorsed or supported by WhatsApp LLC, Meta Platforms, Inc. or Apple Inc. Using an unofficial client may violate WhatsApp&rsquo;s terms and your account could be limited or banned. Use it at your own risk.</p></div></div>
 
-<div id="fixes"><div class="wrap"><h3>Bug fixes</h3><p>What changed after the first public beta. The same list is inside the app, in Settings &rsaquo; News and fixes.</p><div class="fixbox"><h4>Version 1.0.11</h4><ul>
+<div id="fixes"><div class="wrap"><h3>Bug fixes</h3><p>What changed after the first public beta. The same list is inside the app, in Settings &rsaquo; News and fixes.</p><div class="fixbox"><h4>Version 1.0.12</h4><ul>
+<li>TLS error (-9807): on devices whose system lacks the DigiCert root certificates, WALegacy now retries with a copy of the public roots included in the app; if it still fails, it shows which certificates the server sent</li>
+</ul></div><div class="fixbox"><h4>Version 1.0.11</h4><ul>
 <li>iPad: new side bar with Chats, Status, Calls, Archived, Starred, Settings and Profile instead of the bottom bar, in iOS 6 style, with the unread count</li>
 <li>iPad: contact and group info open in a column to the right of the chat (in portrait it slides over the chat); tapping a group member's photo opens their card there</li>
 <li>Calls: until WhatsApp calls are supported, the phone and video buttons offer a normal phone call (or FaceTime) to the contact's number</li>

@@ -2076,5 +2076,9 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>TLS: сертификат сервера не принят (OSStatus %d). Проверьте дату и время, а также нет ли в сети прокси или фильтра.</string>
 	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
 	<string>Ошибка TLS (-9807) при подключении: приложение теперь сообщает, если дата на устройстве неверна, а Connection log показывает полученную цепочку сертификатов, чтобы найти причину</string>
+	<key>Versione 1.0.12</key>
+	<string>Версия 1.0.12</string>
+	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
+	<string>Ошибка TLS (-9807): на устройствах, где в системе нет корневых сертификатов DigiCert, WALegacy теперь повторяет попытку с копией публичных сертификатов из приложения; если всё равно не получается, показывает, какие сертификаты прислал сервер</string>
 </dict>
 </plist>

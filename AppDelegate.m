@@ -267,7 +267,7 @@ static const CGFloat kRailW = 62, kListW = 300, kInfoW = 340;
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 166;
+static const int kWAAppBuild = 167;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {

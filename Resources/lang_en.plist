@@ -1866,5 +1866,9 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>TLS: the server certificate was not accepted (OSStatus %d). Check the date and time, and that the network has no proxy or filter.</string>
 	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
 	<string>TLS error (-9807) when connecting: the app now says if the device date is wrong and the Connection log shows the certificate chain it received, to find the cause</string>
+	<key>Versione 1.0.12</key>
+	<string>Version 1.0.12</string>
+	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
+	<string>TLS error (-9807): on devices whose system lacks the DigiCert root certificates, WALegacy now retries with a copy of the public roots included in the app; if it still fails, it shows which certificates the server sent</string>
 </dict>
 </plist>

@@ -2064,5 +2064,9 @@ En touchant « J’accepte » vous déclarez avoir lu et accepté ces conditions
 	<string>TLS : le certificat du serveur n'a pas été accepté (OSStatus %d). Vérifiez la date et l'heure, et que le réseau n'a ni proxy ni filtre.</string>
 	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
 	<string>Erreur TLS (-9807) à la connexion : l'app indique maintenant si la date de l'appareil est fausse et le Connection log montre la chaîne de certificats reçue, pour trouver la cause</string>
+	<key>Versione 1.0.12</key>
+	<string>Version 1.0.12</string>
+	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
+	<string>Erreur TLS (-9807) : sur les appareils dont le système n'a pas les certificats racine DigiCert, WALegacy réessaie maintenant avec une copie des certificats publics incluse dans l'app ; si cela échoue encore, il indique quels certificats le serveur a envoyés</string>
 </dict>
 </plist>

@@ -2074,5 +2074,9 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>TLS: sunucu sertifikası kabul edilmedi (OSStatus %d). Tarih ve saati, ayrıca ağda proxy veya filtre olup olmadığını kontrol edin.</string>
 	<key>Errore TLS (-9807) all'accesso: l'app ora dice se la data del dispositivo è sbagliata e il Connection log riporta la catena di certificati ricevuta, per capire la causa</key>
 	<string>Bağlanırken TLS hatası (-9807): uygulama artık cihaz tarihi yanlışsa bunu söyler ve Connection log alınan sertifika zincirini gösterir, nedeni bulmak için</string>
+	<key>Versione 1.0.12</key>
+	<string>Sürüm 1.0.12</string>
+	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
+	<string>TLS hatası (-9807): sisteminde DigiCert kök sertifikaları olmayan cihazlarda WALegacy artık uygulamayla gelen genel kök sertifika kopyasıyla yeniden dener; yine de başarısız olursa sunucunun hangi sertifikaları gönderdiğini gösterir</string>
 </dict>
 </plist>

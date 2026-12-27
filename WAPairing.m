@@ -12,6 +12,7 @@
 #import "WAUI.h"
 #import "WAModels.h"
 #import "WAReachability.h"
+#import "WARoots.h"
 #import <Security/Security.h>
 #import <Security/SecureTransport.h>
 #import <CommonCrypto/CommonDigest.h>
@@ -604,11 +605,11 @@ static BOOL WAClockLooksWrong(void) {
   NSDate *built = [f dateFromString:[[NSString stringWithUTF8String:__DATE__] stringByReplacingOccurrencesOfString:@"  " withString:@" "]];
   return built && [[NSDate date] timeIntervalSinceDate:built] < -86400.0;
 }
-// Writes what the server sent to the log (subjects of the chain, evaluation result, device date), so a failure can be told apart:
+// Returns (and logs) what the server sent: subjects of the chain, evaluation result and the device date, so a failure can be told apart:
 // wrong clock, a root certificate missing on an old iOS, or a proxy / filter in the middle.
-static void WALogTrust(SSLContextRef ctx) {
+static NSString *WATrustChain(SSLContextRef ctx) {
   SecTrustRef trust = NULL;
-  if (SSLCopyPeerTrust(ctx, &trust) != noErr || !trust) { LiveLog([NSString stringWithFormat:@"TLS: catena del certificato non disponibile (data dispositivo %@)", [NSDate date]]); return; }
+  if (SSLCopyPeerTrust(ctx, &trust) != noErr || !trust) { LiveLog([NSString stringWithFormat:@"TLS: catena del certificato non disponibile (data dispositivo %@)", [NSDate date]]); return nil; }
   SecTrustResultType r = kSecTrustResultInvalid; SecTrustEvaluate(trust, &r);
   CFIndex n = SecTrustGetCertificateCount(trust); NSMutableString *chain = [NSMutableString string];
   for (CFIndex i = 0; i < n; i++) {
@@ -617,10 +618,47 @@ static void WALogTrust(SSLContextRef ctx) {
   }
   LiveLog([NSString stringWithFormat:@"TLS: catena: %@ (valutazione %d, data dispositivo %@)", chain, (int)r, [NSDate date]]);
   CFRelease(trust);
+  return chain;
 }
+// Second chance for an old iOS whose trust store lacks the root of the server's chain: evaluate again with the bundled public roots as anchors.
+// The system still checks signatures, hostname and dates; a proxy / filter with its own certificate is still rejected.
+static BOOL WATrustWithBundledRoots(SSLContextRef ctx) {
+  SecTrustRef trust = NULL;
+  if (SSLCopyPeerTrust(ctx, &trust) != noErr || !trust) return NO;
+  SecTrustResultType r = kSecTrustResultInvalid; OSStatus st = SecTrustEvaluate(trust, &r);
+  BOOL ok = (st == noErr && (r == kSecTrustResultUnspecified || r == kSecTrustResultProceed));
+  if (!ok) {
+    NSMutableArray *anchors = [NSMutableArray array];
+    for (size_t i = 0; i < sizeof(kWARoots) / sizeof(kWARoots[0]); i++) {
+      CFDataRef der = CFDataCreate(NULL, kWARoots[i].d, kWARoots[i].n);
+      SecCertificateRef c = der ? SecCertificateCreateWithData(NULL, der) : NULL;
+      if (c) { [anchors addObject:(__bridge id)c]; CFRelease(c); }
+      if (der) CFRelease(der);
+    }
+    SecTrustSetAnchorCertificates(trust, (__bridge CFArrayRef)anchors);
+    r = kSecTrustResultInvalid; st = SecTrustEvaluate(trust, &r);
+    ok = (st == noErr && (r == kSecTrustResultUnspecified || r == kSecTrustResultProceed));
+    LiveLog([NSString stringWithFormat:@"TLS: verifica con i certificati radice inclusi: %@ (%d anchor, valutazione %d)", ok ? @"OK" : @"rifiutata", (int)[anchors count], (int)r]);
+  }
+  CFRelease(trust);
+  return ok;
+}
+static BOOL sCertFailed = NO;      // the last connection failed on the certificate (the system rejected the chain)
+static BOOL sNeedRoots = NO;       // this device needs the bundled roots: use them from the first attempt
 
 // Opens TCP + TLS + WebSocket. Returns nil on success or an error text.
 - (NSString *)openSocket {
+  sCertFailed = NO;
+  NSString *e = [self openSocketRoots:sNeedRoots];
+  if (e && sCertFailed && !sNeedRoots) {                       // the system rejected the chain: once more with the bundled public roots
+    [self closeSocket]; sCertFailed = NO;
+    LiveLog(@"TLS: riprovo con i certificati radice inclusi");
+    e = [self openSocketRoots:YES];
+    if (!e) { sNeedRoots = YES; LiveLog(@"TLS: connesso con i certificati radice inclusi (da ora si usano dal primo tentativo)"); }
+  }
+  return e;
+}
+- (NSString *)openSocketRoots:(BOOL)roots {
   struct addrinfo hints, *res = NULL; memset(&hints, 0, sizeof hints); hints.ai_socktype = SOCK_STREAM;
   int gai = getaddrinfo([kHost UTF8String], "443", &hints, &res);
   if (gai != 0 || !res) return WAT(@"DNS non risolto: controlla la connessione.");
@@ -639,12 +677,21 @@ static void WALogTrust(SSLContextRef ctx) {
   SSLSetIOFuncs(_ctx, WAReadCb, WAWriteCb); SSLSetConnection(_ctx, (SSLConnectionRef)(intptr_t)_fd);
   SSLSetPeerDomainName(_ctx, [kHost UTF8String], [kHost length]);
   SSLSetProtocolVersionMax(_ctx, kTLSProtocol12);
-  OSStatus hs; int tries = 0; do { hs = SSLHandshake(_ctx); } while (hs == errSSLWouldBlock && ++tries < 3);
+  if (roots) SSLSetSessionOption(_ctx, kSSLSessionOptionBreakOnServerAuth, true);          // we judge the server's chain ourselves
+  OSStatus hs; int tries = 0;
+  for (;;) {
+    hs = SSLHandshake(_ctx);
+    if (hs == errSSLServerAuthCompleted && roots) { if (WATrustWithBundledRoots(_ctx)) continue; hs = errSSLXCertChainInvalid; break; }
+    if (hs == errSSLWouldBlock && ++tries < 3) continue;
+    break;
+  }
   if (hs != noErr && WAIsCertError(hs)) {
-    WALogTrust(_ctx); BOOL clk = WAClockLooksWrong();
+    sCertFailed = YES;
+    NSString *chain = WATrustChain(_ctx); BOOL clk = WAClockLooksWrong();
     LiveLog([NSString stringWithFormat:@"TLS: certificato non accettato (OSStatus %d), orologio %@", (int)hs, clk ? @"SBAGLIATO" : @"plausibile"]);
     if (clk) return WAT(@"La data o l'ora del dispositivo non sono corrette: correggile in Impostazioni > Generali > Data e ora.");
-    return [NSString stringWithFormat:WAT(@"TLS: certificato del server non accettato (OSStatus %d). Controlla data e ora e che la rete non abbia un proxy o un filtro."), (int)hs];
+    NSString *msg = [NSString stringWithFormat:WAT(@"TLS: certificato del server non accettato (OSStatus %d). Controlla data e ora e che la rete non abbia un proxy o un filtro."), (int)hs];
+    return [chain length] ? [msg stringByAppendingFormat:@"\n(%@)", chain] : msg;
   }
   if (hs != noErr) return [NSString stringWithFormat:WAT(@"TLS: handshake fallito (OSStatus %d)."), (int)hs];
   uint8_t kraw[16]; RandBytes(kraw, 16); char k64[40]; size_t kl = wa_base64_encode(kraw, 16, k64); k64[kl] = 0;
@@ -956,7 +1003,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #166");
+  LiveLog(@"build #167");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
