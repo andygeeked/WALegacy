@@ -217,6 +217,7 @@ typedef void (^WAContactsBlock)(NSArray *contacts);
 @property (nonatomic, copy) NSString *sid;                 // WhatsApp id of the status (for replies)
 @property (nonatomic, copy) NSString *phone;               // digits of the poster
 @property (nonatomic, copy) NSString *videoPath;           // full path of the video file (video statuses); image = poster frame
+@property (nonatomic, strong) NSDictionary *mediaInfo;       // "online" status: how to fetch the photo/video when it is opened (nothing is downloaded or kept on disk before that)
 @end
 
 @interface WAStatusStore : NSObject
@@ -231,6 +232,7 @@ typedef void (^WAContactsBlock)(NSArray *contacts);
 - (void)deleteStatus:(WAStatus *)s;   // removes the item and its file
 - (void)addFromName:(NSString *)name image:(UIImage *)img caption:(NSString *)cap date:(NSDate *)d sid:(NSString *)sid phone:(NSString *)phone;
 - (void)addFromName:(NSString *)name image:(UIImage *)img caption:(NSString *)cap date:(NSDate *)d sid:(NSString *)sid phone:(NSString *)phone video:(NSString *)videoPath;
+- (void)addOnlineFromName:(NSString *)name thumb:(UIImage *)thumb caption:(NSString *)cap date:(NSDate *)d sid:(NSString *)sid phone:(NSString *)phone media:(NSDictionary *)media;   // listed at once, the media is fetched when opened
 - (void)addFromName:(NSString *)name image:(UIImage *)img caption:(NSString *)cap date:(NSDate *)d;   // a contact's status (received)
 @end
 
@@ -244,6 +246,7 @@ typedef void (^WAContactsBlock)(NSArray *contacts);
 
 @interface WASounds : NSObject
 + (void)playIncomingInOpenChat:(BOOL)open;     // soft pop inside the open chat, two-note chime for other chats (synthesised, no audio files)
++ (void)playVoice:(int)ev;     // voice-note sounds (synthesised): 0 start, 1 sent, 2 cancelled; follows the "In-app sounds" switch
 @end
 
 // Pop-up shown on top of the current screen when another chat writes while a conversation is open.

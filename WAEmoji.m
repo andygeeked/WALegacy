@@ -1,5 +1,6 @@
 // Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAEmoji.h"
+#import "WAUI.h"
 
 static NSString *CP(uint32_t cp) {
   return [[NSString alloc] initWithBytes:&cp length:4 encoding:NSUTF32LittleEndianStringEncoding];
@@ -52,7 +53,7 @@ static NSString *const kRecentsKey = @"WAEmojiRecents";
   self = [super initWithFrame:CGRectMake(0, 0, w, h)];
   if (self) {
     _w = w; _cat = 1;
-    self.backgroundColor = [UIColor colorWithRed:0.82 green:0.84 blue:0.87 alpha:1];
+    self.backgroundColor = [WAUI flatTheme] ? [WAUI flatBar] : [UIColor colorWithRed:0.82 green:0.84 blue:0.87 alpha:1];
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _grid = [[UIScrollView alloc] initWithFrame:CGRectMake(0, 0, w, h - 40)];
     _grid.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
@@ -60,7 +61,7 @@ static NSString *const kRecentsKey = @"WAEmojiRecents";
     [self addSubview:_grid];
     _tabs = [[UIView alloc] initWithFrame:CGRectMake(0, h - 40, w, 40)];
     _tabs.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
-    _tabs.backgroundColor = [UIColor colorWithRed:0.66 green:0.69 blue:0.74 alpha:1];
+    _tabs.backgroundColor = [WAUI flatTheme] ? [WAUI flatField] : [UIColor colorWithRed:0.66 green:0.69 blue:0.74 alpha:1];
     [self addSubview:_tabs];
     _tabButtons = [NSMutableArray array];
     const uint32_t icons[8] = {0x1F551, 0x1F604, 0x1F44D, 0x1F33B, 0x1F3C0, 0x1F4A1, 0x1F697, 0x2764};
@@ -74,7 +75,7 @@ static NSString *const kRecentsKey = @"WAEmojiRecents";
     }
     UIButton *del = [UIButton buttonWithType:UIButtonTypeCustom];
     del.tag = 99; [del setTitle:@"⌫" forState:UIControlStateNormal]; del.titleLabel.font = [UIFont boldSystemFontOfSize:22];
-    [del setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    [del setTitleColor:[WAUI flatTheme] ? [WAUI flatBlue] : [UIColor whiteColor] forState:UIControlStateNormal];
     [del addTarget:self action:@selector(del) forControlEvents:UIControlEventTouchUpInside];
     del.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
     [_tabs addSubview:del];

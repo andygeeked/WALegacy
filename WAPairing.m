@@ -1003,7 +1003,7 @@ static NSString *Str(NSData *d) { return d ? [[NSString alloc] initWithData:d en
   { NSString *pn = [WAContacts pushNameForPhone:UserOf(_jid)]; NSMutableDictionary *pa = [NSMutableDictionary dictionaryWithObject:@"available" forKey:@"type"]; if ([pn length]) [pa setObject:pn forKey:@"name"];
     [self sendNode:[WABinary node:@"presence" attrs:pa content:nil]]; }
   dispatch_async(dispatch_get_main_queue(), ^{ NSDictionary *all = [[NSUserDefaults standardUserDefaults] dictionaryRepresentation]; for (NSString *k in all) if ([k hasPrefix:@"wa_online_"] && [[all objectForKey:k] boolValue]) [self subscribePresenceOf:[k substringFromIndex:10]]; });
-  LiveLog(@"build #167");
+  LiveLog(@"build #174");
   LiveLog(@"inviato: active + richiesta conteggio prekey");
   [self fetchAllGroups];
   [self queueMissingPictures];
@@ -2285,6 +2285,16 @@ static BOOL WAStatusAutoDownloadOK(void) {
   NSDictionary *media = ParseMedia(pt, 0);
   NSString *sid = Attr(node, @"id"), *sph = own ? nil : ResolvePhone(addr, pn);
   if (!own) LiveLog([NSString stringWithFormat:@"stato ricevuto da %@ (%@)", who, media ? [media objectForKey:@"kind"] : @"testo"]);
+  if (media && !own && ([[media objectForKey:@"kind"] isEqualToString:@"image"] || [[media objectForKey:@"kind"] isEqualToString:@"video"])) {     // online statuses: listed now, fetched only when opened (nothing is downloaded or stored)
+    NSString *cap = [media objectForKey:@"caption"]; NSData *thd = [media objectForKey:@"thumb"];
+    dispatch_async(dispatch_get_main_queue(), ^{
+      UIImage *th = [thd length] ? [UIImage imageWithData:thd] : nil;
+      if (!th) { UIGraphicsBeginImageContext(CGSizeMake(90, 120)); [[UIColor colorWithWhite:0.12 alpha:1] setFill]; UIRectFill(CGRectMake(0, 0, 90, 120)); th = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext(); }
+      [[WAStatusStore shared] addOnlineFromName:who thumb:th caption:cap date:when sid:sid phone:sph media:media];
+    });
+    LiveLog([NSString stringWithFormat:@"stato di %@ elencato (si scarica quando lo apri)", who]);
+    return;
+  }
   if (media && !own && !WAStatusAutoDownloadOK() && ([[media objectForKey:@"kind"] isEqualToString:@"image"] || [[media objectForKey:@"kind"] isEqualToString:@"video"])) { LiveLog(@"stato: download automatico disattivato per questa rete, salto"); return; }
   if ([[media objectForKey:@"kind"] isEqualToString:@"image"]) {
     NSString *cap = [media objectForKey:@"caption"];
@@ -2501,7 +2511,8 @@ static NSData *Inflate(NSData *in) {
     [msgs sortUsingComparator:^NSComparisonResult(id a, id b) { return [[a objectForKey:@"ts"] compare:[b objectForKey:@"ts"]]; }];
     if ([msgs count] > 40) [msgs removeObjectsInRange:NSMakeRange(0, [msgs count] - 40)];
     total += (int)[msgs count];
-    [convs addObject:[NSDictionary dictionaryWithObjectsAndKeys:jid, @"jid", (name ? name : @""), @"name", msgs, @"msgs", nil]];
+    uint64_t arch = 0; PBGetUInt(cv, 16, &arch);                           // Conversation.archived: chats (and groups) archived on the phone
+    [convs addObject:[NSDictionary dictionaryWithObjectsAndKeys:jid, @"jid", (name ? name : @""), @"name", msgs, @"msgs", [NSNumber numberWithBool:arch != 0], @"arch", nil]];
   } return YES; });
   LiveLog([NSString stringWithFormat:@"cronologia: %lu chat, %d messaggi da importare (%d senza numero)", (unsigned long)[convs count], total, skipped]);
   sHistMediaBudget = 0;   // lighter during the first sync (crash safety on 256 MB devices)
@@ -2518,6 +2529,7 @@ static NSData *Inflate(NSData *in) {
       NSString *jid = [cv objectForKey:@"jid"]; BOOL grp = [jid rangeOfString:@"@g.us"].location != NSNotFound;
       WAChat *c = grp ? [[WAStore shared] chatForGroupJid:jid create:YES] : [[WAStore shared] chatForPhone:UserOf(jid) create:YES];
       if (grp && [[cv objectForKey:@"name"] length]) c.name = [cv objectForKey:@"name"];
+      if ([[cv objectForKey:@"arch"] boolValue] && ![c.messages count]) c.archived = YES;   // only a chat seen for the first time: never undo what the user chose here
       NSMutableSet *have = [NSMutableSet set];                      // merge: several chunks (recent + full) carry the same chat
       for (WAMessage *x in c.messages) { if ([x.msgId length]) [have addObject:x.msgId]; if (x.text) [have addObject:[NSString stringWithFormat:@"%d|%@", (int)(uint32_t)[x.date timeIntervalSince1970], x.text]]; }
       BOOL added = NO;

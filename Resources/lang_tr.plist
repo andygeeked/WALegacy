@@ -2078,5 +2078,71 @@ WALegacy resmi olmayan, bağımsız ve ücretsiz bir uygulamadır. WhatsApp LLC 
 	<string>Sürüm 1.0.12</string>
 	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
 	<string>TLS hatası (-9807): sisteminde DigiCert kök sertifikaları olmayan cihazlarda WALegacy artık uygulamayla gelen genel kök sertifika kopyasıyla yeniden dener; yine de başarısız olursa sunucunun hangi sertifikaları gönderdiğini gösterir</string>
+	<key>Versione 1.1.0</key>
+	<string>Sürüm 1.1.0</string>
+	<key>Tema</key>
+	<string>Tema</string>
+	<key>Tema dell'app</key>
+	<string>Uygulama teması</string>
+	<key>Chiudi e riapri WALegacy per applicare il tema a tutte le schermate.</key>
+	<string>Temayı tüm ekranlara uygulamak için WALegacy'yi kapatıp yeniden açın.</string>
+	<key>Scegli l'aspetto dell'app (puoi cambiarlo dopo nelle impostazioni)</key>
+	<string>Uygulamanın görünümünü seçin (sonra Ayarlar'dan değiştirebilirsiniz)</string>
+	<key>Notifiche: il servizio in background ora è incluso nel pacchetto (non serve installarlo a parte) e risveglia l'app anche quando iOS l'ha sospesa; si ferma con l'interruttore "Resta attiva in background"</key>
+	<string>Bildirimler: arka plan hizmeti artık pakete dahil (ayrı kurulum gerekmez) ve iOS uygulamayı askıya aldığında onu uyandırır; "Arka planda etkin kal" anahtarıyla durdurulur</string>
+	<key>Icona dell'app con gli angoli arrotondati anche quando WALegacy è installata da Cydia (prima poteva comparire quadrata nella schermata Home)</key>
+	<string>Uygulama simgesi, WALegacy Cydia'dan kurulduğunda da yuvarlak köşeli (daha önce Ana ekranda kare görünebiliyordu)</string>
+	<key>Buon 2027!</key>
+	<string>Mutlu 2027!</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale. Vuoi usare il nuovo tema iOS 7 o restare su iOS 6? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy'nin iOS 7 tarzında, modern ve sade yeni bir teması var. Yeni iOS 7 temasını kullanmak mı yoksa iOS 6'da kalmak mı istersin? İstediğin zaman Ayarlar &gt; Görünüm &gt; Tema bölümünden değiştirebilirsin.</string>
+	<key>Resta su iOS 6</key>
+	<string>iOS 6'da kal</string>
+	<key>Prova il tema iOS 7</key>
+	<string>iOS 7 temasını dene</string>
+	<key>Per applicare il tema WALegacy deve riavviarsi. Chiuderla ora? Poi riaprila.</key>
+	<string>Temayı uygulamak için WALegacy'nin yeniden başlaması gerekir. Şimdi kapatılsın mı? Sonra tekrar aç.</string>
+	<key>Chiudi ora</key>
+	<string>Şimdi kapat</string>
+	<key>Nuovo tema iOS 7, moderno e minimale: barre bianche, icone piatte, avatar tondi, bolle verdi e bianche e barra di scrittura piatta. All'avvio l'app ti chiede se usarlo o restare su iOS 6; puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema (l'app si chiude e al riavvio applica il tema)</key>
+	<string>Yeni iOS 7 teması, modern ve sade: beyaz çubuklar, düz simgeler, yuvarlak avatarlar, yeşil ve beyaz balonlar ve düz mesaj çubuğu. Uygulama açılırken kullanmak mı yoksa iOS 6'da kalmak mı istediğini sorar; istediğin zaman Ayarlar &gt; Görünüm &gt; Tema bölümünden değiştirebilirsin (uygulama kapanır ve tekrar açınca temayı uygular)</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy'nin iOS 7 tarzında, modern ve sade, açık veya koyu yeni bir teması var. Hangisini kullanmak istersin? İstediğin zaman Ayarlar &gt; Görünüm &gt; Tema bölümünden değiştirebilirsin.</string>
+	<key>iOS 7 chiaro</key>
+	<string>iOS 7 açık</string>
+	<key>iOS 7 scuro</key>
+	<string>iOS 7 koyu</string>
+	<key>Quadrate</key>
+	<string>Köşeli</string>
+	<key>Stato non disponibile</key>
+	<string>Durum kullanılamıyor</string>
+	<key>Tema iOS 7 scuro: oltre a quello chiaro c'è la versione scura, da scegliere all'avvio o in Impostazioni &gt; Aspetto &gt; Tema; barra laterale, pannelli, pagina QR e sincronizzazione sono ora piatti e il testo delle barre è nitido</key>
+	<string>Koyu iOS 7 teması: açık temanın yanında artık koyu sürüm de var; açılışta veya Ayarlar &gt; Görünüm &gt; Tema bölümünden seçilir; kenar çubuğu, paneller, QR sayfası ve eşitleme artık düz ve çubuklardaki yazı net</string>
+	<key>Tema iOS 7: nella scelta delle bolle ora si vedono Classico, Rotonde e Quadrate e quella attiva è selezionata</key>
+	<string>iOS 7 teması: balon stili seçiminde artık Klasik, Yuvarlak ve Köşeli görünüyor ve etkin olan seçili</string>
+	<key>Stati online: i nuovi stati compaiono subito, ma foto e video si scaricano solo quando li apri e non restano sul dispositivo; il video parte da solo, poi passa al successivo e alla fine torni al menu Stati</key>
+	<string>Çevrimiçi durumlar: yeni durumlar hemen görünür, ama fotoğraflar ve videolar yalnızca açtığında indirilir ve cihazda kalmaz; video kendiliğinden başlar, sonra sıradakine geçer ve sonunda Durumlar menüsüne dönersin</string>
+	<key>Chat e gruppi archiviati sul telefono: ora compaiono anche nell'app dopo la prima sincronizzazione</key>
+	<string>Telefonda arşivlenen sohbetler ve gruplar artık ilk senkronizasyondan sonra uygulamada da görünüyor</string>
+	<key>Tema iOS 7: testo nitido nelle barre e nei pulsanti (Tutte, Non lette, Gruppi, Modifica e titoli dei pannelli), icone moderne nelle Impostazioni, righe scure corrette nel tema scuro e ombre morbide sulle schede del tema chiaro</key>
+	<string>iOS 7 teması: çubuklarda ve düğmelerde (Tümü, Okunmamış, Gruplar, Düzenle ve panel başlıkları) net metin, Ayarlar'da modern simgeler, koyu temada düzeltilen koyu satırlar ve açık temanın kartlarında yumuşak gölgeler</string>
+	<key>Note vocali: nuovo design piatto della barra di registrazione nel tema iOS 7, animazioni più fluide e il testo "Rilascia per eliminare" non si sovrappone più al timer</key>
+	<string>Sesli mesajlar: iOS 7 temasında kayıt çubuğunun yeni düz tasarımı, daha akıcı animasyonlar ve "Silmek için bırak" yazısı artık zamanlayıcının üzerine binmiyor</string>
+	<key>Note vocali: suoni all'inizio della registrazione, all'invio e all'annullamento (si spengono con l'interruttore "Suoni in-app")</key>
+	<string>Sesli mesajlar: kayıt başlarken, gönderirken ve iptal ederken sesler ("Uygulama içi sesler" anahtarıyla kapatılır)</string>
+	<key>Sfondo chat: 14 nuovi sfondi doodle, 7 per iPhone e 7 per iPad, nella sezione Doodle</key>
+	<string>Sohbet duvar kağıdı: 14 yeni doodle duvar kağıdı, 7'si iPhone, 7'si iPad için, Doodle bölümünde</string>
+	<key>Icona dell'app con gli angoli più tondi, come le icone di iOS 7</key>
+	<string>Uygulama simgesi daha yuvarlak köşelerle, iOS 7 simgeleri gibi</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. È ancora in beta: non tutte le schermate sono complete. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy'nin iOS 7 tarzında yeni bir teması var: modern ve minimal, açık veya koyu. Henüz beta aşamasında: tüm ekranlar tamamlanmadı. Hangisini kullanmak istersin? İstediğin zaman Ayarlar &gt; Görünüm &gt; Tema bölümünden değiştirebilirsin.</string>
+	<key>Tema dell'app (il tema iOS 7 è ancora in beta)</key>
+	<string>Uygulama teması (iOS 7 teması henüz beta aşamasında)</string>
+	<key>Tema iOS 7 (beta): nuove icone minimal nella barra in basso e nella barra laterale dell'iPad, a linea sottile da spente e piene e blu da selezionate</key>
+	<string>iOS 7 teması (beta): alt çubukta ve iPad yan çubuğunda yeni minimal simgeler; seçili değilken ince çizgili, seçilince dolu ve mavi</string>
+	<key>Video: il riquadro del video inviato ora ha le stesse proporzioni del filmato, senza bordi o riquadri sbagliati con i video in verticale</key>
+	<string>Video: gönderilen videonun kutusu artık klibin oranlarıyla aynı; dikey videolarda yanlış kenarlık veya kutu kalmadı</string>
+	<key>Sfondi chat: gli sfondi predefiniti creati nell'app sono stati sostituiti con i nuovi doodle, scelti in automatico per iPhone e iPad e per tema chiaro o scuro</key>
+	<string>Sohbet duvar kağıtları: uygulamada yapılan varsayılan duvar kağıtları yeni doodle'larla değiştirildi; iPhone, iPad ve açık veya koyu tema için otomatik seçilir</string>
 </dict>
 </plist>

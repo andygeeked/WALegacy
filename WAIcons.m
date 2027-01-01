@@ -1,5 +1,6 @@
 // Copyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved.
 #import "WAIcons.h"
+#import "WAUI.h"
 #import <QuartzCore/QuartzCore.h>
 
 #define RGBA(r,g,b,a) [UIColor colorWithRed:(r)/255.0 green:(g)/255.0 blue:(b)/255.0 alpha:(a)]
@@ -107,6 +108,81 @@ static BOOL ArtHandset(CGFloat sz, UIColor *col) {
     else { CGContextMoveToPoint(c, 2, 7); CGContextAddLineToPoint(c, 6, 7); CGContextAddLineToPoint(c, 10.5, 3); CGContextAddLineToPoint(c, 10.5, 15); CGContextAddLineToPoint(c, 6, 11); CGContextAddLineToPoint(c, 2, 11); CGContextClosePath(c); CGContextFillPath(c);
       CGContextSetLineWidth(c, 1.8); CGContextAddArc(c, 11, 9, 4, (CGFloat)(-0.3 * M_PI), (CGFloat)(0.3 * M_PI), 0); CGContextStrokePath(c); }
   });
+}
+
+// iOS 7 theme: flat rounded tile in a solid colour with a simple white glyph.
++ (UIImage *)settingsIcon:(int)which {
+  if (![WAUI flatTheme]) return [self rowIcon:which];
+  static NSMutableDictionary *cache = nil; if (!cache) cache = [NSMutableDictionary dictionary];
+  NSNumber *key = [NSNumber numberWithInt:which]; UIImage *hit = [cache objectForKey:key]; if (hit) return hit;
+  UIColor *col;
+  switch (which) {
+    case 0: col = RGBA(0, 122, 255, 1); break;      // about: blue
+    case 1: col = RGBA(52, 199, 89, 1); break;      // chats: green
+    case 2: col = RGBA(255, 149, 0, 1); break;      // sync: orange
+    case 3: col = RGBA(90, 200, 250, 1); break;     // cloud: sky
+    case 6: case 16: col = RGBA(175, 82, 222, 1); break;   // media / appearance: purple
+    case 11: col = RGBA(88, 86, 214, 1); break;     // linked devices: indigo
+    case 12: col = RGBA(255, 45, 85, 1); break;     // news: pink
+    case 13: col = RGBA(48, 176, 199, 1); break;    // about and licenses: teal
+    case 14: col = RGBA(255, 204, 0, 1); break;     // starred: yellow
+    case 17: col = RGBA(255, 59, 48, 1); break;     // disconnect: red
+    default: col = RGBA(142, 142, 147, 1); break;   // log and the rest: grey
+  }
+  UIImage *im = Draw(CGSizeMake(29, 29), ^(CGContextRef c) {
+    CGFloat S = 29;
+    [col setFill]; [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, S, S) cornerRadius:6.5f] fill];
+    UIColor *w = [UIColor whiteColor]; [w setFill]; [w setStroke]; CGContextSetLineWidth(c, 1.9f); CGContextSetLineCap(c, kCGLineCapRound); CGContextSetLineJoin(c, kCGLineJoinRound);
+    switch (which) {
+      case 0: {                                                                                  // i in a circle
+        CGContextStrokeEllipseInRect(c, CGRectMake(5.5f, 5.5f, 18, 18));
+        CGContextFillEllipseInRect(c, CGRectMake(13.3f, 9.2f, 2.4f, 2.4f)); CGContextFillRect(c, CGRectMake(13.4f, 13, 2.2f, 7)); break; }
+      case 1: {                                                                                  // speech bubble
+        CGContextFillEllipseInRect(c, CGRectMake(5, 6, 19, 14.5f));
+        CGContextMoveToPoint(c, 8.5f, 17.5f); CGContextAddLineToPoint(c, 6.5f, 23.5f); CGContextAddLineToPoint(c, 14, 19.5f); CGContextFillPath(c); break; }
+      case 2: {                                                                                  // circular arrows
+        CGContextSetLineWidth(c, 2.2f);
+        CGContextAddArc(c, 14.5f, 14.5f, 6.6f, (CGFloat)(-0.15 * M_PI), (CGFloat)(0.78 * M_PI), 0); CGContextStrokePath(c);
+        CGContextAddArc(c, 14.5f, 14.5f, 6.6f, (CGFloat)(0.85 * M_PI), (CGFloat)(1.78 * M_PI), 0); CGContextStrokePath(c);
+        CGContextMoveToPoint(c, 23.3f, 9); CGContextAddLineToPoint(c, 22.8f, 16.5f); CGContextAddLineToPoint(c, 16.6f, 12.5f); CGContextFillPath(c);
+        CGContextMoveToPoint(c, 5.7f, 20); CGContextAddLineToPoint(c, 6.2f, 12.5f); CGContextAddLineToPoint(c, 12.4f, 16.5f); CGContextFillPath(c); break; }
+      case 3: {                                                                                  // cloud
+        CGContextFillEllipseInRect(c, CGRectMake(5, 13, 9, 9)); CGContextFillEllipseInRect(c, CGRectMake(8.5f, 7, 11.5f, 11.5f));
+        CGContextFillEllipseInRect(c, CGRectMake(14.5f, 11.5f, 10, 10)); CGContextFillRect(c, CGRectMake(9.5f, 14.5f, 10.5f, 7)); break; }
+      case 16: case 6: {                                                                         // picture: frame, sun, hills
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(5.5f, 7.5f, 18, 14) cornerRadius:2.5f] stroke];
+        CGContextFillEllipseInRect(c, CGRectMake(16, 10.5f, 4, 4));
+        CGContextMoveToPoint(c, 6.5f, 20.5f); CGContextAddLineToPoint(c, 12, 14.5f); CGContextAddLineToPoint(c, 15.5f, 18.5f); CGContextAddLineToPoint(c, 18, 16); CGContextAddLineToPoint(c, 22.5f, 20.5f); CGContextClosePath(c); CGContextFillPath(c); break; }
+      case 11: {                                                                                 // screen and phone
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(9, 7, 16, 12) cornerRadius:2] stroke];
+        CGContextFillRect(c, CGRectMake(14, 19.5f, 6, 1.6f));
+        [col setFill]; [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(3.5f, 11.5f, 9.5f, 14.5f) cornerRadius:2.2f] fill];
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(3.5f, 11.5f, 9.5f, 14.5f) cornerRadius:2.2f] stroke]; break; }
+      case 12: {                                                                                 // gift
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(6.5f, 12.5f, 16, 10.5f) cornerRadius:1.5f] fill];
+        CGContextFillRect(c, CGRectMake(5.5f, 9.5f, 18, 4));
+        [col setFill]; CGContextFillRect(c, CGRectMake(13.4f, 9.5f, 2.2f, 13.5f)); [w setFill];
+        CGContextStrokeEllipseInRect(c, CGRectMake(8.5f, 4.5f, 5.5f, 5)); CGContextStrokeEllipseInRect(c, CGRectMake(15, 4.5f, 5.5f, 5)); break; }
+      case 13: {                                                                                 // document with lines
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(7.5f, 5.5f, 14, 18) cornerRadius:2.5f] stroke];
+        CGContextSetLineWidth(c, 1.6f);
+        CGContextMoveToPoint(c, 11, 11); CGContextAddLineToPoint(c, 18, 11); CGContextMoveToPoint(c, 11, 14.5f); CGContextAddLineToPoint(c, 18, 14.5f); CGContextMoveToPoint(c, 11, 18); CGContextAddLineToPoint(c, 15.5f, 18); CGContextStrokePath(c); break; }
+      case 14: {                                                                                 // star
+        UIBezierPath *st = [UIBezierPath bezierPath];
+        for (int i = 0; i < 10; i++) { CGFloat a = (CGFloat)(-M_PI / 2 + i * M_PI / 5), r = (i % 2 == 0) ? 9.4f : 4.1f; CGPoint pt = CGPointMake(14.5f + r * cosf(a), 15.2f + r * sinf(a)); if (i == 0) [st moveToPoint:pt]; else [st addLineToPoint:pt]; }
+        [st closePath]; [st fill]; break; }
+      case 17: {                                                                                 // power
+        CGContextSetLineWidth(c, 2.2f);
+        CGContextAddArc(c, 14.5f, 15.2f, 7, (CGFloat)(-0.3 * M_PI), (CGFloat)(1.3 * M_PI), 0); CGContextStrokePath(c);
+        CGContextMoveToPoint(c, 14.5f, 6); CGContextAddLineToPoint(c, 14.5f, 14.5f); CGContextStrokePath(c); break; }
+      case 9: {                                                                                  // log: list of lines
+        CGContextSetLineWidth(c, 2);
+        int r; for (r = 0; r < 3; r++) { CGFloat y = 9.5f + r * 5; CGContextFillEllipseInRect(c, CGRectMake(6, y - 1.1f, 2.2f, 2.2f)); CGContextMoveToPoint(c, 11, y); CGContextAddLineToPoint(c, 23, y); CGContextStrokePath(c); } break; }
+      default: { CGContextFillEllipseInRect(c, CGRectMake(12.4f, 7.5f, 4.2f, 4.2f)); CGContextFillRect(c, CGRectMake(12.5f, 13, 4, 9)); break; }
+    }
+  });
+  [cache setObject:im forKey:key];
+  return im;
 }
 
 + (UIImage *)rowIcon:(int)which {

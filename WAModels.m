@@ -1050,6 +1050,7 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
     s.name = [d objectForKey:@"name"] ? [d objectForKey:@"name"] : WAT(@"Tu"); s.caption = [d objectForKey:@"cap"];
     s.mine = [[d objectForKey:@"mine"] boolValue] || [s.name isEqualToString:WAT(@"Tu")]; s.date = dt; s.path = p; s.image = img; s.viewed = s.mine || [[d objectForKey:@"viewed"] boolValue];
     s.sid = [d objectForKey:@"sid"]; s.phone = [d objectForKey:@"ph"];
+    { id mi = [d objectForKey:@"mi"]; if ([mi isKindOfClass:[NSDictionary class]]) s.mediaInfo = mi; }
     if ([[d objectForKey:@"vp"] length]) s.videoPath = [[WASettings documentsPath] stringByAppendingPathComponent:[d objectForKey:@"vp"]];
     [self.items addObject:s];
   }
@@ -1059,6 +1060,8 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
 // Deletes status files (photos, videos) that no item points to any more: left behind by older versions or by a status that was never saved.
 - (void)sweepOrphans {
   NSFileManager *fm = [NSFileManager defaultManager]; NSString *dir = [WASettings documentsPath];
+  { NSString *td = NSTemporaryDirectory();                                       // videos streamed to look at a status live only here, and only while it is open
+    for (NSString *tf in [fm contentsOfDirectoryAtPath:td error:nil]) if ([tf hasPrefix:@"walegacy_status_"]) [fm removeItemAtPath:[td stringByAppendingPathComponent:tf] error:NULL]; }
   NSMutableSet *keep = [NSMutableSet set];
   for (WAStatus *s in self.items) { if (s.path) [keep addObject:[s.path lastPathComponent]]; if (s.videoPath) [keep addObject:[s.videoPath lastPathComponent]]; }
   NSInteger gone = 0;
@@ -1076,7 +1079,9 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
 }
 - (void)persist {
   NSMutableArray *a = [NSMutableArray array];
-  for (WAStatus *s in self.items) if (s.path) [a addObject:[NSDictionary dictionaryWithObjectsAndKeys:s.path, @"path", s.date, @"date", (s.name ? s.name : WAT(@"Tu")), @"name", (s.caption ? s.caption : @""), @"cap", [NSNumber numberWithBool:s.mine], @"mine", [NSNumber numberWithBool:s.viewed], @"viewed", (s.sid ? s.sid : @""), @"sid", (s.phone ? s.phone : @""), @"ph", (s.videoPath ? [s.videoPath lastPathComponent] : @""), @"vp", nil]];
+  for (WAStatus *s in self.items) if (s.path) { NSMutableDictionary *pd = [NSMutableDictionary dictionaryWithObjectsAndKeys:s.path, @"path", s.date, @"date", (s.name ? s.name : WAT(@"Tu")), @"name", (s.caption ? s.caption : @""), @"cap", [NSNumber numberWithBool:s.mine], @"mine", [NSNumber numberWithBool:s.viewed], @"viewed", (s.sid ? s.sid : @""), @"sid", (s.phone ? s.phone : @""), @"ph", (s.videoPath ? [s.videoPath lastPathComponent] : @""), @"vp", nil];
+    if ([s.mediaInfo count]) [pd setObject:s.mediaInfo forKey:@"mi"];
+    [a addObject:pd]; }
   [[NSUserDefaults standardUserDefaults] setObject:a forKey:@"myStatuses"];
   [[NSUserDefaults standardUserDefaults] synchronize];
 }
@@ -1110,6 +1115,24 @@ static NSString *const kWASessionOldFallback = @"waSessionFallback";   // plaint
   [UIImageJPEGRepresentation(img, 0.8) writeToFile:p atomically:YES]; s.path = p;
   [self.items addObject:s]; [self sort]; [self persist];
   [WAPairing appendLog:[NSString stringWithFormat:@"stato salvato: %@ (%lu in lista)", name, (unsigned long)[self.items count]]];
+  [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
+}
+// A contact's status is listed at once with its small preview; the photo or video itself is fetched when somebody opens it and is never kept on the device.
+- (void)addOnlineFromName:(NSString *)name thumb:(UIImage *)thumb caption:(NSString *)cap date:(NSDate *)d sid:(NSString *)sid phone:(NSString *)phone media:(NSDictionary *)media {
+  if (!thumb || ![media count]) return;
+  if (![NSThread isMainThread]) { dispatch_async(dispatch_get_main_queue(), ^{ [self addOnlineFromName:name thumb:thumb caption:cap date:d sid:sid phone:phone media:media]; }); return; }
+  for (WAStatus *e in self.items) if (!e.mine && [e.name isEqualToString:name] && [e.date isEqualToDate:d]) return;
+  [self purgeExpired];
+  NSMutableDictionary *mi = [NSMutableDictionary dictionary];
+  for (NSString *k in [NSArray arrayWithObjects:@"url", @"directPath", @"mediaKey", @"kind", @"mime", @"encSha", @"seconds", @"gif", nil]) {
+    id v = [media objectForKey:k]; if ([v isKindOfClass:[NSString class]] || [v isKindOfClass:[NSData class]] || [v isKindOfClass:[NSNumber class]]) [mi setObject:v forKey:k];
+  }
+  WAStatus *s = [[WAStatus alloc] init];
+  s.name = name; s.caption = cap; s.image = thumb; s.date = d ? d : [NSDate date]; s.mine = NO; s.viewed = NO; s.sid = sid; s.phone = phone; s.mediaInfo = mi;
+  NSString *p = [[WASettings documentsPath] stringByAppendingPathComponent:[NSString stringWithFormat:@"status_rx_%.0f_%u.jpg", [[NSDate date] timeIntervalSince1970] * 1000, arc4random() % 1000]];
+  [UIImageJPEGRepresentation(thumb, 0.7) writeToFile:p atomically:YES]; s.path = p;
+  [self.items addObject:s]; [self sort]; [self persist];
+  [WAPairing appendLog:[NSString stringWithFormat:@"stato elencato: %@ (si scarica quando lo apri, %lu in lista)", name, (unsigned long)[self.items count]]];
   [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
 }
 // A contact deleted their status: remove it here too.
@@ -1424,6 +1447,19 @@ static SystemSoundID SoundFor(NSString *name, const float *notes, int count, flo
   }
   SystemSoundID s = open ? pop : chime;
   if (s) AudioServicesPlaySystemSound(s); else AudioServicesPlaySystemSound(1007);
+}
+// Voice notes: a short rising blip when the recording starts, a rising "whoosh" when it is sent, a falling pair when it is cancelled or too short.
++ (void)playVoice:(int)ev {
+  if (![WASettings flag:@"inAppSounds" def:YES]) return;
+  static SystemSoundID snd[3]; static BOOL ready;
+  if (!ready) {
+    static const float st[2] = {880.0f, 1318.5f}; static const float se[3] = {784.0f, 1046.5f, 1568.0f}; static const float ca[2] = {659.3f, 440.0f};
+    snd[0] = SoundFor(@"wa_snd_vstart1.wav", st, 2, 0.07f, 22.0f);
+    snd[1] = SoundFor(@"wa_snd_vsend1.wav", se, 3, 0.065f, 18.0f);
+    snd[2] = SoundFor(@"wa_snd_vcancel1.wav", ca, 2, 0.08f, 20.0f); ready = YES;
+  }
+  SystemSoundID s = (ev >= 0 && ev < 3) ? snd[ev] : 0;
+  if (s) AudioServicesPlaySystemSound(s);
 }
 @end
 

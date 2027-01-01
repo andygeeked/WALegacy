@@ -12,6 +12,10 @@
 #import "WAKeepAlive.h"
 #import <AVFoundation/AVFoundation.h>
 #import <QuartzCore/QuartzCore.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 // Writes the last uncaught exception to Documents/last_crash.txt so a crash can be diagnosed from the device.
 static void WAHandleException(NSException *e) {
@@ -61,12 +65,19 @@ static UIImage *WARailMask(int icon) {
   return im;
 }
 static UIImage *WARailIcon(int icon, BOOL sel) {
-  UIImage *mask = WARailMask(icon); if (!mask || !mask.CGImage) return nil;
+  UIImage *mask = [WAUI flatTheme] ? [WAUI flatIconMask:icon filled:sel] : WARailMask(icon); if (!mask || !mask.CGImage) return nil;
   CGSize s = mask.size; const CGFloat pad = 6;
   CGSize cs = CGSizeMake(s.width + 2 * pad, s.height + 2 * pad);
   UIGraphicsBeginImageContextWithOptions(cs, NO, 0);
   CGContextRef c = UIGraphicsGetCurrentContext();
   CGRect r = CGRectMake(pad, pad, s.width, s.height);
+  if ([WAUI flatTheme]) {                                         // iOS 7: flat single-colour icon (grey, blue when selected)
+    CGContextTranslateCTM(c, 0, cs.height); CGContextScaleCTM(c, 1, -1);
+    CGContextClipToMask(c, r, mask.CGImage);
+    [(sel ? [WAUI flatBlue] : [WAUI flatSub]) setFill]; CGContextFillRect(c, CGRectMake(0, 0, cs.width, cs.height));
+    UIImage *fi = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+    return fi;
+  }
   if (sel) {
     CGContextSaveGState(c);
     CGContextSetShadowWithColor(c, CGSizeZero, 5, [[UIColor colorWithRed:0.25 green:0.60 blue:1.0 alpha:0.95] CGColor]);
@@ -123,8 +134,8 @@ static const CGFloat kRailW = 62, kListW = 300, kInfoW = 340;
 - (id)initWithFrame:(CGRect)f {
   self = [super initWithFrame:f];
   if (!self) return nil;
-  self.backgroundColor = [UIColor blackColor]; self.contentMode = UIViewContentModeRedraw;
-  _back = [[UIImageView alloc] initWithImage:WARailBacking()]; [self addSubview:_back];
+  self.backgroundColor = [WAUI flatTheme] ? [WAUI flatBar] : [UIColor blackColor]; self.contentMode = UIViewContentModeRedraw;
+  _back = [[UIImageView alloc] initWithImage:WARailBacking()]; [self addSubview:_back]; _back.hidden = [WAUI flatTheme];
   _btns = [NSMutableArray array];
   int i;
   for (i = 0; i < kRailN; i++) {
@@ -132,20 +143,22 @@ static const CGFloat kRailW = 62, kListW = 300, kInfoW = 340;
     UIImageView *iv = [[UIImageView alloc] init]; iv.tag = 1; iv.userInteractionEnabled = NO; iv.contentMode = UIViewContentModeCenter; [b addSubview:iv];
     UILabel *l = [[UILabel alloc] init]; l.tag = 2; l.userInteractionEnabled = NO; l.backgroundColor = [UIColor clearColor];
     l.font = [UIFont boldSystemFontOfSize:10]; l.textAlignment = NSTextAlignmentCenter; l.adjustsFontSizeToFitWidth = YES; l.minimumScaleFactor = 0.7;
-    l.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; l.shadowOffset = CGSizeMake(0, -1); l.text = RailTitle(i); [b addSubview:l];
+    if ([WAUI flatTheme]) { l.font = [UIFont systemFontOfSize:10]; } else { l.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; l.shadowOffset = CGSizeMake(0, -1); }
+    l.text = RailTitle(i); [b addSubview:l];
     [b addTarget:self action:@selector(tapped:) forControlEvents:UIControlEventTouchUpInside];
     [self addSubview:b]; [_btns addObject:b];
   }
   _badge = [[UILabel alloc] init]; _badge.hidden = YES; _badge.userInteractionEnabled = NO;
   _badge.font = [UIFont boldSystemFontOfSize:11]; _badge.textColor = [UIColor whiteColor]; _badge.textAlignment = NSTextAlignmentCenter;
-  _badge.backgroundColor = WA_RGB(212, 38, 38); _badge.layer.cornerRadius = 9; _badge.layer.borderWidth = 1.5; _badge.layer.borderColor = [[UIColor whiteColor] CGColor];
-  _badge.layer.shadowColor = [[UIColor blackColor] CGColor]; _badge.layer.shadowOpacity = 0.6; _badge.layer.shadowRadius = 2; _badge.layer.shadowOffset = CGSizeMake(0, 1);
+  _badge.backgroundColor = [WAUI flatTheme] ? WA_RGB(255, 59, 48) : WA_RGB(212, 38, 38); _badge.layer.cornerRadius = 9; _badge.layer.borderWidth = [WAUI flatTheme] ? 0 : 1.5; _badge.layer.borderColor = [[UIColor whiteColor] CGColor];
+  if (![WAUI flatTheme]) { _badge.layer.shadowColor = [[UIColor blackColor] CGColor]; _badge.layer.shadowOpacity = 0.6; _badge.layer.shadowRadius = 2; _badge.layer.shadowOffset = CGSizeMake(0, 1); }
   [self addSubview:_badge];
   [self refreshItems];
   return self;
 }
 - (void)drawRect:(CGRect)rect {
   CGContextRef c = UIGraphicsGetCurrentContext(); CGRect b = self.bounds;
+  if ([WAUI flatTheme]) { [[WAUI flatBar] setFill]; CGContextFillRect(c, b); [[WAUI flatLine] setFill]; CGContextFillRect(c, CGRectMake(b.size.width - 0.5f, 0, 0.5f, b.size.height)); return; }
   [WAUI drawLinenInRect:b];                                                            // dark linen, same as the sync screen
   CGColorSpaceRef sp = CGColorSpaceCreateDeviceRGB();
   CGFloat cols[8] = {1, 1, 1, 0.07,  0, 0, 0, 0.32};
@@ -186,7 +199,7 @@ static const CGFloat kRailW = 62, kListW = 300, kInfoW = 340;
     UIButton *b = [_btns objectAtIndex:i]; BOOL sel = (kRailTab[i] == _selected);
     ((UIImageView *)[b viewWithTag:1]).image = WARailIcon(kRailIcon[i], sel);
     UILabel *l = (UILabel *)[b viewWithTag:2];
-    l.textColor = sel ? [UIColor whiteColor] : [UIColor colorWithRed:0.66 green:0.68 blue:0.73 alpha:1];
+    l.textColor = [WAUI flatTheme] ? (sel ? [WAUI flatBlue] : [WAUI flatSub]) : (sel ? [UIColor whiteColor] : [UIColor colorWithRed:0.66 green:0.68 blue:0.73 alpha:1]);
   }
 }
 - (void)setSelected:(NSInteger)s { if (s == _selected && _back.frame.size.width > 0) return; _selected = s; [self refreshItems]; [self placeBacking:(self.window != nil)]; }
@@ -207,7 +220,7 @@ static const CGFloat kRailW = 62, kListW = 300, kInfoW = 340;
 - (id)initWithMaster:(UIViewController *)m detail:(UIViewController *)d { self = [super init]; if (self) { _master = m; _detail = d; } return self; }
 - (void)viewDidLoad {
   [super viewDidLoad];
-  self.view.backgroundColor = [UIColor blackColor]; self.view.clipsToBounds = YES;
+  self.view.backgroundColor = [WAUI flatTheme] ? [WAUI flatBackground] : [UIColor blackColor]; self.view.clipsToBounds = YES;
   [self addChildViewController:_master]; [self.view addSubview:_master.view]; [_master didMoveToParentViewController:self];
   [self addChildViewController:_detail]; [self.view addSubview:_detail.view]; [_detail didMoveToParentViewController:self];
   _master.view.autoresizingMask = UIViewAutoresizingNone; _detail.view.autoresizingMask = UIViewAutoresizingNone;
@@ -267,7 +280,7 @@ static const CGFloat kRailW = 62, kListW = 300, kInfoW = 340;
 
 // ---- update check ----------------------------------------------------------------------------------------------
 // Keep kWAAppBuild equal to the "build #NN" marker in WAPairing.m. docs/version.json on the project site announces the newest build.
-static const int kWAAppBuild = 167;
+static const int kWAAppBuild = 174;
 static NSString *const kWAUpdateJSON = @"https://andygeeked.github.io/WALegacy/version.json";
 static NSString *sWAUpdateURL;
 void WACheckForUpdate(BOOL force) {
@@ -365,31 +378,33 @@ static UIImage *WAPaneGlyph(int glyph, CGFloat pt) { return WAPaneGlyphTint(glyp
 - (id)initWithGlyph:(int)glyph head:(NSString *)head body:(NSString *)body actions:(NSArray *)actions {
   self = [super initWithFrame:CGRectMake(0, 0, 640, 700)];
   if (!self) return nil;
-  self.backgroundColor = [UIColor colorWithWhite:0.16f alpha:1]; self.opaque = YES; self.contentMode = UIViewContentModeRedraw;
+  BOOL flat = [WAUI flatTheme];
+  self.backgroundColor = flat ? [WAUI flatBackground] : [UIColor colorWithWhite:0.16f alpha:1]; self.opaque = YES; self.contentMode = UIViewContentModeRedraw;
   self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
   const CGFloat d = kPaneBadge;
-  _card = [[UIImageView alloc] initWithImage:[WAUI panelImage]]; _card.userInteractionEnabled = YES; [self addSubview:_card];
+  _card = [[UIImageView alloc] initWithImage:[WAUI panelImage]]; _card.userInteractionEnabled = YES; [self addSubview:_card]; [WAUI cardShadow:_card];
   _badge = [[UIView alloc] initWithFrame:CGRectMake(0, 0, d, d)];
   _badge.backgroundColor = [UIColor clearColor]; _badge.layer.cornerRadius = d / 2;
-  _badge.layer.shadowColor = [UIColor blackColor].CGColor; _badge.layer.shadowOpacity = 0.35f; _badge.layer.shadowOffset = CGSizeMake(0, 2); _badge.layer.shadowRadius = 3;
+  if (!flat) { _badge.layer.shadowColor = [UIColor blackColor].CGColor; _badge.layer.shadowOpacity = 0.35f; _badge.layer.shadowOffset = CGSizeMake(0, 2); _badge.layer.shadowRadius = 3; }
   [_card addSubview:_badge];
   _grad = [CAGradientLayer layer];
   _grad.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithRed:0.48 green:0.84 blue:0.42 alpha:1].CGColor, (id)[UIColor colorWithRed:0.12 green:0.55 blue:0.19 alpha:1].CGColor, nil];
+  if (flat) _grad.colors = [NSArray arrayWithObjects:(id)WA_RGB(52, 199, 89).CGColor, (id)WA_RGB(52, 199, 89).CGColor, nil];     // iOS 7 green, flat
   _grad.frame = CGRectMake(0, 0, d, d); _grad.cornerRadius = d / 2;
   [_badge.layer addSublayer:_grad];
   _gloss = [CAGradientLayer layer];
   _gloss.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithWhite:1 alpha:0.55].CGColor, (id)[UIColor colorWithWhite:1 alpha:0.05].CGColor, nil];
   _gloss.frame = CGRectMake(d * 0.14f, d * 0.05f, d * 0.72f, d * 0.42f); _gloss.cornerRadius = d * 0.21f;
-  [_badge.layer addSublayer:_gloss];
-  UIImage *g = WAPaneGlyph(glyph, 46);
+  if (!flat) [_badge.layer addSublayer:_gloss];
+  UIImage *g = flat ? WAPaneGlyphTint(glyph, 46, [UIColor whiteColor]) : WAPaneGlyph(glyph, 46);
   _icon = [[UIImageView alloc] initWithImage:g];
   _icon.frame = CGRectMake(floorf((d - g.size.width) / 2), floorf((d - g.size.height) / 2), g.size.width, g.size.height);
   [_badge addSubview:_icon];
   _ring = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, d, d)]; _ring.userInteractionEnabled = NO;     // metallic bezel around the picture
   _ring.image = [WAUI metalBezelImageSize:d width:MAX(4, floorf(d * 0.075f)) radius:d / 2];
   [_badge addSubview:_ring];
-  _head = WAPaneLabel(24, YES, [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); _head.text = head; [_card addSubview:_head];
-  _body = WAPaneLabel(16, NO, [UIColor colorWithRed:0.27 green:0.31 blue:0.36 alpha:1]); _body.text = body; [_card addSubview:_body];
+  _head = WAPaneLabel(24, YES, flat ? [WAUI flatText] : [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); _head.text = head; [_card addSubview:_head];
+  _body = WAPaneLabel(16, NO, flat ? [WAUI flatSub] : [UIColor colorWithRed:0.27 green:0.31 blue:0.36 alpha:1]); _body.text = body; [_card addSubview:_body];
   _btns = [NSMutableArray array]; _btnLabels = [NSMutableArray array];
   NSUInteger ai;
   for (ai = 0; ai < [actions count]; ai++) {                                       // round grey buttons with a metallic ring, like the sync screen badge
@@ -398,15 +413,16 @@ static UIImage *WAPaneGlyph(int glyph, CGFloat pt) { return WAPaneGlyphTint(glyp
     b.showsTouchWhenHighlighted = YES;
     CAGradientLayer *bg = [CAGradientLayer layer]; bg.frame = CGRectMake(0, 0, kPaneBtn, kPaneBtn); bg.cornerRadius = kPaneBtn / 2;
     bg.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithWhite:0.52 alpha:1].CGColor, (id)[UIColor colorWithWhite:0.20 alpha:1].CGColor, nil];
+    if (flat) { UIColor *fb = [WAUI darkTheme] ? WA_RGB(58, 58, 62) : WA_RGB(229, 229, 234); bg.colors = [NSArray arrayWithObjects:(id)fb.CGColor, (id)fb.CGColor, nil]; }
     [b.layer addSublayer:bg];
-    UIImage *gi = WAPaneGlyphTint([[a objectAtIndex:0] intValue], 28, [UIColor colorWithWhite:0 alpha:0.7]);
+    UIImage *gi = WAPaneGlyphTint([[a objectAtIndex:0] intValue], 28, flat ? [WAUI flatBlue] : [UIColor colorWithWhite:0 alpha:0.7]);
     UIImageView *iv = [[UIImageView alloc] initWithImage:gi]; iv.userInteractionEnabled = NO;
     iv.frame = CGRectMake(floorf((kPaneBtn - gi.size.width) / 2), floorf((kPaneBtn - gi.size.height) / 2), gi.size.width, gi.size.height); [b addSubview:iv];
     UIImageView *rg = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, kPaneBtn, kPaneBtn)]; rg.userInteractionEnabled = NO;
-    rg.image = [WAUI metalBezelImageSize:kPaneBtn width:3 radius:kPaneBtn / 2]; [b addSubview:rg];
+    rg.image = [WAUI metalBezelImageSize:kPaneBtn width:3 radius:kPaneBtn / 2]; if (!flat) [b addSubview:rg];
     [b addTarget:self action:@selector(actionTapped:) forControlEvents:UIControlEventTouchUpInside];
     [_card addSubview:b]; [_btns addObject:b];
-    UILabel *bl = WAPaneLabel(13, YES, [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); bl.text = [a objectAtIndex:1]; [_card addSubview:bl]; [_btnLabels addObject:bl];
+    UILabel *bl = WAPaneLabel(13, YES, flat ? [WAUI flatText] : [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); bl.text = [a objectAtIndex:1]; [_card addSubview:bl]; [_btnLabels addObject:bl];
   }
   return self;
 }
@@ -489,10 +505,11 @@ static UIImage *WAPaneGlyph(int glyph, CGFloat pt) { return WAPaneGlyphTint(glyp
 }
 - (void)viewWillAppear:(BOOL)animated {
   [super viewWillAppear:animated];
-  self.navigationController.navigationBar.tintColor = [WAUI navTint];
+  if (![WAUI flatTheme]) self.navigationController.navigationBar.tintColor = [WAUI navTint];
 }
 @end
 
+static BOOL sThemePending = NO;                                  // true while the first-launch theme question is shown
 @implementation AppDelegate {
   UIBackgroundTaskIdentifier _kaTask;
   void (^_kaHandler)(void);
@@ -581,21 +598,44 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
     UIUserNotificationSettings *uns = [UIUserNotificationSettings settingsForTypes:(UIUserNotificationTypeAlert | UIUserNotificationTypeBadge | UIUserNotificationTypeSound) categories:nil];
     [a registerUserNotificationSettings:uns];
   }
+  { NSUserDefaults *tud = [NSUserDefaults standardUserDefaults];       // 2027: ask once whether to use the new iOS 7 theme
+    if (a.applicationState != UIApplicationStateBackground && ![tud boolForKey:@"wa_themeasked"] && ![tud boolForKey:@"wa_flat"]) {
+      sThemePending = YES;
+      self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+      UIViewController *ph = [[UIViewController alloc] init]; ph.view.backgroundColor = [WAUI darkLinen];
+      self.window.rootViewController = ph; [self.window makeKeyAndVisible];
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        UIAlertView *tv = [[UIAlertView alloc] initWithTitle:WAT(@"Buon 2027!") message:WAT(@"WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. \u00c8 ancora in beta: non tutte le schermate sono complete. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni > Aspetto > Tema.") delegate:self cancelButtonTitle:WAT(@"Resta su iOS 6") otherButtonTitles:WAT(@"iOS 7 chiaro"), WAT(@"iOS 7 scuro"), nil];
+        tv.tag = 7707; [tv show];
+      });
+      return YES;
+    }
+  }
+  [self continueLaunch:a];
+  return YES;
+}
+// Second half of the launch (everything that depends on the theme). Runs at once, or after the first-launch theme question.
+- (void)continueLaunch:(UIApplication *)a {
   WAInstallClassicLook();
+  WAInstallFlatTables();
   UIColor *tint = [WAUI navTint];
   [[UINavigationBar appearance] setTintColor:tint];
   [[UIToolbar appearance] setTintColor:tint];
   [[UISearchBar appearance] setTintColor:tint];
+  [WAUI applyFlatAppearance];                                                  // optional iOS 7 look (does nothing unless chosen)
 
   self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
 
   UINavigationController *(^mk)(UIViewController *, NSString *, int) = ^UINavigationController *(UIViewController *vc, NSString *t, int icon) {
     UINavigationController *n = [[UINavigationController alloc] initWithRootViewController:vc];
     n.tabBarItem = [[UITabBarItem alloc] initWithTitle:t image:[WAUI tabIcon:icon] tag:icon];
+    [WAUI styleTabItem:n.tabBarItem icon:icon];
+    [WAUI styleNavBar:n.navigationBar];
     return n;
   };
   // 4 tabs: Chats, Settings, Profile, Calls.
   self.tabs = [[UITabBarController alloc] init];
+  [WAUI styleTabBar:self.tabs.tabBar];
   self.tabs.viewControllers = [NSArray arrayWithObjects:
     mk([[ChatsViewController alloc] init], WAT(@"Chats"), 0),
     mk([[StatusStoriesViewController alloc] init], WAT(@"Status"), 5),
@@ -605,6 +645,7 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
 
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(incomingCall:) name:@"WAIncomingCall" object:nil];
   [[WAReachability shared] start];
+  [self startBeat];
   [WAContacts load:^(NSArray *c) { [[WAStore shared] refreshNames]; }];                 // address-book names for number chats
   [WAPairing logLoginState];
   if ([WAPairing hasStoredLogin] && ![WAPairing live]) { WAPairing *lp = [[WAPairing alloc] init]; [WAPairing setLive:lp]; [lp start]; }
@@ -639,11 +680,11 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
     [self armKeepAlive];
     __block UIBackgroundTaskIdentifier bg0 = [a beginBackgroundTaskWithExpirationHandler:^{ [a endBackgroundTask:bg0]; bg0 = UIBackgroundTaskInvalid; }];
   }
-  return YES;
 }
 - (void)presentPairingIfNeeded { [self presentPairingIfNeededTry:2]; }
 // Right after an update the saved login can be unreadable for a moment (Keychain / preferences not ready): look again twice before showing the Welcome / QR screen.
 - (void)presentPairingIfNeededTry:(int)n {
+  if (sThemePending) return;                                       // the theme question is still on screen
   if ([WAConnection shared].paired) {
     if (n > 0 && n < 2) { [WAPairing appendLog:@"avvio: login ritrovato al nuovo controllo"]; if (![WAPairing live]) { WAPairing *lp = [[WAPairing alloc] init]; [WAPairing setLive:lp]; [lp start]; } }
     return;
@@ -669,6 +710,25 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
   [WAKeepAlive start];
   __block UIBackgroundTaskIdentifier bg = [app beginBackgroundTaskWithExpirationHandler:^{ [app endBackgroundTask:bg]; bg = UIBackgroundTaskInvalid; }];
   [self armKeepAlive];
+}
+// Heartbeat for the background service (walegacyd): while the app is really running this file is touched every 30 s. When iOS has
+// suspended the app the file goes stale and the service wakes the app up. The same file also pauses the service (switch "Resta attiva
+// in background"): the app writes /var/mobile/walegacy.off with the text "app" when the switch is off, and removes it when it is on.
+static NSTimer *sBeatTimer = nil;
+- (void)beatTick {
+  if (![WAPairing live]) return;
+  FILE *f = fopen("/var/mobile/walegacy.beat", "w"); if (f) { fprintf(f, "%ld\n", (long)time(NULL)); fclose(f); }
+}
+- (void)startBeat {
+  if (sBeatTimer) return;
+  const char *off = "/var/mobile/walegacy.off";
+  if ([WASettings flag:@"keepAlive" def:YES]) {
+    FILE *f = fopen(off, "r");
+    if (f) { char b[8] = {0}; size_t n = fread(b, 1, 3, f); fclose(f); if (n == 3 && strncmp(b, "app", 3) == 0) unlink(off); }   // only remove a pause that the app itself set
+  }
+  sBeatTimer = [NSTimer timerWithTimeInterval:30 target:self selector:@selector(beatTick) userInfo:nil repeats:YES];
+  [[NSRunLoop mainRunLoop] addTimer:sBeatTimer forMode:NSRunLoopCommonModes];
+  [self beatTick];
 }
 - (void)armKeepAlive {
   UIApplication *app = [UIApplication sharedApplication];
@@ -828,6 +888,17 @@ static void WALogChatKit(void) {            // once: list the bubble pictures of
   av.tag = 9303; [av show];
 }
 - (void)alertView:(UIAlertView *)av clickedButtonAtIndex:(NSInteger)i {
+  if (av.tag == 7707) {                                                // first-launch theme question
+    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"wa_themeasked"];
+    [WAUI setThemeMode:(i == av.cancelButtonIndex ? 0 : (i == av.cancelButtonIndex + 1 ? 1 : 2))];
+    sThemePending = NO;
+    [self continueLaunch:[UIApplication sharedApplication]];
+    return;
+  }
+  if (av.tag == 4406) {                                                // theme changed in Settings: close the app, it starts with the new look
+    if (i != av.cancelButtonIndex) { [[WAStore shared] saveNow]; [[NSUserDefaults standardUserDefaults] synchronize]; exit(0); }
+    return;
+  }
   if (av.tag == 9303 && i != av.cancelButtonIndex) { [[WAPairing live] relinkNow]; [self performSelector:@selector(presentPairingIfNeeded) withObject:nil afterDelay:0.6]; }
   if (av.tag == 9302 && i != av.cancelButtonIndex && [sWAUpdateURL length]) [[UIApplication sharedApplication] openURL:[NSURL URLWithString:sWAUpdateURL]];
   if (av.tag == 9191 && i != av.cancelButtonIndex) {

@@ -268,11 +268,12 @@ static int RunOnce(int dictVersion, void (^L)(NSString *)) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   self.title = WAT(@"Diagnostica rete");
-  self.view.backgroundColor = [UIColor whiteColor];
+  self.view.backgroundColor = [WAUI flatTheme] ? [WAUI flatBackground] : [UIColor whiteColor];
   CGRect b = self.view.bounds;
   _tv = [[UITextView alloc] initWithFrame:CGRectMake(0, 0, b.size.width, b.size.height - 60)];
   _tv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
   _tv.editable = NO; _tv.font = [UIFont fontWithName:@"Courier" size:12];
+  if ([WAUI flatTheme]) { _tv.backgroundColor = [WAUI flatBackground]; _tv.textColor = [WAUI flatText]; }
   _tv.text = @"Premi \"Esegui test\": verifica TLS 1.2, WebSocket e handshake Noise con i server WhatsApp.\n";
   [self.view addSubview:_tv];
   _btn = [UIButton buttonWithType:UIButtonTypeRoundedRect];

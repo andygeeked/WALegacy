@@ -13,6 +13,8 @@
 // iOS 6 grouped-table row tiles (29x29 rounded square with a white glyph).
 // 0 About, 1 Chats, 2 Sync, 3 Cloud, 4 Feedback, 5 WA Legacy, 6 Media, 7 Notifications, 8 Blocked, 9 Info
 + (UIImage *)rowIcon:(int)which;
+// Settings rows: the iOS 6 tile, or in the iOS 7 theme a flat coloured tile with a white glyph.
++ (UIImage *)settingsIcon:(int)which;
 // White glyphs for the Contact Info quick-action buttons: 0 call, 1 video, 2 mute (drawn in WhatsApp blue).
 + (UIImage *)actionGlyph:(int)which;
 @end

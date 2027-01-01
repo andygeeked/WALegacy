@@ -9,6 +9,34 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 
 @interface WAUI : NSObject
 + (UIColor *)navTint;
++ (BOOL)flatTheme;                       // "iOS 7" look chosen by the user (white flat bars, light lists); off = classic iOS 6
++ (void)setFlatTheme:(BOOL)on;           // saves the choice and re-styles the bars that already exist
++ (BOOL)darkTheme;                              // iOS 7 theme in its dark version
++ (int)themeMode;                               // 0 = iOS 6, 1 = iOS 7 light, 2 = iOS 7 dark
++ (void)setThemeMode:(int)m;                    // saves the choice (applied when the app starts)
++ (UIColor *)flatBar;
++ (UIColor *)flatCell;
++ (UIColor *)flatText;
++ (UIColor *)flatSub;
++ (UIColor *)flatSelected;
++ (UIColor *)flatField;
++ (UIColor *)flatChatBg;
++ (int)bubbleStyleSetting;
++ (UIImage *)flatBubbleOutgoing:(BOOL)out style:(int)st colorIndex:(int)ci;
++ (UIColor *)flatBlue;
++ (UIColor *)flatBackground;
++ (UIColor *)flatLine;
++ (void)applyFlatAppearance;             // appearance proxies for new bars/buttons (call at launch when the flat theme is on)
++ (void)styleNavBar:(UINavigationBar *)nb;
++ (void)styleTabBar:(UITabBar *)tb;
++ (void)styleTabItem:(UITabBarItem *)it icon:(int)w;      // flat tinted icons + grey/blue titles (iOS 7 theme)
++ (void)styleSegmented:(UISegmentedControl *)sg;         // flat blue outlined segments
++ (void)styleSearchBar:(UISearchBar *)sb;                 // flat grey field
++ (UIImage *)flatTinted:(UIImage *)mask color:(UIColor *)col;
++ (UIImage *)flatBubbleOutgoing:(BOOL)out;
++ (UIImage *)flatBarGlyph:(int)kind;
++ (UIImage *)flatIconMask:(int)w filled:(BOOL)f;
++ (UIBarButtonItem *)flatIconItem:(int)kind target:(id)t action:(SEL)a;   // 0 compose, 1 refresh (the system icons are white and would vanish on a white bar)
 + (void)darkOverscrollFor:(UITableView *)tv;      // dark area above the content, so pulling the list down does not reveal a pale gap
 + (void)applyThemeEverywhere;          // recolours every navigation bar (also the iPad split view panes) and tells open screens to redraw: "WAThemeChanged"
 + (NSArray *)navColorNames;
@@ -43,10 +71,13 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 + (UIImage *)tabIcon:(int)which;
 + (UIImage *)glyphMask:(int)which size:(CGFloat)pt;   // tab-bar picture as sharp vectors at any size (alpha mask); 10 = archive box, 11 = star
 + (UIImage *)scaled:(UIImage *)img max:(CGFloat)m;
++ (void)cardShadow:(UIView *)v;                       // iOS 7 light theme: a soft, modern drop shadow under a card (nothing in the dark theme or in iOS 6)
 + (NSString *)clock:(NSDate *)d;
 + (void)alert:(NSString *)msg;
 + (CGFloat)fs:(CGFloat)size;                  // font size, enlarged a little on iPad
-+ (UIColor *)chatWallpaper;                   // tiled doodle pattern behind the chat bubbles
++ (UIColor *)chatWallpaper;                   // plain colour behind the wallpaper image
++ (UIImage *)defaultChatWallpaper;
++ (void)addDefaultWallpaperTo:(UIView *)v;
 + (UIImage *)ticksForState:(WAMsgState)state; // clock / 1 grey tick / 2 grey ticks / 2 blue ticks
 + (UIImage *)greyButtonImage;                // light rounded-square face behind the microphone button
 + (UIImage *)inputBarBackground;             // metallic gradient of the chat input bar
@@ -68,6 +99,7 @@ FOUNDATION_EXPORT NSString *WAT(NSString *s);
 void WACheckForUpdate(BOOL force);              // asks the project site if a newer WALegacy build (or a new WhatsApp web version) exists; alerts the user
 void WASetRevision(int rev);                    // WhatsApp web revision announced by the site (fixes 405 without a new build)
 BOOL WAFlatUIKit(void);                         // YES on iOS 7+ when UIKit would use the flat look
+void WAInstallFlatTables(void);                 // iOS 7 theme: full-width white rows in grouped tables (call at launch, does nothing unless chosen)
 void WAInstallClassicLook(void);                // forces the classic iOS 6 bars/colours on iOS 7+ (no-op elsewhere)
 extern BOOL gWARecording;                                   // a voice note is being recorded: no incoming-message sounds
 @interface WAUI (Emoji)

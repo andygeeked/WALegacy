@@ -2,9 +2,13 @@
 # Tell SpringBoard about the new app files (icon, notification settings, background modes): without this a package installed
 # from Cydia can stay "unknown" to the system until the next respring, and its notifications do not show.
 uicache >/dev/null 2>&1 || true
-# Give the service back once the new version is in place (unless the user paused it).
+# Background service: it relaunches WALegacy when iOS closed or suspended it (unless the user paused it).
 P=/Library/LaunchDaemons/com.andylegacylabs.walegacyd.plist
-[ -f "$P" ] && [ ! -f /var/mobile/walegacy.off ] && launchctl load "$P" 2>/dev/null
+if [ -f "$P" ]; then
+  chmod 644 "$P" 2>/dev/null; chown root:wheel "$P" 2>/dev/null
+  launchctl unload "$P" 2>/dev/null
+  [ ! -f /var/mobile/walegacy.off ] && launchctl load "$P" 2>/dev/null
+fi
 # Ask Cydia to restart SpringBoard at the end of the install: SpringBoard reads the notification settings of an app when it starts,
 # so a freshly installed or updated app can stay silent until then.
 if [ -n "$CYDIA" ]; then eval "echo 'finish:restart' >&${CYDIA%% *}" 2>/dev/null; fi

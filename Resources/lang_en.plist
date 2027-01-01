@@ -1870,5 +1870,71 @@ By tapping “Accept” you declare that you have read and accepted these terms.
 	<string>Version 1.0.12</string>
 	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
 	<string>TLS error (-9807): on devices whose system lacks the DigiCert root certificates, WALegacy now retries with a copy of the public roots included in the app; if it still fails, it shows which certificates the server sent</string>
+	<key>Versione 1.1.0</key>
+	<string>Version 1.1.0</string>
+	<key>Tema</key>
+	<string>Theme</string>
+	<key>Tema dell'app</key>
+	<string>App theme</string>
+	<key>Chiudi e riapri WALegacy per applicare il tema a tutte le schermate.</key>
+	<string>Close and reopen WALegacy to apply the theme to every screen.</string>
+	<key>Scegli l'aspetto dell'app (puoi cambiarlo dopo nelle impostazioni)</key>
+	<string>Choose the look of the app (you can change it later in Settings)</string>
+	<key>Notifiche: il servizio in background ora è incluso nel pacchetto (non serve installarlo a parte) e risveglia l'app anche quando iOS l'ha sospesa; si ferma con l'interruttore "Resta attiva in background"</key>
+	<string>Notifications: the background service is now part of the package (no separate install) and also wakes the app when iOS has suspended it; it stops with the "Stay active in background" switch</string>
+	<key>Icona dell'app con gli angoli arrotondati anche quando WALegacy è installata da Cydia (prima poteva comparire quadrata nella schermata Home)</key>
+	<string>App icon with rounded corners also when WALegacy is installed from Cydia (it could show up square on the Home screen before)</string>
+	<key>Buon 2027!</key>
+	<string>Happy 2027!</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale. Vuoi usare il nuovo tema iOS 7 o restare su iOS 6? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy has a new iOS 7 style theme, modern and minimal. Do you want to use the new iOS 7 theme or stay on iOS 6? You can change it any time in Settings &gt; Appearance &gt; Theme.</string>
+	<key>Resta su iOS 6</key>
+	<string>Stay on iOS 6</string>
+	<key>Prova il tema iOS 7</key>
+	<string>Try the iOS 7 theme</string>
+	<key>Per applicare il tema WALegacy deve riavviarsi. Chiuderla ora? Poi riaprila.</key>
+	<string>WALegacy has to restart to apply the theme. Close it now? Then open it again.</string>
+	<key>Chiudi ora</key>
+	<string>Close now</string>
+	<key>Nuovo tema iOS 7, moderno e minimale: barre bianche, icone piatte, avatar tondi, bolle verdi e bianche e barra di scrittura piatta. All'avvio l'app ti chiede se usarlo o restare su iOS 6; puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema (l'app si chiude e al riavvio applica il tema)</key>
+	<string>New iOS 7 theme, modern and minimal: white bars, flat icons, round avatars, green and white bubbles and a flat message bar. When the app starts it asks whether to use it or stay on iOS 6; you can change it any time in Settings &gt; Appearance &gt; Theme (the app closes and applies the theme when you reopen it)</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy has a new iOS 7 style theme, modern and minimal, light or dark. Which one do you want to use? You can change it any time in Settings &gt; Appearance &gt; Theme.</string>
+	<key>iOS 7 chiaro</key>
+	<string>iOS 7 light</string>
+	<key>iOS 7 scuro</key>
+	<string>iOS 7 dark</string>
+	<key>Quadrate</key>
+	<string>Square</string>
+	<key>Stato non disponibile</key>
+	<string>Status not available</string>
+	<key>Tema iOS 7 scuro: oltre a quello chiaro c'è la versione scura, da scegliere all'avvio o in Impostazioni &gt; Aspetto &gt; Tema; barra laterale, pannelli, pagina QR e sincronizzazione sono ora piatti e il testo delle barre è nitido</key>
+	<string>Dark iOS 7 theme: besides the light one there is now a dark version, to choose at start-up or in Settings &gt; Appearance &gt; Theme; the side bar, panels, QR page and sync screen are now flat and the text in the bars is sharp</string>
+	<key>Tema iOS 7: nella scelta delle bolle ora si vedono Classico, Rotonde e Quadrate e quella attiva è selezionata</key>
+	<string>iOS 7 theme: the bubble style picker now shows Classic, Round and Square and the active one is selected</string>
+	<key>Stati online: i nuovi stati compaiono subito, ma foto e video si scaricano solo quando li apri e non restano sul dispositivo; il video parte da solo, poi passa al successivo e alla fine torni al menu Stati</key>
+	<string>Online statuses: new statuses show up at once, but photos and videos are only downloaded when you open them and do not stay on the device; a video starts by itself, then moves to the next one and at the end you go back to the Statuses menu</string>
+	<key>Chat e gruppi archiviati sul telefono: ora compaiono anche nell'app dopo la prima sincronizzazione</key>
+	<string>Chats and groups archived on the phone now also show up in the app after the first sync</string>
+	<key>Tema iOS 7: testo nitido nelle barre e nei pulsanti (Tutte, Non lette, Gruppi, Modifica e titoli dei pannelli), icone moderne nelle Impostazioni, righe scure corrette nel tema scuro e ombre morbide sulle schede del tema chiaro</key>
+	<string>iOS 7 theme: crisp text in the bars and buttons (All, Unread, Groups, Edit and the pane titles), modern icons in Settings, dark rows fixed in the dark theme and soft shadows on the cards of the light theme</string>
+	<key>Note vocali: nuovo design piatto della barra di registrazione nel tema iOS 7, animazioni più fluide e il testo "Rilascia per eliminare" non si sovrappone più al timer</key>
+	<string>Voice notes: new flat design of the recording bar in the iOS 7 theme, smoother animations, and the "Release to delete" text no longer overlaps the timer</string>
+	<key>Note vocali: suoni all'inizio della registrazione, all'invio e all'annullamento (si spengono con l'interruttore "Suoni in-app")</key>
+	<string>Voice notes: sounds when the recording starts, when it is sent and when it is cancelled (turn them off with the "In-app sounds" switch)</string>
+	<key>Sfondo chat: 14 nuovi sfondi doodle, 7 per iPhone e 7 per iPad, nella sezione Doodle</key>
+	<string>Chat wallpaper: 14 new doodle wallpapers, 7 for iPhone and 7 for iPad, in the Doodle section</string>
+	<key>Icona dell'app con gli angoli più tondi, come le icone di iOS 7</key>
+	<string>App icon with rounder corners, like iOS 7 icons</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. È ancora in beta: non tutte le schermate sono complete. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy has a new iOS 7 style theme, modern and minimal, light or dark. It is still in beta: not every screen is complete. Which one do you want to use? You can change it any time in Settings &gt; Appearance &gt; Theme.</string>
+	<key>Tema dell'app (il tema iOS 7 è ancora in beta)</key>
+	<string>App theme (the iOS 7 theme is still in beta)</string>
+	<key>Tema iOS 7 (beta): nuove icone minimal nella barra in basso e nella barra laterale dell'iPad, a linea sottile da spente e piene e blu da selezionate</key>
+	<string>iOS 7 theme (beta): new minimal icons in the bottom bar and in the iPad side bar, thin outline when not selected, solid and blue when selected</string>
+	<key>Video: il riquadro del video inviato ora ha le stesse proporzioni del filmato, senza bordi o riquadri sbagliati con i video in verticale</key>
+	<string>Video: the box of a sent video now has the same proportions as the clip, with no wrong borders or boxes for portrait videos</string>
+	<key>Sfondi chat: gli sfondi predefiniti creati nell'app sono stati sostituiti con i nuovi doodle, scelti in automatico per iPhone e iPad e per tema chiaro o scuro</key>
+	<string>Chat wallpapers: the default wallpapers made in the app were replaced by the new doodles, chosen automatically for iPhone and iPad and for the light or dark theme</string>
 </dict>
 </plist>

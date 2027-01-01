@@ -51,6 +51,48 @@ static void WAAnswerTrust(NSURLAuthenticationChallenge *ch) {
 
 @implementation WAMedia
 
++ (CGSize)videoDisplaySizeForAsset:(AVAsset *)as {
+  NSArray *vt = [as tracksWithMediaType:AVMediaTypeVideo]; if (![vt count]) return CGSizeZero;
+  AVAssetTrack *t = [vt objectAtIndex:0];
+  CGSize d = CGSizeApplyAffineTransform(t.naturalSize, t.preferredTransform);
+  return CGSizeMake(fabs(d.width), fabs(d.height));
+}
++ (AVAssetImageGenerator *)videoGeneratorForAsset:(AVAsset *)as maxSide:(CGFloat)ms {
+  AVAssetImageGenerator *g = [[AVAssetImageGenerator alloc] initWithAsset:as];
+  g.appliesPreferredTrackTransform = YES;
+  NSArray *vt = [as tracksWithMediaType:AVMediaTypeVideo];
+  if ([vt count] && ms > 1) {
+    CGAffineTransform tf = ((AVAssetTrack *)[vt objectAtIndex:0]).preferredTransform;
+    if (tf.b == 0 && tf.c == 0 && tf.a > 0 && tf.d > 0) g.maximumSize = CGSizeMake(ms, ms);      // a maximum size is only safe for clips that are not rotated
+  }
+  return g;
+}
++ (UIImage *)videoFrameWith:(AVAssetImageGenerator *)g display:(CGSize)ds at:(CMTime)t maxSide:(CGFloat)ms {
+  CGImageRef ref = [g copyCGImageAtTime:t actualTime:NULL error:NULL];
+  if (!ref) return nil;
+  CGFloat iw = CGImageGetWidth(ref), ih = CGImageGetHeight(ref);
+  if (ds.width < 2 || ds.height < 2) ds = CGSizeMake(iw, ih);
+  UIImage *src = [UIImage imageWithCGImage:ref];
+  if ((ds.height > ds.width) != (ih > iw) && fabs(iw - ih) > 2) src = [UIImage imageWithCGImage:ref scale:1 orientation:UIImageOrientationRight];      // came out turned: stand it up
+  CGImageRelease(ref);
+  CGFloat k = MIN(1.0, ms / MAX(ds.width, ds.height));
+  CGSize out = CGSizeMake(MAX(2, floorf(ds.width * k)), MAX(2, floorf(ds.height * k)));
+  CGFloat f = MAX(out.width / src.size.width, out.height / src.size.height);             // fill the box in the video's own proportions, no margins
+  UIGraphicsBeginImageContextWithOptions(out, YES, 1);
+  [src drawInRect:CGRectMake((out.width - src.size.width * f) / 2, (out.height - src.size.height * f) / 2, src.size.width * f, src.size.height * f)];
+  UIImage *r = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  return r;
+}
++ (UIImage *)videoPosterAtPath:(NSString *)path time:(double)secs maxSide:(CGFloat)ms {
+  if (![path length]) return nil;
+  UIImage *r = nil;
+  @autoreleasepool {
+    AVURLAsset *as = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:path] options:nil];
+    r = [self videoFrameWith:[self videoGeneratorForAsset:as maxSide:ms] display:[self videoDisplaySizeForAsset:as] at:CMTimeMakeWithSeconds(secs, 600) maxSide:ms];
+  }
+  return r;
+}
+
 + (NSString *)hkdfInfoForKind:(NSString *)kind {
   if ([kind isEqualToString:@"image"]) return @"WhatsApp Image Keys";
   if ([kind isEqualToString:@"audio"]) return @"WhatsApp Audio Keys";

@@ -61,6 +61,8 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
   _name.text = [[ch.name stringByReplacingOccurrencesOfString:@"\n" withString:@" "] stringByReplacingOccurrencesOfString:@"\r" withString:@" "];
   _preview.text = [[[ch preview] stringByReplacingOccurrencesOfString:@"\n" withString:@" "] stringByReplacingOccurrencesOfString:@"\r" withString:@" "];
   _name.numberOfLines = 1; _preview.numberOfLines = 1;
+  if ([WAUI flatTheme]) { _name.textColor = [WAUI flatText]; _preview.textColor = [WAUI flatSub]; self.contentView.backgroundColor = [WAUI flatCell]; self.backgroundColor = [WAUI flatCell]; _badge.backgroundColor = [WAUI flatBlue];
+    UIView *sv = [[UIView alloc] init]; sv.backgroundColor = [WAUI flatSelected]; self.selectedBackgroundView = sv; }
   UIImage *pi = nil;
   if (last) switch (last.kind) {
     case WAKindImage: pi = last.videoPath ? [WAIcons videoIcon] : [WAIcons cameraIcon]; break;
@@ -74,7 +76,7 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
   _tick.hidden = !showTick;
   if (showTick) _tick.image = [WAUI ticksForState:last.state];
   _date.text = last ? [WAUI listDate:[ch lastDate]] : @"";
-  _date.textColor = ch.unread ? WA_RGB(42, 130, 60) : WA_RGB(120, 122, 128);
+  _date.textColor = ch.unread ? ([WAUI flatTheme] ? [WAUI flatBlue] : WA_RGB(42, 130, 60)) : ([WAUI flatTheme] ? WA_RGB(142, 142, 147) : WA_RGB(120, 122, 128));
   _badge.hidden = (ch.unread <= 0);
   _badge.text = ch.unread > 99 ? @"99+" : [NSString stringWithFormat:@"%ld", (long)ch.unread];
   _mute.hidden = !ch.muted;
@@ -86,6 +88,7 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
   CGFloat w = self.contentView.bounds.size.width, h = self.contentView.bounds.size.height;
   CGFloat ah = 52, ay = floorf((h - ah) / 2);
   _avatar.frame = CGRectMake(8, ay, ah, ah);
+  if ([WAUI flatTheme]) { _avatar.layer.cornerRadius = ah / 2; _avatar.clipsToBounds = YES; }
   CGFloat dw = MIN(110, ceilf([_date.text sizeWithFont:_date.font].width) + 2);
   _date.frame = CGRectMake(w - 8 - dw, ay + 2, dw, 18);
   _name.frame = CGRectMake(68, ay, MAX(20, w - 68 - 8 - dw - 6), 22);
@@ -122,6 +125,8 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
     _dt = [[UILabel alloc] init]; _dt.backgroundColor = [UIColor clearColor]; _dt.numberOfLines = 1; _dt.textAlignment = NSTextAlignmentRight;
     _dt.font = [UIFont systemFontOfSize:[WAUI fs:13]]; _dt.textColor = WA_RGB(42, 111, 209); _dt.lineBreakMode = NSLineBreakByClipping;
     for (UIView *v in [NSArray arrayWithObjects:_av, _nm, _sub, _dt, nil]) [self.contentView addSubview:v];
+    if ([WAUI flatTheme]) { _sub.textColor = [WAUI flatSub]; _nm.textColor = [WAUI flatText]; self.backgroundColor = [WAUI flatCell]; self.contentView.backgroundColor = [WAUI flatCell];
+      UIView *sv = [[UIView alloc] init]; sv.backgroundColor = [WAUI flatSelected]; self.selectedBackgroundView = sv; }
   }
   return self;
 }
@@ -145,8 +150,8 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
 @implementation WASkeletonView
 - (id)initWithFrame:(CGRect)f {
   if ((self = [super initWithFrame:f])) {
-    self.backgroundColor = [UIColor whiteColor]; self.userInteractionEnabled = NO; self.clipsToBounds = YES;
-    UIColor *g = [UIColor colorWithWhite:0.90 alpha:1]; int i; CGFloat rowH = 72;
+    self.backgroundColor = [WAUI flatTheme] ? [WAUI flatCell] : [UIColor whiteColor]; self.userInteractionEnabled = NO; self.clipsToBounds = YES;
+    UIColor *g = [WAUI darkTheme] ? WA_RGB(52, 52, 56) : [UIColor colorWithWhite:0.90 alpha:1]; int i; CGFloat rowH = 72;
     for (i = 0; i < 12; i++) {
       CGFloat y = i * rowH; CGFloat w = f.size.width;
       UIView *av = [[UIView alloc] initWithFrame:CGRectMake(12, y + 10, 52, 52)]; av.backgroundColor = g; av.layer.cornerRadius = 26; [self addSubview:av];
@@ -194,24 +199,25 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
   [super viewDidLoad];
   self.navigationItem.backBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Chats") style:UIBarButtonItemStyleBordered target:nil action:nil];
   self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Edit") style:UIBarButtonItemStyleBordered target:self action:@selector(toggleEdit)];
-  self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCompose target:self action:@selector(compose)];
+  self.navigationItem.rightBarButtonItem = [WAUI flatIconItem:0 target:self action:@selector(compose)];
 
   // header: search bar + All / Unread / Groups
   CGFloat w = self.view.bounds.size.width;
   UIView *head = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, 82)];
   head.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-  head.backgroundColor = [UIColor colorWithRed:0.86 green:0.87 blue:0.89 alpha:1];
+  head.backgroundColor = [WAUI flatTheme] ? [WAUI flatBar] : [UIColor colorWithRed:0.86 green:0.87 blue:0.89 alpha:1];
   _search = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, w, 44)];
   _search.delegate = self; _search.placeholder = WAT(@"Search"); _search.tintColor = [WAUI navTint];
   _search.autoresizingMask = UIViewAutoresizingFlexibleWidth;
   [head addSubview:_search];
   _seg = [[UISegmentedControl alloc] initWithItems:[NSArray arrayWithObjects:WAT(@"All"), WAT(@"Unread"), WAT(@"Groups"), nil]];
   _seg.segmentedControlStyle = UISegmentedControlStyleBar;
-  _seg.tintColor = [WAUI navTint];
+  _seg.tintColor = [WAUI flatTheme] ? [WAUI flatBlue] : [WAUI navTint];
   _seg.selectedSegmentIndex = 0;
   _seg.frame = CGRectMake(8, 46, w - 16, 30);
   _seg.autoresizingMask = UIViewAutoresizingFlexibleWidth;
   [_seg addTarget:self action:@selector(filterChanged) forControlEvents:UIControlEventValueChanged];
+  [WAUI styleSegmented:_seg]; [WAUI styleSearchBar:_search];
   [head addSubview:_seg];
   self.tableView.tableHeaderView = head;
   [WAUI darkOverscrollFor:self.tableView];
@@ -228,7 +234,7 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
 
 - (void)dealloc { [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 
-- (void)viewWillAppear:(BOOL)animated { [super viewWillAppear:animated]; _seg.tintColor = [WAUI navTint]; _search.tintColor = [WAUI navTint]; [self reload]; }
+- (void)viewWillAppear:(BOOL)animated { [super viewWillAppear:animated]; _seg.tintColor = [WAUI flatTheme] ? [WAUI flatBlue] : [WAUI navTint]; _search.tintColor = [WAUI flatTheme] ? [WAUI flatBar] : [WAUI navTint]; [self reload]; }
 
 - (void)scheduleReload {
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(reload) object:nil];
@@ -465,7 +471,7 @@ static UIImage *WAThumb(UIImage *im, CGFloat pt) {
   BOOL inc = [[e objectForKey:@"incoming"] boolValue], missed = [[e objectForKey:@"missed"] boolValue];
   NSString *kind = video ? WAT(@"Video call") : WAT(@"Audio call");
   if (missed) { c.sub.text = [NSString stringWithFormat:WAT(@"Missed %@"), [kind lowercaseString]]; c.nm.textColor = WA_RGB(200, 40, 30); }
-  else { c.sub.text = [NSString stringWithFormat:@"%@ \u2022 %d:%02d", [NSString stringWithFormat:inc ? WAT(@"Incoming %@") : WAT(@"Outgoing %@"), [kind lowercaseString]], dur / 60, dur % 60]; c.nm.textColor = [UIColor blackColor]; }
+  else { c.sub.text = [NSString stringWithFormat:@"%@ \u2022 %d:%02d", [NSString stringWithFormat:inc ? WAT(@"Incoming %@") : WAT(@"Outgoing %@"), [kind lowercaseString]], dur / 60, dur % 60]; c.nm.textColor = [WAUI flatTheme] ? [WAUI flatText] : [UIColor blackColor]; }
   c.dt.text = [WAUI listDate:[e objectForKey:@"date"]];
   [c setNeedsLayout];
   return c;
@@ -827,7 +833,7 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(S, S), NO, 0);
   CGContextRef c = UIGraphicsGetCurrentContext();
   CGContextSaveGState(c);
-  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, 48, 48) cornerRadius:6] addClip];
+  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, 48, 48) cornerRadius:([WAUI flatTheme] ? 24 : 6)] addClip];
   [av drawInRect:CGRectMake(0, 0, 48, 48)];
   CGContextRestoreGState(c);
   if ([emoji length]) {
@@ -909,12 +915,12 @@ static UIImage *AvatarWithBadge(UIImage *av, NSString *emoji) {
   NSString *n = [WAContacts nameForPhone:ph];
   if (![n length]) { NSString *pn = [WAContacts pushNameForPhone:ph]; if ([pn length]) n = [pn hasPrefix:@"~"] ? pn : [@"~" stringByAppendingString:pn]; }
   if (![n length]) n = [@"+" stringByAppendingString:ph];
-  c.textLabel.textColor = [UIColor blackColor]; c.textLabel.text = n;
+  c.textLabel.textColor = [WAUI flatTheme] ? [WAUI flatText] : [UIColor blackColor]; c.textLabel.text = n;
   UIImage *pi = [WAStore personPhotoForPhone:ph]; UIImage *src = pi ? pi : [WAUI avatarForName:n size:40];
   const CGFloat S = 40;                                              // square, centred in the row (44 pt)
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(S, S), NO, 0);
   CGContextSaveGState(UIGraphicsGetCurrentContext());
-  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, S, S) cornerRadius:6] addClip];
+  [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, S, S) cornerRadius:([WAUI flatTheme] ? S / 2 : 6)] addClip];
   CGSize is = src.size; CGFloat sc = MAX(S / MAX(is.width, 1), S / MAX(is.height, 1));   // aspect-fill, centred
   [src drawInRect:CGRectMake((S - is.width * sc) / 2, (S - is.height * sc) / 2, is.width * sc, is.height * sc)];
   CGContextRestoreGState(UIGraphicsGetCurrentContext());

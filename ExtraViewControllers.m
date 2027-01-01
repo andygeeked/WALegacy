@@ -9,6 +9,7 @@
 #import <CommonCrypto/CommonDigest.h>
 #import "MediaViewControllers.h"
 #import "ListViewControllers.h"
+#import "WAMedia.h"
 #import "WAPairing.h"
 #import "WASignal.h"
 #import "AppDelegate.h"
@@ -107,10 +108,19 @@ void WAOfferSystemCall(WAChat *chat, BOOL video) {
 }
 
 - (UIButton *)actionButton:(NSString *)title icon:(int)icon frame:(CGRect)f action:(SEL)sel {
-  UIButton *b = [WAUI glossyButton:title top:WA_RGB(252, 252, 253) bottom:WA_RGB(214, 218, 224) border:WA_RGB(150, 156, 166) frame:f];
+  UIButton *b;
+  if ([WAUI flatTheme]) {                                                  // iOS 7: flat rounded button, blue text, no gloss
+    b = [UIButton buttonWithType:UIButtonTypeCustom]; b.frame = f;
+    b.backgroundColor = [WAUI flatCell]; b.layer.cornerRadius = 9; b.layer.borderWidth = 0.5f; b.layer.borderColor = [[WAUI flatLine] CGColor];
+    [b setTitle:title forState:UIControlStateNormal]; [b setTitleColor:[WAUI flatBlue] forState:UIControlStateNormal];
+    [b setTitleColor:[[WAUI flatBlue] colorWithAlphaComponent:0.4f] forState:UIControlStateHighlighted];
+    b.titleLabel.font = [UIFont systemFontOfSize:14];
+  } else {
+  b = [WAUI glossyButton:title top:WA_RGB(252, 252, 253) bottom:WA_RGB(214, 218, 224) border:WA_RGB(150, 156, 166) frame:f];
   [b setTitleColor:WA_RGB(56, 84, 135) forState:UIControlStateNormal];
   [b setTitleShadowColor:[UIColor whiteColor] forState:UIControlStateNormal]; b.titleLabel.shadowOffset = CGSizeMake(0, 1);
   b.titleLabel.font = [UIFont boldSystemFontOfSize:14];
+  }
   // icon + text are laid out by UIButton itself, as one group centred in the button (works at any width, 3 or 4 buttons)
   b.contentEdgeInsets = UIEdgeInsetsMake(0, 4, 0, 4);
   b.titleLabel.adjustsFontSizeToFitWidth = YES; b.titleLabel.minimumScaleFactor = 0.7; b.titleLabel.textAlignment = NSTextAlignmentCenter;
@@ -143,11 +153,13 @@ void WAOfferSystemCall(WAChat *chat, BOOL video) {
   n.tag = 9003; n.font = [UIFont boldSystemFontOfSize:21]; n.text = _chat.name; n.adjustsFontSizeToFitWidth = YES; n.minimumScaleFactor = 0.7;
   n.backgroundColor = [UIColor clearColor]; n.textColor = [UIColor whiteColor]; n.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; n.shadowOffset = CGSizeMake(0, -1);
   if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) { n.textColor = [UIColor colorWithWhite:0.08 alpha:1]; n.shadowColor = [UIColor colorWithWhite:1 alpha:0.9]; n.shadowOffset = CGSizeMake(0, 1); }
+  if ([WAUI flatTheme]) { n.textColor = [WAUI flatText]; n.shadowColor = nil; n.shadowOffset = CGSizeZero; }
   [h addSubview:n];
   UILabel *sub = [[UILabel alloc] initWithFrame:CGRectMake(122, 60, W - 138, 20)];
   sub.tag = 9004; sub.font = [UIFont systemFontOfSize:15]; sub.backgroundColor = [UIColor clearColor];
   sub.textColor = [UIColor colorWithRed:0.80 green:0.83 blue:0.87 alpha:1]; sub.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; sub.shadowOffset = CGSizeMake(0, -1);
   if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) { sub.textColor = [UIColor colorWithWhite:0.30 alpha:1]; sub.shadowColor = [UIColor colorWithWhite:1 alpha:0.9]; sub.shadowOffset = CGSizeMake(0, 1); }
+  if ([WAUI flatTheme]) { sub.textColor = [WAUI flatSub]; sub.shadowColor = nil; sub.shadowOffset = CGSizeZero; }
   sub.text = _chat.isGroup ? [NSString stringWithFormat:WAT(@"%lu partecipanti"), (unsigned long)[_chat.members count]] : ([[self phone] length] ? [self phone] : @"");
   [h addSubview:sub];
   } else {
@@ -288,6 +300,7 @@ void WAOfferSystemCall(WAChat *chat, BOOL video) {
   l.backgroundColor = [UIColor clearColor]; l.font = [UIFont boldSystemFontOfSize:16]; l.textColor = [UIColor whiteColor];
   l.shadowColor = [UIColor colorWithWhite:0 alpha:0.8]; l.shadowOffset = CGSizeMake(0, -1); l.text = ti; [v addSubview:l];
   if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) { l.textColor = [UIColor colorWithRed:0.30 green:0.34 blue:0.42 alpha:1]; l.shadowColor = [UIColor colorWithWhite:1 alpha:0.9]; l.shadowOffset = CGSizeMake(0, 1); }
+  if ([WAUI flatTheme]) { l.textColor = [WAUI flatSub]; l.shadowColor = nil; l.shadowOffset = CGSizeZero; }
   return v;
 }
 - (CGFloat)tableView:(UITableView *)t heightForHeaderInSection:(NSInteger)s { if (UI_USER_INTERFACE_IDIOM() != UIUserInterfaceIdiomPad) return UITableViewAutomaticDimension; return (s == 0 && _chat.isGroup) ? 34 : 14; }
@@ -313,7 +326,7 @@ void WAOfferSystemCall(WAChat *chat, BOOL video) {
         if (r == 0 && !pic) pic = [WASettings profilePhoto];
         if (!pic) pic = [WAUI avatarForName:[_chat.members objectAtIndex:r] size:80];
         c.imageView.image = [WAUI scaled:pic max:40];
-        c.imageView.layer.cornerRadius = 6; c.imageView.clipsToBounds = YES;
+        c.imageView.layer.cornerRadius = [WAUI flatTheme] ? 22 : 6; c.imageView.clipsToBounds = YES;
         if (r > 0 && [ph length]) { c.detailTextLabel.text = WAT(@"Scrivi"); c.detailTextLabel.textColor = WA_RGB(56, 84, 135); c.selectionStyle = UITableViewCellSelectionStyleBlue; return c; }
       }
     }
@@ -455,61 +468,52 @@ void WAOfferSystemCall(WAChat *chat, BOOL video) {
 
 #pragma mark - Wallpapers
 
-static NSArray *WPNames(void) { return [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Menta"), WAT(@"Cielo"), WAT(@"Notte"), WAT(@"Lavanda"), WAT(@"Tramonto"), WAT(@"Foresta"), WAT(@"Grafite"), nil]; }
-
-// built-in wallpapers, drawn in code (two-colour gradient + soft doodle dots)
-static UIImage *WPDraw(int i, CGSize sz) {
-  static const int cols[8][6] = {{236, 228, 214, 224, 214, 196}, {214, 240, 226, 176, 220, 196}, {200, 226, 246, 150, 190, 232}, {24, 32, 56, 8, 12, 28},
-                                 {228, 218, 244, 190, 172, 224}, {255, 190, 120, 214, 90, 120}, {44, 96, 70, 16, 44, 30}, {120, 124, 130, 70, 72, 78}};
-  UIGraphicsBeginImageContextWithOptions(sz, YES, 1);
-  CGContextRef c = UIGraphicsGetCurrentContext();
-  CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
-  CGFloat comp[8] = {cols[i][0] / 255.0, cols[i][1] / 255.0, cols[i][2] / 255.0, 1, cols[i][3] / 255.0, cols[i][4] / 255.0, cols[i][5] / 255.0, 1};
-  CGGradientRef g = CGGradientCreateWithColorComponents(cs, comp, NULL, 2);
-  CGContextDrawLinearGradient(c, g, CGPointMake(0, 0), CGPointMake(sz.width * 0.4, sz.height), 0);
-  CGGradientRelease(g); CGColorSpaceRelease(cs);
-  BOOL dark = (i == 3 || i == 6 || i == 7);
-  [[UIColor colorWithWhite:dark ? 1 : 0 alpha:dark ? 0.07 : 0.05] setFill];
-  CGFloat step = 44; int row = 0;
-  for (CGFloat y = 14; y < sz.height; y += step, row++)
-    for (CGFloat x = (row % 2) ? 36 : 14; x < sz.width; x += step) {
-      switch ((row + (int)(x / step)) % 3) {
-        case 0: CGContextFillEllipseInRect(c, CGRectMake(x, y, 9, 9)); break;
-        case 1: CGContextFillRect(c, CGRectMake(x, y + 3, 11, 3)); CGContextFillRect(c, CGRectMake(x + 4, y - 1, 3, 11)); break;
-        default: { UIBezierPath *p = [UIBezierPath bezierPath]; [p moveToPoint:CGPointMake(x, y + 9)]; [p addLineToPoint:CGPointMake(x + 5, y)]; [p addLineToPoint:CGPointMake(x + 10, y + 9)]; [p closePath]; [p fill]; }
-      }
-    }
-  UIImage *im = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
-  return im;
-}
-
 @interface WAWallpaperViewController () <UIImagePickerControllerDelegate, UINavigationControllerDelegate>
 @end
+
+// Bundled doodle wallpapers: 7 portrait ones for the iPhone (wp_p1..7.jpg) and 7 landscape ones for the iPad (wp_l1..7.jpg). Thumbnails are made once, on demand.
+#define WA_DOODLES 7
+static NSString *DoodlePath(int i) {
+  return [[NSBundle mainBundle] pathForResource:[NSString stringWithFormat:@"wp_%c%d", UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad ? 'l' : 'p', i + 1] ofType:@"jpg"];
+}
+static UIImage *DoodleThumb(int i) {
+  static UIImage *cache[WA_DOODLES];
+  if (i < 0 || i >= WA_DOODLES) return nil;
+  if (!cache[i]) {
+    NSString *path = DoodlePath(i); UIImage *src = path ? [UIImage imageWithContentsOfFile:path] : nil; if (!src) return nil;
+    CGSize box = CGSizeMake(54, 72), sz = src.size; CGFloat k = MAX(box.width / sz.width, box.height / sz.height);
+    UIGraphicsBeginImageContextWithOptions(box, YES, 0);
+    [src drawInRect:CGRectMake((box.width - sz.width * k) / 2, (box.height - sz.height * k) / 2, sz.width * k, sz.height * k)];
+    cache[i] = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+  }
+  return cache[i];
+}
 @implementation WAWallpaperViewController {
   NSString *_cid; UIPopoverController *_pop;
 }
 - (id)initWithChatId:(NSString *)chatId { self = [super initWithStyle:UITableViewStyleGrouped]; if (self) { _cid = chatId; self.title = WAT(@"Sfondo chat"); } return self; }
 - (NSString *)key { return [_cid length] ? _cid : @"globaldefault"; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return 2; }
-- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s == 0 ? 2 : 8; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return s == 0 ? 2 : WA_DOODLES; }
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { return s == 1 ? WAT(@"Sfondi predefiniti") : nil; }
-- (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)ip { return ip.section == 1 ? 76 : 44; }
+- (CGFloat)tableView:(UITableView *)t heightForRowAtIndexPath:(NSIndexPath *)ip { return ip.section >= 1 ? 76 : 44; }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
   UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
   c.textLabel.font = [UIFont boldSystemFontOfSize:16];
   if (ip.section == 0) {
-    c.textLabel.text = ip.row == 0 ? WAT(@"Scegli dalla libreria foto\u2026") : WAT(@"Nessuno (sfondo classico)");
+    c.textLabel.text = ip.row == 0 ? WAT(@"Scegli dalla libreria foto\u2026") : WAT(@"Predefinito");
     c.textLabel.textColor = ip.row == 0 ? WA_RGB(56, 84, 135) : WA_RGB(200, 40, 30);
   } else {
-    c.textLabel.text = [WPNames() objectAtIndex:ip.row];
-    c.imageView.image = WPDraw((int)ip.row, CGSizeMake(54, 72)); c.imageView.layer.borderWidth = 1; c.imageView.layer.borderColor = [[UIColor colorWithWhite:0.5 alpha:0.6] CGColor];
+    c.textLabel.text = [NSString stringWithFormat:@"Doodle %d", (int)ip.row + 1];
+    c.imageView.image = DoodleThumb((int)ip.row); c.imageView.layer.borderWidth = 1; c.imageView.layer.borderColor = [[UIColor colorWithWhite:0.5 alpha:0.6] CGColor];
   }
   return c;
 }
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
   [t deselectRowAtIndexPath:ip animated:YES];
   if (ip.section == 1) {
-    [WASettings setChatWallpaper:WPDraw((int)ip.row, CGSizeMake(320, 480)) forId:[self key]];
+    NSString *dp = DoodlePath((int)ip.row); UIImage *di = dp ? [UIImage imageWithContentsOfFile:dp] : nil;
+    if (di) [WASettings setChatWallpaper:[WAUI scaled:di max:960] forId:[self key]];
     [[NSNotificationCenter defaultCenter] postNotificationName:WAStoreChanged object:nil];
     [self.navigationController popViewControllerAnimated:YES];
   } else if (ip.row == 1) {
@@ -706,7 +710,7 @@ static NSString *Ago(NSDate *d) {
   NSArray *grp = ip.section == 1 ? [_others objectAtIndex:ip.row] : nil;
   WAStatus *s = ip.section == 0 ? [_mine objectAtIndex:ip.row] : [grp lastObject];   // newest of the person
   c.imageView.image = WAStatusThumb(s.image);                 // same square size for every status, whatever the shape of the photo
-  c.imageView.layer.cornerRadius = 6; c.imageView.clipsToBounds = YES;
+  c.imageView.layer.cornerRadius = [WAUI flatTheme] ? 22 : 6; c.imageView.clipsToBounds = YES;
   c.textLabel.text = s.mine ? WAT(@"Il tuo status") : s.name;
   c.textLabel.font = [UIFont boldSystemFontOfSize:16];
   BOOL allSeen = YES; for (WAStatus *x in grp) if (!x.viewed) allSeen = NO;
@@ -1049,8 +1053,11 @@ static const NSTimeInterval kStoryDuration = 5.0;
   NSTimer *_timer;
   NSDate *_started;
   NSTimeInterval _elapsed;
-  BOOL _paused, _animating, _closing, _isVideo;
+  BOOL _paused, _animating, _closing, _isVideo, _waiting;
   UIButton *_playBtn;
+  NSMutableDictionary *_dl;                    // online statuses opened here: key -> UIImage (photo, memory only) or NSString (temporary video file)
+  NSMutableSet *_dlBusy;
+  UIActivityIndicatorView *_spinner;
 }
 
 - (id)initWithStatuses:(NSArray *)statuses startIndex:(NSUInteger)start {
@@ -1200,10 +1207,54 @@ static NSMutableSet *sLikedStatuses;
   CGFloat p = (CGFloat)(t / kStoryDuration); return p < 0 ? 0 : (p > 1 ? 1 : p);
 }
 
+// ---- online statuses: the photo or video is fetched when it is opened, kept in memory / a temporary file, and dropped when the viewer closes
+- (NSString *)keyFor:(WAStatus *)s { return [s.sid length] ? s.sid : [NSString stringWithFormat:@"%p", s]; }
+- (BOOL)isOnline:(WAStatus *)s { return [s.mediaInfo count] > 0 && ![s.videoPath length]; }
+- (BOOL)onlineVideo:(WAStatus *)s { return [self isOnline:s] && [[s.mediaInfo objectForKey:@"kind"] isEqualToString:@"video"]; }
+- (void)cleanTemp {
+  for (id v in [_dl allValues]) if ([v isKindOfClass:[NSString class]]) [[NSFileManager defaultManager] removeItemAtPath:v error:NULL];
+  [_dl removeAllObjects];
+}
+- (void)fetchOnline:(WAStatus *)s index:(NSInteger)i {
+  if (!_dl) { _dl = [NSMutableDictionary dictionary]; _dlBusy = [NSMutableSet set]; }
+  NSString *k = [self keyFor:s]; if ([_dl objectForKey:k] || [_dlBusy containsObject:k]) return;
+  [_dlBusy addObject:k]; BOOL vid = [self onlineVideo:s];
+  [WAMedia download:s.mediaInfo completion:^(NSData *plain, NSString *err) {
+    [self->_dlBusy removeObject:k];
+    if (self->_closing) return;
+    id res = nil;
+    if ([plain length]) {
+      if (vid) {
+        NSString *fp = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"walegacy_status_%.0f_%u.mp4", [[NSDate date] timeIntervalSince1970] * 1000, arc4random() % 1000]];
+        if ([plain writeToFile:fp atomically:YES]) res = fp;
+      } else res = [WAMedia scaledImageWithData:plain maxSide:WAPhotoSide()];
+    }
+    if (!res) { if (self->_idx == i) [self onlineFailed:i]; return; }
+    [self->_dl setObject:res forKey:k];
+    if (self->_idx == i) [self onlineReady];
+  }];
+}
+- (void)onlineReady {
+  WAStatus *s = (_idx >= 0 && _idx < (NSInteger)[_items count]) ? [_items objectAtIndex:_idx] : nil; if (!s) return;
+  id res = [_dl objectForKey:[self keyFor:s]];
+  _waiting = NO; [_spinner stopAnimating];
+  if ([res isKindOfClass:[UIImage class]]) _cur.image = res;
+  _elapsed = 0; _started = [NSDate date];                    // the 5 seconds start when the photo is really there
+  if (_isVideo) [self autoPlay];
+}
+- (void)onlineFailed:(NSInteger)i {
+  _waiting = NO; [_spinner stopAnimating];
+  _caption.text = WAT(@"Stato non disponibile"); [self layoutCaption];
+  [self performSelector:@selector(skipFailed:) withObject:[NSNumber numberWithInteger:i] afterDelay:1.4];
+}
+- (void)skipFailed:(NSNumber *)n { if (!_closing && _idx == [n integerValue]) [self showIndex:_idx + 1 direction:1]; }
+- (void)autoPlay { if (_closing || !_isVideo || self.presentedViewController) return; [self playVideo]; }
+
 - (UIImageView *)imageViewFor:(WAStatus *)s {
   UIImageView *v = [[UIImageView alloc] initWithFrame:_stage.bounds];
   v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-  v.contentMode = UIViewContentModeScaleAspectFit; v.image = s.image; return v;
+  id full = [_dl objectForKey:[self keyFor:s]];
+  v.contentMode = UIViewContentModeScaleAspectFit; v.image = [full isKindOfClass:[UIImage class]] ? full : s.image; return v;
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -1221,7 +1272,12 @@ static NSMutableSet *sLikedStatuses;
   _caption.text = s.caption; [self layoutCaption];
   _trash.hidden = !s.mine; _rbar.hidden = s.mine; _rfield.placeholder = WAT(@"Rispondi allo stato\u2026"); [self layoutCaption]; [self updateHeart];
   _elapsed = 0; _started = nil; [_timer invalidate]; _timer = nil;
-  _isVideo = [s.videoPath length] > 0;
+  _isVideo = [s.videoPath length] > 0 || [self onlineVideo:s];
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(autoPlay) object:nil];
+  _waiting = NO;
+  if (!_spinner) { _spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhiteLarge]; _spinner.hidesWhenStopped = YES; _spinner.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin; [self.view addSubview:_spinner]; }
+  _spinner.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2); [self.view bringSubviewToFront:_spinner]; [_spinner stopAnimating];
+  if ([self isOnline:s] && ![_dl objectForKey:[self keyFor:s]]) { _waiting = YES; [_spinner startAnimating]; [self fetchOnline:s index:i]; }
   if (!_playBtn) {
     _playBtn = [UIButton buttonWithType:UIButtonTypeCustom]; _playBtn.frame = CGRectMake(0, 0, 84, 84);
     _playBtn.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55]; _playBtn.layer.cornerRadius = 42; _playBtn.layer.borderWidth = 2.5; _playBtn.layer.borderColor = [UIColor whiteColor].CGColor;
@@ -1232,7 +1288,8 @@ static NSMutableSet *sLikedStatuses;
     [_playBtn addTarget:self action:@selector(playVideo) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:_playBtn];
   }
-  _playBtn.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2); _playBtn.hidden = !_isVideo; [self.view bringSubviewToFront:_playBtn];
+  _playBtn.center = CGPointMake(self.view.bounds.size.width / 2, self.view.bounds.size.height / 2); _playBtn.hidden = !_isVideo || _waiting; [self.view bringSubviewToFront:_playBtn];
+  if (_isVideo && !_waiting) [self performSelector:@selector(autoPlay) withObject:nil afterDelay:(dir == 0 ? 0.4 : 0.7)];      // a video starts by itself
   NSUInteger k;
   for (k = 0; k < [_fills count]; k++) { UIView *f = [_fills objectAtIndex:k]; CGRect fr = f.frame; fr.size.width = (NSInteger)k < i ? [f superview].bounds.size.width : 0; f.frame = fr; }
   UIImageView *next = [self imageViewFor:s]; UIImageView *old = _cur; CGFloat W = _stage.bounds.size.width;
@@ -1259,8 +1316,10 @@ static NSMutableSet *sLikedStatuses;
 
 - (void)playVideo {
   WAStatus *s = (_idx >= 0 && _idx < (NSInteger)[_items count]) ? [_items objectAtIndex:_idx] : nil;
-  if (![s.videoPath length]) return;
-  MPMoviePlayerViewController *mv = [[MPMoviePlayerViewController alloc] initWithContentURL:[NSURL fileURLWithPath:s.videoPath]];
+  NSString *vp = [s.videoPath length] ? s.videoPath : nil;
+  if (!vp && s) { id d = [_dl objectForKey:[self keyFor:s]]; if ([d isKindOfClass:[NSString class]]) vp = d; }
+  if (![vp length] || self.presentedViewController) return;
+  MPMoviePlayerViewController *mv = [[MPMoviePlayerViewController alloc] initWithContentURL:[NSURL fileURLWithPath:vp]];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(videoDone:) name:MPMoviePlayerPlaybackDidFinishNotification object:mv.moviePlayer];
   [self presentMoviePlayerViewControllerAnimated:mv];
 }
@@ -1270,7 +1329,7 @@ static NSMutableSet *sLikedStatuses;
 }
 
 - (void)tick {
-  if (_isVideo) return;
+  if (_isVideo || _waiting) return;
   if (_paused || _animating || _idx >= (NSInteger)[_fills count]) return;
   CGFloat p = [self progress]; UIView *f = [_fills objectAtIndex:_idx];
   CGRect fr = f.frame; fr.size.width = [f superview].bounds.size.width * p; f.frame = fr;
@@ -1305,9 +1364,11 @@ static NSMutableSet *sLikedStatuses;
 - (void)finish {
   if (_closing) return; _closing = YES;
   [_timer invalidate]; _timer = nil;
+  [NSObject cancelPreviousPerformRequestsWithTarget:self];
+  [self cleanTemp];                                              // online statuses leave nothing on the device
   [self dismissViewControllerAnimated:YES completion:nil];
 }
-- (void)dealloc { [_timer invalidate]; [[NSNotificationCenter defaultCenter] removeObserver:self]; }
+- (void)dealloc { [_timer invalidate]; [self cleanTemp]; [[NSNotificationCenter defaultCenter] removeObserver:self]; }
 @end
 
 #pragma mark - sticker tray

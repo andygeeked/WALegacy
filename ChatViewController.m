@@ -10,6 +10,7 @@
 #import "WAPairing.h"
 #import "WAIcons.h"
 #import "WAMultiPicker.h"
+#import "WAMedia.h"
 #import <AVFoundation/AVFoundation.h>
 #import <CoreMedia/CoreMedia.h>
 #import <AudioToolbox/AudioToolbox.h>
@@ -156,7 +157,7 @@ static const CGFloat kRightW = 124;       // video + call + picture container in
   UIImage *ph = ch.groupPhoto; if (!ph && !ch.isGroup && [ch.phone length]) ph = [WAStore personPhotoForPhone:ch.phone];
   if (ph) {                                                   // square 40pt rounded thumbnail, drawn once per row
     UIGraphicsBeginImageContextWithOptions(CGSizeMake(40, 40), NO, 0);
-    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, 40, 40) cornerRadius:6] addClip];
+    [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, 40, 40) cornerRadius:([WAUI flatTheme] ? 20 : 6)] addClip];
     CGFloat k = MAX(40 / ph.size.width, 40 / ph.size.height);
     [ph drawInRect:CGRectMake((40 - ph.size.width * k) / 2, (40 - ph.size.height * k) / 2, ph.size.width * k, ph.size.height * k)];
     c.imageView.image = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
@@ -723,7 +724,7 @@ static BOOL SameRun(WAMessage *a, WAMessage *b) {
 - (void)buildBar {
   CGFloat w = self.view.bounds.size.width;
   _bar = [[UIView alloc] initWithFrame:CGRectMake(0, self.view.bounds.size.height - kBarH, w, kBarH)];
-  _bar.backgroundColor = WA_RGB(212, 217, 225);
+  _bar.backgroundColor = [WAUI flatTheme] ? [WAUI flatBar] : WA_RGB(212, 217, 225);
   { UIImageView *bg = [[UIImageView alloc] initWithImage:[WAUI inputBarBackground]]; bg.frame = _bar.bounds; bg.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; [_bar addSubview:bg]; }
 
   _attachBtn = [UIButton buttonWithType:UIButtonTypeCustom];
@@ -739,6 +740,7 @@ static BOOL SameRun(WAMessage *a, WAMessage *b) {
   _field.placeholder = WAT(@"Message");
   _field.font = [UIFont systemFontOfSize:[WAUI fs:16]];
   _field.delegate = self; _field.returnKeyType = UIReturnKeySend;
+  if ([WAUI flatTheme]) { _field.textColor = [WAUI flatText]; _field.keyboardAppearance = [WAUI darkTheme] ? UIKeyboardAppearanceAlert : UIKeyboardAppearanceDefault; }
   _field.contentVerticalAlignment = UIControlContentVerticalAlignmentCenter;
   _field.leftView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 12, 30)]; _field.leftViewMode = UITextFieldViewModeAlways;
   _emojiBtn = [UIButton buttonWithType:UIButtonTypeCustom];
@@ -777,7 +779,7 @@ static BOOL SameRun(WAMessage *a, WAMessage *b) {
 
 - (void)buildReplyBar {
   _replyBar = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, kReplyH)];
-  _replyBar.backgroundColor = WA_RGB(232, 236, 241);
+  _replyBar.backgroundColor = [WAUI flatTheme] ? [WAUI flatBar] : WA_RGB(232, 236, 241);
   _replyBar.clipsToBounds = YES;
   _replyBar.hidden = YES;
   UIView *stripe = [[UIView alloc] initWithFrame:CGRectMake(8, 6, 3, kReplyH - 12)];
@@ -807,12 +809,12 @@ static BOOL SameRun(WAMessage *a, WAMessage *b) {
 - (void)buildUnknownBar {
   CGFloat w = self.view.bounds.size.width;
   _unknownBar = [[UIView alloc] initWithFrame:CGRectMake(0, 0, w, kUnknownH)];
-  _unknownBar.backgroundColor = WA_RGB(236, 239, 244);
+  _unknownBar.backgroundColor = [WAUI flatTheme] ? [WAUI flatBar] : WA_RGB(236, 239, 244);
   _unknownBar.clipsToBounds = YES;
   _unknownBar.hidden = YES;
   _unknownBar.autoresizingMask = UIViewAutoresizingFlexibleWidth;
   UIView *line = [[UIView alloc] initWithFrame:CGRectMake(0, kUnknownH - 1, w, 1)];
-  line.backgroundColor = WA_RGB(176, 182, 192);
+  line.backgroundColor = [WAUI flatTheme] ? [WAUI flatLine] : WA_RGB(176, 182, 192);
   line.autoresizingMask = UIViewAutoresizingFlexibleWidth;
   [_unknownBar addSubview:line];
   _blockBtn = [WAUI glossyButton:WAT(@"Block") top:WA_RGB(236, 110, 98) bottom:WA_RGB(190, 40, 30) border:WA_RGB(130, 30, 24) frame:CGRectMake(w - 74, 8, 66, 30)];
@@ -838,8 +840,9 @@ static BOOL SameRun(WAMessage *a, WAMessage *b) {
 static UIImage *SearchGlyph(void) {
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(28, 28), NO, 0);
   CGContextRef c = UIGraphicsGetCurrentContext();
-  CGContextSetShadowWithColor(c, CGSizeMake(0, -1), 1, [[UIColor colorWithWhite:0 alpha:0.5] CGColor]);
-  CGContextSetStrokeColorWithColor(c, [[UIColor whiteColor] CGColor]); CGContextSetLineWidth(c, 2.6f); CGContextSetLineCap(c, kCGLineCapRound);
+  BOOL fl = [WAUI flatTheme];
+  if (!fl) CGContextSetShadowWithColor(c, CGSizeMake(0, -1), 1, [[UIColor colorWithWhite:0 alpha:0.5] CGColor]);
+  CGContextSetStrokeColorWithColor(c, [(fl ? [WAUI flatBlue] : [UIColor whiteColor]) CGColor]); CGContextSetLineWidth(c, fl ? 2.0f : 2.6f); CGContextSetLineCap(c, kCGLineCapRound);
   CGContextStrokeEllipseInRect(c, CGRectMake(5, 5, 13, 13));
   CGContextMoveToPoint(c, 16.5f, 16.5f); CGContextAddLineToPoint(c, 23, 23); CGContextStrokePath(c);
   UIImage *im = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
@@ -852,13 +855,13 @@ static UIImage *SearchGlyph(void) {
 - (void)buildHeader {
   _titleBox = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 100, 36)];
   _nameLabel = [[UILabel alloc] init];
-  _nameLabel.font = [UIFont boldSystemFontOfSize:16]; _nameLabel.textColor = [UIColor whiteColor];
+  _nameLabel.font = [UIFont boldSystemFontOfSize:16]; _nameLabel.textColor = [WAUI flatTheme] ? [WAUI flatText] : [UIColor whiteColor];
   _nameLabel.backgroundColor = [UIColor clearColor]; _nameLabel.textAlignment = NSTextAlignmentCenter;
   _nameLabel.shadowColor = [UIColor colorWithRed:0 green:0 blue:0 alpha:0.5]; _nameLabel.shadowOffset = CGSizeMake(0, -1);
   _nameLabel.lineBreakMode = NSLineBreakByTruncatingTail;
   _nameLabel.adjustsFontSizeToFitWidth = YES; _nameLabel.minimumScaleFactor = 0.75f;
   _statusLabel = [[UILabel alloc] init]; _statusLabel.adjustsFontSizeToFitWidth = YES; _statusLabel.minimumFontSize = 8;
-  _statusLabel.font = [UIFont systemFontOfSize:11]; _statusLabel.textColor = WA_RGB(222, 232, 245);
+  _statusLabel.font = [UIFont systemFontOfSize:11]; _statusLabel.textColor = [WAUI flatTheme] ? WA_RGB(142, 142, 147) : WA_RGB(222, 232, 245);
   _statusLabel.backgroundColor = [UIColor clearColor]; _statusLabel.textAlignment = NSTextAlignmentCenter;
   _statusLabel.lineBreakMode = NSLineBreakByTruncatingTail;
   [_titleBox addSubview:_nameLabel]; [_titleBox addSubview:_statusLabel];
@@ -875,8 +878,8 @@ static UIImage *SearchGlyph(void) {
   UIButton *voice = [self navButton:0 action:@selector(voiceCall)]; voice.frame = CGRectMake(62, 1, 28, 28);
   _avatarBtn = [UIButton buttonWithType:UIButtonTypeCustom];
   _avatarBtn.frame = CGRectMake(93, 0, 30, 30);
-  _avatarBtn.layer.cornerRadius = 5; _avatarBtn.clipsToBounds = YES;
-  _avatarBtn.layer.borderWidth = 1; _avatarBtn.layer.borderColor = [[UIColor colorWithRed:1 green:1 blue:1 alpha:0.7] CGColor];
+  _avatarBtn.layer.cornerRadius = [WAUI flatTheme] ? 15 : 5; _avatarBtn.clipsToBounds = YES;
+  _avatarBtn.layer.borderWidth = [WAUI flatTheme] ? 0 : 1; _avatarBtn.layer.borderColor = [[UIColor colorWithRed:1 green:1 blue:1 alpha:0.7] CGColor];
   [_avatarBtn addTarget:self action:@selector(showInfo) forControlEvents:UIControlEventTouchUpInside];
   [rg addSubview:srch]; [rg addSubview:video]; [rg addSubview:voice]; [rg addSubview:_avatarBtn];
   self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithCustomView:rg];
@@ -891,7 +894,7 @@ static UIImage *SearchGlyph(void) {
 - (UIImage *)fullScreenIcon:(BOOL)on {
   UIGraphicsBeginImageContextWithOptions(CGSizeMake(22, 22), NO, 0);
   CGContextRef g = UIGraphicsGetCurrentContext();
-  [[UIColor whiteColor] setStroke]; CGContextSetLineWidth(g, 2); CGContextSetLineCap(g, kCGLineCapSquare);
+  [([WAUI flatTheme] ? [WAUI flatBlue] : [UIColor whiteColor]) setStroke]; CGContextSetLineWidth(g, 2); CGContextSetLineCap(g, kCGLineCapSquare);
   CGFloat a = on ? 8 : 2, b = on ? 14 : 20, l = 6; int i;                       // corner brackets: outward when entering, inward when leaving
   for (i = 0; i < 4; i++) {
     CGFloat x = (i % 2) ? b : a, y = (i / 2) ? b : a, dx = (i % 2) ? -l : l, dy = (i / 2) ? -l : l;
@@ -956,7 +959,7 @@ static UIImage *SearchGlyph(void) {
 #pragma mark - lifecycle
 
 - (void)themeChanged {                                           // colour / wallpaper changed while this chat is on screen (iPad): update in place
-  UIImage *wp = [WASettings chatWallpaperForId:_chat.chatId]; _wpView.image = wp; _wpView.hidden = (wp == nil);
+  UIImage *wp = [WASettings chatWallpaperForId:_chat.chatId]; if (!wp) wp = [WAUI defaultChatWallpaper]; _wpView.image = wp; _wpView.hidden = (wp == nil);
   self.view.backgroundColor = [WAUI chatWallpaper];
   self.navigationController.navigationBar.tintColor = [WAUI navTint];
   [UIView transitionWithView:_table duration:0.2 options:UIViewAnimationOptionTransitionCrossDissolve | UIViewAnimationOptionAllowUserInteraction animations:^{ [_table reloadData]; } completion:nil];
@@ -967,7 +970,7 @@ static UIImage *SearchGlyph(void) {
   [super viewWillAppear:animated];
   [WAStore shared].openChatId = _chat.chatId;
   [[WAStore shared] loadPhotosForChat:_chat];
-  { UIImage *wp = [WASettings chatWallpaperForId:_chat.chatId]; _wpView.image = wp; _wpView.hidden = (wp == nil); }
+  { UIImage *wp = [WASettings chatWallpaperForId:_chat.chatId]; if (!wp) wp = [WAUI defaultChatWallpaper]; _wpView.image = wp; _wpView.hidden = (wp == nil); }
   _chat.unread = 0;
   [self rebuildItems];
   [self updateHeader];
@@ -1072,7 +1075,7 @@ static UIImage *SearchGlyph(void) {
 // Covers the input bar while the contact is blocked: you cannot write, only unblock or clear the chat.
 - (void)buildBlockBar {
   _blockBar = [[UIView alloc] initWithFrame:_bar.bounds];
-  _blockBar.backgroundColor = WA_RGB(212, 217, 225); _blockBar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; _blockBar.hidden = YES;
+  _blockBar.backgroundColor = [WAUI flatTheme] ? [WAUI flatBar] : WA_RGB(212, 217, 225); _blockBar.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; _blockBar.hidden = YES;
   NSArray *tt = [NSArray arrayWithObjects:WAT(@"Sblocca"), WAT(@"Svuota chat"), nil];
   int i;
   for (i = 0; i < 2; i++) {
@@ -1790,15 +1793,7 @@ static NSString *Snippet(WAMessage *m) {
   [self sendVideoFileAtPath:dst];
 }
 - (void)sendVideoFileAtPath:(NSString *)dst {
-  UIImage *poster = nil;
-  @autoreleasepool {
-    AVURLAsset *as = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:dst] options:nil];
-    AVAssetImageGenerator *g = [[AVAssetImageGenerator alloc] initWithAsset:as];
-    g.appliesPreferredTrackTransform = YES;
-    g.maximumSize = CGSizeMake(480, 480);
-    CGImageRef ref = [g copyCGImageAtTime:CMTimeMake(1, 2) actualTime:NULL error:nil];
-    if (ref) { poster = [UIImage imageWithCGImage:ref]; CGImageRelease(ref); }
-  }
+  UIImage *poster = [WAMedia videoPosterAtPath:dst time:0.5 maxSide:480];         // same proportions as the clip, so the bubble box matches the video
   WAMessage *m = [[WAMessage alloc] init];
   m.kind = WAKindImage; m.outgoing = YES; m.date = [NSDate date];
   m.image = poster ? poster : [WAUI mapPlaceholderSize:CGSizeMake(200, 150)];
@@ -1906,8 +1901,25 @@ static NSString *Snippet(WAMessage *m) {
 // Tap = recording panel (trash / timer / pause / "1" listen-once / send); hold = push-to-talk with slide-left-to-cancel.
 static UIView *sPanel; static UILabel *sTimeLbl; static UIButton *sPauseBtn, *sOnceBtn; static NSTimer *sTick; static BOOL sOnce, sPausedRec;
 static CGFloat sRecX = 0, sRecY = 0; static BOOL sRecCancel = NO, sLocked = NO;
-static UIView *sHold, *sHoldDot, *sLockPill; static UILabel *sHoldTime, *sHoldHint; static UIImageView *sLockIcon; static CGRect sMicFrame;
+static UIView *sHold, *sHoldDot, *sLockPill, *sHoldHintBox; static UILabel *sHoldTime, *sHoldHint; static NSTimeInterval sFadeDelay = 0; static UIImageView *sLockIcon; static CGRect sMicFrame;
 static UIImage *RecIcon(int kind, CGFloat s, UIColor *col);
+// iOS 7 theme: flat voice bar pieces
+static UIImage *FlatFillImage(UIColor *fill, UIColor *border) {                // a flat pill that stretches to any button size
+  CGFloat S = 34; UIGraphicsBeginImageContextWithOptions(CGSizeMake(S, S), NO, 0);
+  UIBezierPath *p = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(0.5f, 0.5f, S - 1, S - 1) cornerRadius:(S - 1) / 2]; [fill setFill]; [p fill];
+  if (border) { [border setStroke]; p.lineWidth = 0.5f; [p stroke]; }
+  UIImage *im = [UIGraphicsGetImageFromCurrentImageContext() resizableImageWithCapInsets:UIEdgeInsetsMake(S / 2, S / 2, S / 2, S / 2)]; UIGraphicsEndImageContext();
+  return im;
+}
+static UIButton *FlatPillButton(NSString *title, UIColor *fill, UIColor *titleCol, CGRect f) {
+  UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.frame = f;
+  [b setBackgroundImage:FlatFillImage(fill, nil) forState:UIControlStateNormal];
+  [b setTitle:title forState:UIControlStateNormal]; [b setTitleColor:titleCol forState:UIControlStateNormal];
+  b.titleLabel.font = [UIFont boldSystemFontOfSize:14]; b.contentEdgeInsets = UIEdgeInsetsMake(0, 8, 0, 8);
+  return b;
+}
+static UIColor *RecPauseCol(void) { return [WAUI flatTheme] ? [WAUI flatBlue] : WA_RGB(70, 74, 84); }
+static UIColor *RecRed(void) { return [WAUI flatTheme] ? WA_RGB(255, 59, 48) : WA_RGB(222, 38, 30); }
 
 - (void)micTap {
   if (_rec) return;
@@ -1920,6 +1932,23 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col);
   CGFloat w = _bar.bounds.size.width, h = _bar.bounds.size.height;
   sPanel = [[UIView alloc] initWithFrame:_bar.bounds]; sPanel.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
   sPanel.backgroundColor = WA_RGB(214, 220, 230);
+  if ([WAUI flatTheme]) {                                                       // iOS 7: flat bar, grey timer pill, red trash, blue pause, green send
+    sPanel.backgroundColor = [WAUI flatBar]; sPanel.clipsToBounds = YES;
+    UIView *top = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 2000, 0.5f)]; top.backgroundColor = [WAUI flatLine]; [sPanel addSubview:top];
+    UIView *pill = [[UIView alloc] initWithFrame:CGRectMake(56, (h - 30) / 2, 88, 30)]; pill.backgroundColor = [WAUI flatField]; pill.layer.cornerRadius = 15; [sPanel addSubview:pill];
+    UIButton *tr = FlatPillButton(@"", WA_RGB(255, 59, 48), [UIColor whiteColor], CGRectMake(8, (h - 34) / 2, 42, 34));
+    [tr setImage:[WAUI trashIcon:20 color:[UIColor whiteColor]] forState:UIControlStateNormal];
+    [tr addTarget:self action:@selector(recTrash) forControlEvents:UIControlEventTouchUpInside]; [sPanel addSubview:tr];
+    UIView *dot = [[UIView alloc] initWithFrame:CGRectMake(69, h / 2 - 5, 10, 10)]; dot.layer.cornerRadius = 5; dot.backgroundColor = RecRed(); dot.tag = 77; [sPanel addSubview:dot];
+    sTimeLbl = [[UILabel alloc] initWithFrame:CGRectMake(86, 0, 54, h)]; sTimeLbl.backgroundColor = [UIColor clearColor]; sTimeLbl.font = [UIFont boldSystemFontOfSize:16]; sTimeLbl.textColor = [WAUI flatText]; sTimeLbl.text = @"0:00"; [sPanel addSubview:sTimeLbl];
+    sPauseBtn = FlatPillButton(WAT(@"Pausa"), [WAUI flatField], [WAUI flatBlue], CGRectMake(w - 154, (h - 34) / 2, 88, 34));
+    sPauseBtn.titleLabel.font = [UIFont boldSystemFontOfSize:13]; sPauseBtn.contentEdgeInsets = UIEdgeInsetsMake(0, 4, 0, 4); sPauseBtn.titleEdgeInsets = UIEdgeInsetsMake(0, 5, 0, 0);
+    [sPauseBtn setImage:RecIcon(2, 14, [WAUI flatBlue]) forState:UIControlStateNormal];
+    sPauseBtn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin; [sPauseBtn addTarget:self action:@selector(recPause) forControlEvents:UIControlEventTouchUpInside]; [sPanel addSubview:sPauseBtn];
+    UIButton *sd = FlatPillButton(WAT(@"Invia"), WA_RGB(52, 199, 89), [UIColor whiteColor], CGRectMake(w - 62, (h - 34) / 2, 56, 34));
+    sd.contentEdgeInsets = UIEdgeInsetsZero; sd.titleLabel.font = [UIFont boldSystemFontOfSize:15];
+    sd.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin; [sd addTarget:self action:@selector(recSend) forControlEvents:UIControlEventTouchUpInside]; [sPanel addSubview:sd];
+  } else {
   { CAGradientLayer *gl = [CAGradientLayer layer]; gl.frame = CGRectMake(0, 0, 2000, h); sPanel.clipsToBounds = YES; gl.colors = [NSArray arrayWithObjects:(id)[WA_RGB(246, 249, 253) CGColor], (id)[WA_RGB(196, 206, 220) CGColor], nil];
     [sPanel.layer addSublayer:gl];
     UIView *pill = [[UIView alloc] initWithFrame:CGRectMake(54, (h - 30) / 2, 88, 30)]; pill.backgroundColor = [UIColor colorWithWhite:1 alpha:0.75]; pill.layer.cornerRadius = 15;
@@ -1935,6 +1964,7 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col);
   UIButton *sd = [WAUI glossyButton:WAT(@"Invia") top:WA_RGB(150, 226, 130) bottom:WA_RGB(52, 168, 64) border:WA_RGB(30, 120, 40) frame:CGRectMake(w - 62, (h - 34) / 2, 56, 34)];
   sd.contentEdgeInsets = UIEdgeInsetsZero; sd.titleLabel.font = [UIFont boldSystemFontOfSize:15];
   sd.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin; [sd addTarget:self action:@selector(recSend) forControlEvents:UIControlEventTouchUpInside]; [sPanel addSubview:sd];
+  }
   sPanel.alpha = 0; [_bar addSubview:sPanel];
   [UIView animateWithDuration:0.18 animations:^{ sPanel.alpha = 1; }];
   [sTick invalidate]; sTick = [NSTimer scheduledTimerWithTimeInterval:0.25 target:self selector:@selector(recTick) userInfo:nil repeats:YES];
@@ -1943,7 +1973,7 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col);
 - (void)hideRecPanel {
   [sTick invalidate]; sTick = nil;
   UIView *p = sPanel; sPanel = nil;
-  if (p) [UIView animateWithDuration:0.15 animations:^{ p.alpha = 0; } completion:^(BOOL f) { [p removeFromSuperview]; }];
+  if (p) [UIView animateWithDuration:0.18 delay:sFadeDelay options:UIViewAnimationOptionCurveEaseIn animations:^{ p.alpha = 0; } completion:^(BOOL f) { [p removeFromSuperview]; }];
 }
 
 - (void)recTick {
@@ -1951,13 +1981,13 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col);
   int s = (int)_rec.currentTime; NSString *t = [NSString stringWithFormat:@"%d:%02d", s / 60, s % 60];
   sTimeLbl.text = t; sHoldTime.text = t;
   CGFloat a = sPausedRec ? 0.3f : ((s * 4 + (int)(_rec.currentTime * 4)) % 2 ? 1.0f : 0.35f);
-  UIView *dot = [sPanel viewWithTag:77]; dot.alpha = a; sHoldDot.alpha = a;
+  UIView *dot = [sPanel viewWithTag:77]; dot.alpha = a;
 }
 
 - (void)recPause {
   if (!_rec) return;
-  if (sPausedRec) { [_rec record]; sPausedRec = NO; [sPauseBtn setTitle:WAT(@"Pausa") forState:UIControlStateNormal]; [sPauseBtn setImage:RecIcon(2, 14, WA_RGB(70, 74, 84)) forState:UIControlStateNormal]; }
-  else { [_rec pause]; sPausedRec = YES; [sPauseBtn setTitle:WAT(@"Riprendi") forState:UIControlStateNormal]; [sPauseBtn setImage:RecIcon(3, 14, WA_RGB(70, 74, 84)) forState:UIControlStateNormal]; }
+  if (sPausedRec) { [_rec record]; sPausedRec = NO; [sPauseBtn setTitle:WAT(@"Pausa") forState:UIControlStateNormal]; [sPauseBtn setImage:RecIcon(2, 14, RecPauseCol()) forState:UIControlStateNormal]; }
+  else { [_rec pause]; sPausedRec = YES; [sPauseBtn setTitle:WAT(@"Riprendi") forState:UIControlStateNormal]; [sPauseBtn setImage:RecIcon(3, 14, RecPauseCol()) forState:UIControlStateNormal]; }
 }
 
 - (void)recOnce {
@@ -2012,13 +2042,29 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
   [sHold addSubview:sHoldDot];
   sHoldTime = [[UILabel alloc] initWithFrame:CGRectMake(40, 0, 58, h)]; sHoldTime.backgroundColor = [UIColor clearColor]; sHoldTime.font = [UIFont boldSystemFontOfSize:19];
   sHoldTime.textColor = WA_RGB(44, 48, 56); sHoldTime.shadowColor = [UIColor whiteColor]; sHoldTime.shadowOffset = CGSizeMake(0, 1); sHoldTime.text = @"0:00"; [sHold addSubview:sHoldTime];
-  sHoldHint = [[UILabel alloc] initWithFrame:CGRectMake(104, 0, w - 56 - 8 - 104, h)]; sHoldHint.backgroundColor = [UIColor clearColor]; sHoldHint.font = [UIFont systemFontOfSize:17];
+  sHoldHintBox = [[UIView alloc] initWithFrame:CGRectMake(104, 0, w - 56 - 8 - 104, h)]; sHoldHintBox.clipsToBounds = YES; sHoldHintBox.backgroundColor = [UIColor clearColor]; [sHold addSubview:sHoldHintBox];   // clipped: the hint can never slide over the timer
+  sHoldHint = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, sHoldHintBox.bounds.size.width, h)]; sHoldHint.backgroundColor = [UIColor clearColor]; sHoldHint.font = [UIFont systemFontOfSize:17];
   sHoldHint.adjustsFontSizeToFitWidth = YES; sHoldHint.minimumScaleFactor = 0.7f; sHoldHint.textColor = WA_RGB(150, 157, 168); sHoldHint.shadowColor = [UIColor whiteColor]; sHoldHint.shadowOffset = CGSizeMake(0, 1);
-  sHoldHint.text = [@"‹  " stringByAppendingString:WAT(@"Scorri per annullare")]; [sHold addSubview:sHoldHint];
-  [_bar addSubview:sHold];
+  sHoldHint.text = [@"‹  " stringByAppendingString:WAT(@"Scorri per annullare")]; [sHoldHintBox addSubview:sHoldHint];
+  if ([WAUI flatTheme]) {                                                      // iOS 7: flat bar, plain red dot, grey hint
+    sHold.backgroundColor = [WAUI flatBar]; [gl removeFromSuperlayer];
+    UIView *top = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 2000, 0.5f)]; top.backgroundColor = [WAUI flatLine]; [sHold addSubview:top];
+    sHoldDot.backgroundColor = RecRed(); sHoldDot.layer.borderWidth = 0; [[sHoldDot.subviews lastObject] removeFromSuperview];
+    sHoldTime.textColor = [WAUI flatText]; sHoldTime.shadowColor = nil; sHoldTime.shadowOffset = CGSizeZero;
+    sHoldHint.textColor = [WAUI flatSub]; sHoldHint.shadowColor = nil; sHoldHint.shadowOffset = CGSizeZero;
+  }
+  sHold.alpha = 0; [_bar addSubview:sHold];
+  { CABasicAnimation *bl = [CABasicAnimation animationWithKeyPath:@"opacity"];         // the red dot breathes smoothly
+    bl.fromValue = [NSNumber numberWithFloat:1.0f]; bl.toValue = [NSNumber numberWithFloat:0.25f]; bl.duration = 0.6; bl.autoreverses = YES; bl.repeatCount = HUGE_VALF;
+    bl.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut]; [sHoldDot.layer addAnimation:bl forKey:@"blink"]; }
+  sHoldDot.transform = CGAffineTransformMakeTranslation(-16, 0); sHoldTime.transform = CGAffineTransformMakeTranslation(-16, 0); sHoldHintBox.transform = CGAffineTransformMakeTranslation(36, 0);
+  { UIView *hv = sHold, *dv = sHoldDot, *tv = sHoldTime, *bv = sHoldHintBox;
+    [UIView animateWithDuration:0.24 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{ hv.alpha = 1; dv.transform = CGAffineTransformIdentity; tv.transform = CGAffineTransformIdentity; bv.transform = CGAffineTransformIdentity; } completion:nil]; }
   sMicFrame = _micBtn.frame;
-  _micBtn.frame = CGRectMake(w - 56, (h - 34) / 2, 48, 34);
-  [_micBtn setBackgroundImage:[WAUI glossyButtonTop:WA_RGB(124, 178, 246) bottom:WA_RGB(34, 96, 208) border:WA_RGB(22, 62, 150)] forState:UIControlStateNormal];
+  CGRect micTo = CGRectMake(w - 56, (h - 34) / 2, 48, 34);
+  { UIButton *mb = _micBtn; [UIView animateWithDuration:0.2 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{ mb.frame = micTo; } completion:nil]; }
+  if ([WAUI flatTheme]) [_micBtn setBackgroundImage:FlatFillImage([WAUI flatBlue], nil) forState:UIControlStateNormal];
+  else [_micBtn setBackgroundImage:[WAUI glossyButtonTop:WA_RGB(124, 178, 246) bottom:WA_RGB(34, 96, 208) border:WA_RGB(22, 62, 150)] forState:UIControlStateNormal];
   [_micBtn setImage:RecIcon(0, 24, [UIColor whiteColor]) forState:UIControlStateNormal];
   [_micBtn.layer removeAnimationForKey:@"rec"];
   [_bar bringSubviewToFront:_micBtn];
@@ -2030,16 +2076,31 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
   pg.locations = [NSArray arrayWithObjects:[NSNumber numberWithFloat:0], [NSNumber numberWithFloat:0.55f], [NSNumber numberWithFloat:1], nil]; [sLockPill.layer addSublayer:pg];
   UIView *ln = [[UIView alloc] initWithFrame:CGRectMake(6, 1, 34, 1)]; ln.backgroundColor = [UIColor colorWithWhite:1 alpha:0.28f]; [sLockPill addSubview:ln];
   sLockIcon = [[UIImageView alloc] initWithImage:RecIcon(1, 24, [UIColor whiteColor])]; sLockIcon.center = CGPointMake(23, 27); sLockIcon.alpha = 0.7f; [sLockPill addSubview:sLockIcon];
-  sLockPill.alpha = 0; [self.view addSubview:sLockPill];
-  [UIView animateWithDuration:0.15 animations:^{ sLockPill.alpha = 1; }];
+  if ([WAUI flatTheme]) {                                                      // iOS 7: a flat white (or dark) pill with a thin line and a soft shadow
+    for (CALayer *ly in [sLockPill.layer.sublayers copy]) if ([ly isKindOfClass:[CAGradientLayer class]]) [ly removeFromSuperlayer];
+    [[sLockPill.subviews objectAtIndex:0] removeFromSuperview];
+    sLockPill.backgroundColor = [WAUI flatCell]; sLockPill.layer.borderColor = [[WAUI flatLine] CGColor]; sLockPill.layer.borderWidth = 0.5f; sLockPill.layer.cornerRadius = 23;
+    sLockPill.layer.shadowOpacity = [WAUI darkTheme] ? 0.5f : 0.18f; sLockPill.layer.shadowRadius = 6; sLockPill.layer.shadowOffset = CGSizeMake(0, 2);
+    sLockIcon.image = RecIcon(1, 24, [WAUI flatSub]);
+  }
+  { UIView *lp0 = sLockPill; CGRect lf = lp0.frame; lp0.alpha = 0; lp0.frame = CGRectOffset(lf, 0, 14); [self.view addSubview:lp0];
+    [UIView animateWithDuration:0.22 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{ lp0.alpha = 1; lp0.frame = lf; } completion:nil]; }
   [sTick invalidate]; sTick = [NSTimer scheduledTimerWithTimeInterval:0.25 target:self selector:@selector(recTick) userInfo:nil repeats:YES];
 }
 
 - (void)hideHoldUI {
-  [sHold removeFromSuperview]; sHold = nil; sHoldDot = nil; sHoldTime = nil; sHoldHint = nil;
+  UIView *hv = sHold, *dv = sHoldDot; NSTimeInterval dl = sFadeDelay;
+  sHold = nil; sHoldDot = nil; sHoldTime = nil; sHoldHint = nil; sHoldHintBox = nil;
+  [dv.layer removeAnimationForKey:@"blink"];
+  if (hv) [UIView animateWithDuration:0.2 delay:dl options:UIViewAnimationOptionCurveEaseIn animations:^{ hv.alpha = 0; } completion:^(BOOL f) { [hv removeFromSuperview]; }];
   UIView *lp = sLockPill; sLockPill = nil; sLockIcon = nil;
-  if (lp) [UIView animateWithDuration:0.15 animations:^{ lp.alpha = 0; } completion:^(BOOL f) { [lp removeFromSuperview]; }];
-  if (sMicFrame.size.width > 0) { _micBtn.frame = sMicFrame; sMicFrame = CGRectZero; [_micBtn setBackgroundImage:[WAUI greyButtonImage] forState:UIControlStateNormal]; }
+  if (lp) [UIView animateWithDuration:0.18 animations:^{ lp.alpha = 0; lp.frame = CGRectOffset(lp.frame, 0, 10); } completion:^(BOOL f) { [lp removeFromSuperview]; }];
+  if (sMicFrame.size.width > 0) {
+    UIButton *mb = _micBtn; CGRect mf = sMicFrame; sMicFrame = CGRectZero;
+    [mb setBackgroundImage:[WAUI greyButtonImage] forState:UIControlStateNormal];
+    [UIView animateWithDuration:0.2 delay:dl options:UIViewAnimationOptionCurveEaseInOut animations:^{
+      mb.transform = CGAffineTransformIdentity; mb.bounds = CGRectMake(0, 0, mf.size.width, mf.size.height); mb.center = CGPointMake(CGRectGetMidX(mf), CGRectGetMidY(mf)); } completion:nil];
+  }
 }
 
 // Hold to record; slide left to cancel (thrown into a little trash can); slide up onto the padlock to lock the recording hands-free (pause / send panel).
@@ -2054,13 +2115,15 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
     if (dy < -55 && dx > -40) { sLocked = YES; AudioServicesPlaySystemSound(1105); [self hideHoldUI]; [self showRecPanel]; return; }
     BOOL c = dx < -60;
     if (c != sRecCancel) {
-      sRecCancel = c;
-      sHoldHint.text = c ? WAT(@"Rilascia per eliminare") : [@"‹  " stringByAppendingString:WAT(@"Scorri per annullare")];
-      sHoldHint.textColor = c ? WA_RGB(210, 50, 40) : WA_RGB(150, 157, 168);
+      sRecCancel = c; UILabel *hl = sHoldHint; NSString *tx = c ? WAT(@"Rilascia per eliminare") : [@"‹  " stringByAppendingString:WAT(@"Scorri per annullare")];
+      UIColor *tc = c ? WA_RGB(255, 59, 48) : ([WAUI flatTheme] ? [WAUI flatSub] : WA_RGB(150, 157, 168));
+      [UIView transitionWithView:hl duration:0.16 options:UIViewAnimationOptionTransitionCrossDissolve animations:^{ hl.text = tx; hl.textColor = tc; } completion:nil];
     }
-    CGFloat shift = MIN(0, MAX(-90, dx)); sHoldHint.frame = CGRectMake(104 + shift * 0.5f, 0, _bar.bounds.size.width - 56 - 8 - 104, _bar.bounds.size.height);
-    sHoldHint.alpha = c ? 1.0f : MAX(0.2f, 1.0f + dx / 110.0f);
+    CGFloat shift = c ? 0 : MIN(0, MAX(-90, dx)); CGFloat bw = sHoldHintBox.bounds.size.width, bh = sHoldHintBox.bounds.size.height;
+    sHoldHint.frame = CGRectMake(shift * 0.5f, 0, bw, bh);                      // inside the clipped box, so it fades away instead of running over the timer
+    sHoldHint.alpha = c ? 1.0f : MAX(0.15f, 1.0f + dx / 100.0f);
     sLockIcon.alpha = MIN(1.0f, 0.7f + MAX(0, -dy) / 120.0f);
+    _micBtn.transform = CGAffineTransformMakeTranslation(MIN(0, MAX(-90, dx)) * 0.3f, MIN(0, MAX(-60, dy)) * 0.3f);
   } else if (g.state == UIGestureRecognizerStateEnded) {
     if (sLocked) { sLocked = NO; return; }
     if (sRecCancel && _rec) [self trashRecording]; else [self stopRec:YES];
@@ -2070,17 +2133,21 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
   }
 }
 
-// little animation: the can pops up, shakes, then the line shrinks away
+// little animation: the red dot turns into a can that pops up, shakes and drops; the bar stays up meanwhile and then fades out (no jump, nothing on top of the other buttons)
 - (void)trashRecording {
+  CGFloat bh = _bar.bounds.size.height;
+  UIView *dotv = sHoldDot ? sHoldDot : [sPanel viewWithTag:77];
+  CGPoint at = sHoldDot ? sHoldDot.center : CGPointMake(29, bh / 2);
+  sFadeDelay = 0.5;
   [self stopRec:NO];
-  AudioServicesPlaySystemSound(1105);
-  UIImageView *h = [[UIImageView alloc] initWithImage:[WAUI trashIcon:30 color:WA_RGB(70, 76, 88)]];
-  h.center = CGPointMake(30, _bar.bounds.size.height / 2); [_bar addSubview:h];
-  h.transform = CGAffineTransformMakeScale(0.2, 0.2);
-  [UIView animateWithDuration:0.18 animations:^{ h.transform = CGAffineTransformMakeScale(1.15, 1.15); } completion:^(BOOL f1) {
-    [UIView animateWithDuration:0.08 animations:^{ h.transform = CGAffineTransformMakeRotation(0.35); } completion:^(BOOL f2) {
-      [UIView animateWithDuration:0.08 animations:^{ h.transform = CGAffineTransformMakeRotation(-0.35); } completion:^(BOOL f3) {
-        [UIView animateWithDuration:0.28 animations:^{ h.transform = CGAffineTransformConcat(CGAffineTransformMakeScale(0.1, 0.1), CGAffineTransformMakeTranslation(0, 24)); h.alpha = 0; } completion:^(BOOL f4) { [h removeFromSuperview]; }];
+  if (dotv) { [dotv.layer removeAnimationForKey:@"blink"]; [UIView animateWithDuration:0.14 animations:^{ dotv.transform = CGAffineTransformMakeScale(0.1f, 0.1f); dotv.alpha = 0; }]; }
+  UIImageView *h = [[UIImageView alloc] initWithImage:[WAUI trashIcon:30 color:([WAUI flatTheme] ? RecRed() : WA_RGB(70, 76, 88))]];
+  h.center = at; [_bar addSubview:h];
+  h.transform = CGAffineTransformMakeScale(0.2f, 0.2f); h.alpha = 0;
+  [UIView animateWithDuration:0.18 delay:0.04 options:UIViewAnimationOptionCurveEaseOut animations:^{ h.alpha = 1; h.transform = CGAffineTransformMakeScale(1.15f, 1.15f); } completion:^(BOOL f1) {
+    [UIView animateWithDuration:0.08 animations:^{ h.transform = CGAffineTransformMakeRotation(0.35f); } completion:^(BOOL f2) {
+      [UIView animateWithDuration:0.08 animations:^{ h.transform = CGAffineTransformMakeRotation(-0.35f); } completion:^(BOOL f3) {
+        [UIView animateWithDuration:0.26 delay:0 options:UIViewAnimationOptionCurveEaseIn animations:^{ h.transform = CGAffineTransformConcat(CGAffineTransformMakeScale(0.1f, 0.1f), CGAffineTransformMakeTranslation(0, 22)); h.alpha = 0; } completion:^(BOOL f4) { [h removeFromSuperview]; }];
       }];
     }];
   }];
@@ -2092,6 +2159,7 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
   AVAudioSession *s = [AVAudioSession sharedInstance];
   [s setCategory:AVAudioSessionCategoryPlayAndRecord error:nil];
   [s setActive:YES error:nil];
+  if ([s respondsToSelector:@selector(overrideOutputAudioPort:error:)]) [s overrideOutputAudioPort:AVAudioSessionPortOverrideSpeaker error:nil];   // PlayAndRecord would send the beep to the earpiece
   _recPath = [[WASettings documentsPath] stringByAppendingPathComponent:[NSString stringWithFormat:@"vn_%.0f.wav", [[NSDate date] timeIntervalSince1970]]];
   NSDictionary *set = [NSDictionary dictionaryWithObjectsAndKeys:
     [NSNumber numberWithInt:kAudioFormatLinearPCM], AVFormatIDKey,
@@ -2101,8 +2169,14 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
     [NSNumber numberWithBool:NO], AVLinearPCMIsBigEndianKey,
     [NSNumber numberWithBool:NO], AVLinearPCMIsFloatKey, nil];
   AVAudioRecorder *r = [[AVAudioRecorder alloc] initWithURL:[NSURL fileURLWithPath:_recPath] settings:set error:nil];
-  if (!r || ![r record]) { gWARecording = NO; [WAUI alert:WAT(@"Impossibile registrare (microfono non disponibile?).")]; return; }
-  _rec = r; _recStart = [NSDate date];
+  BOOL ok = NO, snd = [WASettings flag:@"inAppSounds" def:YES];
+  if (r && snd && [r respondsToSelector:@selector(recordAtTime:)] && [r prepareToRecord]) {          // beep first, start recording just after it (the beep is not in the voice note)
+    [WASounds playVoice:0]; ok = [r recordAtTime:r.deviceCurrentTime + 0.24];
+  }
+  if (r && !ok) { ok = [r record]; if (ok && snd) [WASounds playVoice:0]; }
+  if (!r || !ok) { gWARecording = NO; [WAUI alert:WAT(@"Impossibile registrare (microfono non disponibile?).")]; return; }
+  _rec = r; _recStart = [NSDate dateWithTimeIntervalSinceNow:(snd ? 0.24 : 0)];
+  { AVAudioRecorder *rr = r; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ if (_rec == rr && ![rr isRecording] && !sPausedRec) [rr record]; }); }   // safety net if the timed start did not happen
   [_micBtn setImage:[WAUI micImageActive:YES] forState:UIControlStateNormal];
   CABasicAnimation *pulse = [CABasicAnimation animationWithKeyPath:@"opacity"];   // gentle pulse while recording
   pulse.fromValue = [NSNumber numberWithFloat:1.0]; pulse.toValue = [NSNumber numberWithFloat:0.35];
@@ -2110,7 +2184,6 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
   pulse.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
   [_micBtn.layer addAnimation:pulse forKey:@"rec"];
   _field.placeholder = WAT(@"Registrazione... rilascia per inviare");
-  AudioServicesPlaySystemSound(1113);
 }
 
 - (void)stopRec:(BOOL)send {
@@ -2119,13 +2192,14 @@ static UIImage *RecIcon(int kind, CGFloat s, UIColor *col) {
   BOOL once = sOnce; sOnce = NO; sPausedRec = NO; gWARecording = NO;
   [_rec stop];
   [self hideHoldUI];
-  [self hideRecPanel];
+  [self hideRecPanel]; sFadeDelay = 0;
   NSString *path = _recPath;
   _rec = nil;
   [_micBtn.layer removeAnimationForKey:@"rec"];
   [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback error:nil];
   [_micBtn setImage:[WAUI micImageActive:NO] forState:UIControlStateNormal];
   _field.placeholder = WAT(@"Message");
+  [WASounds playVoice:(send && d >= 0.7) ? 1 : 2];
   if (send && d >= 0.7) {
     WAMessage *m = [[WAMessage alloc] init];
     m.kind = WAKindAudio; m.outgoing = YES; m.audioPath = path; m.duration = d; m.date = [NSDate date]; m.viewOnce = once;

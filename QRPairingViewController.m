@@ -211,6 +211,7 @@ static NSString *const kInstructions = @"Open WhatsApp on your phone, go to Sett
   UIView *_wLogo;
   UILabel *_wTitle, *_wText, *_wSteps;
   UIButton *_wBtn;
+  UILabel *_wThemeLbl; UISegmentedControl *_wTheme;
   UINavigationBar *_nb;
   UIImageView *_card;
   WAQRView *_qr;
@@ -235,12 +236,13 @@ static NSString *const kInstructions = @"Open WhatsApp on your phone, go to Sett
 // iPad setup: QR on the left, a "what you can do" slideshow on the right (like the Ubuntu installer).
 #define FeatureSlides() WAFeatureSlides()
 
+static UIColor *FC(UIColor *o, UIColor *f) { return [WAUI flatTheme] ? f : o; }          // iOS 7 theme: use the flat colour instead
 static UILabel *Label(NSString *t, CGFloat size, BOOL bold, UIColor *col, CGRect f) {
   UILabel *l = [[UILabel alloc] initWithFrame:f];
   l.text = t; l.textAlignment = NSTextAlignmentCenter; l.numberOfLines = 0;
   l.font = bold ? [UIFont boldSystemFontOfSize:size] : [UIFont systemFontOfSize:size];
   l.textColor = col; l.backgroundColor = [UIColor clearColor];
-  l.shadowColor = [UIColor blackColor]; l.shadowOffset = CGSizeMake(0, -1);
+  if (![WAUI flatTheme]) { l.shadowColor = [UIColor blackColor]; l.shadowOffset = CGSizeMake(0, -1); }
   return l;
 }
 
@@ -268,14 +270,21 @@ static UILabel *Label(NSString *t, CGFloat size, BOOL bold, UIColor *col, CGRect
   [_welcome addSubview:_wScroll];
   _wLogo = [[WALogoView alloc] initWithFrame:CGRectMake(0, 0, 110, 110)]; _wLogo.backgroundColor = [UIColor clearColor];
   [_wScroll addSubview:_wLogo];
-  _wTitle = Label(WAT(@"Benvenuto in WALegacy"), 26, YES, [UIColor whiteColor], CGRectZero);
+  _wTitle = Label(WAT(@"Benvenuto in WALegacy"), 26, YES, FC([UIColor whiteColor], [WAUI flatText]), CGRectZero);
   [_wScroll addSubview:_wTitle];
-  _wText = Label(WAT(@"Tap \u201cAgree and Continue\u201d to link this device to your WhatsApp account. WALegacy is an unofficial app, not affiliated with WhatsApp or Meta."), 15, NO, light, CGRectZero);
+  _wText = Label(WAT(@"Tap \u201cAgree and Continue\u201d to link this device to your WhatsApp account. WALegacy is an unofficial app, not affiliated with WhatsApp or Meta."), 15, NO, FC(light, [WAUI flatSub]), CGRectZero);
   [_wScroll addSubview:_wText];
-  _wSteps = Label(WAT(@"1   Open WhatsApp on your phone\n2   Settings \u203A Linked devices\n3   Link a device and scan the code"), 14, NO, WA_RGB(170, 220, 170), CGRectZero);
+  _wSteps = Label(WAT(@"1   Open WhatsApp on your phone\n2   Settings \u203A Linked devices\n3   Link a device and scan the code"), 14, NO, FC(WA_RGB(170, 220, 170), [WAUI flatSub]), CGRectZero);
   _wSteps.textAlignment = NSTextAlignmentLeft;
   [_wScroll addSubview:_wSteps];
-  _wBtn = [WAUI glossyButton:WAT(@"Agree and Continue") top:WA_RGB(140, 220, 130) bottom:WA_RGB(44, 148, 56) border:WA_RGB(28, 98, 38) frame:CGRectMake(0, 0, 260, 50)];
+  _wThemeLbl = Label(WAT(@"Scegli l'aspetto dell'app (puoi cambiarlo dopo nelle impostazioni)"), 13, NO, WA_RGB(170, 176, 186), CGRectZero); _wThemeLbl.textAlignment = NSTextAlignmentCenter;
+  [_wScroll addSubview:_wThemeLbl];
+  _wTheme = [[UISegmentedControl alloc] initWithItems:[NSArray arrayWithObjects:@"iOS 6", @"iOS 7", nil]];
+  _wTheme.segmentedControlStyle = UISegmentedControlStyleBar; _wTheme.tintColor = WA_RGB(70, 76, 88);
+  _wTheme.selectedSegmentIndex = [WAUI flatTheme] ? 1 : 0;
+  [_wTheme addTarget:self action:@selector(themePicked:) forControlEvents:UIControlEventValueChanged];
+  [_wScroll addSubview:_wTheme];
+  _wBtn = [WAUI glossyButton:WAT(@"Agree and Continue") top:FC(WA_RGB(140, 220, 130), WA_RGB(52, 199, 89)) bottom:FC(WA_RGB(44, 148, 56), WA_RGB(52, 199, 89)) border:FC(WA_RGB(28, 98, 38), WA_RGB(40, 170, 74)) frame:CGRectMake(0, 0, 260, 50)];
   _wBtn.titleLabel.font = [UIFont boldSystemFontOfSize:19];
   [_wBtn addTarget:self action:@selector(agree) forControlEvents:UIControlEventTouchUpInside];
   [_wBtn addTarget:self action:@selector(btnDown:) forControlEvents:UIControlEventTouchDown | UIControlEventTouchDragEnter];
@@ -287,6 +296,7 @@ static UILabel *Label(NSString *t, CGFloat size, BOOL bold, UIColor *col, CGRect
   [self.view addSubview:_scan];
   _nb = [[UINavigationBar alloc] initWithFrame:CGRectMake(0, 0, b.size.width, 44)];
   _nb.autoresizingMask = UIViewAutoresizingFlexibleWidth; _nb.tintColor = WA_RGB(51, 54, 60);
+  if ([WAUI flatTheme]) [WAUI styleNavBar:_nb];
   UINavigationItem *ni = [[UINavigationItem alloc] initWithTitle:WAT(@"Scan QR")];
   ni.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Back") style:UIBarButtonItemStyleBordered target:self action:@selector(backToWelcome)];
   [_nb pushNavigationItem:ni animated:NO];
@@ -297,42 +307,43 @@ static UILabel *Label(NSString *t, CGFloat size, BOOL bold, UIColor *col, CGRect
 
   _card = [[UIImageView alloc] initWithImage:[WAUI panelImage]];     // paper card with bevel, like iOS 6 grouped cells
   _card.userInteractionEnabled = YES;
-  [_scroll addSubview:_card];
+  [_scroll addSubview:_card]; [WAUI cardShadow:_card];
   _qr = [[WAQRView alloc] initWithFrame:CGRectMake(0, 0, 236, 236)];
-  _qr.layer.cornerRadius = 6; _qr.clipsToBounds = YES;
-  _qr.layer.borderWidth = 1; _qr.layer.borderColor = [WA_RGB(150, 156, 166) CGColor];
+  _qr.layer.cornerRadius = [WAUI flatTheme] ? 10 : 6; _qr.clipsToBounds = YES;
+  _qr.layer.borderWidth = 1; _qr.layer.borderColor = [([WAUI flatTheme] ? [WAUI flatLine] : WA_RGB(150, 156, 166)) CGColor];
   [_card addSubview:_qr];
   _qrSpin = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
   _qrSpin.center = CGPointMake(118, 118);
   [_qr addSubview:_qrSpin];
   UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(qrTapped)];
   [_qr addGestureRecognizer:tap];
-  _status = Label(@"", 13, NO, WA_RGB(90, 98, 112), CGRectZero);
+  _status = Label(@"", 13, NO, FC(WA_RGB(90, 98, 112), [WAUI flatSub]), CGRectZero);
   _status.shadowColor = [UIColor clearColor];
   [_card addSubview:_status];
-  _ins = Label(WAT(kInstructions), 15, NO, WA_RGB(50, 56, 68), CGRectZero);
+  _ins = Label(WAT(kInstructions), 15, NO, FC(WA_RGB(50, 56, 68), [WAUI flatText]), CGRectZero);
   _ins.shadowColor = [UIColor clearColor];
   [_card addSubview:_ins];
 
   if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
-    _featCard = [[UIImageView alloc] initWithImage:[WAUI panelImage]]; _featCard.userInteractionEnabled = YES; [_scroll addSubview:_featCard];
-    _featHead = Label(WAT(@"Benvenuto in WALegacy"), 24, YES, WA_RGB(40, 46, 58), CGRectZero); _featHead.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featHead];
+    _featCard = [[UIImageView alloc] initWithImage:[WAUI panelImage]]; _featCard.userInteractionEnabled = YES; [_scroll addSubview:_featCard]; [WAUI cardShadow:_featCard];
+    _featHead = Label(WAT(@"Benvenuto in WALegacy"), 24, YES, FC(WA_RGB(40, 46, 58), [WAUI flatText]), CGRectZero); _featHead.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featHead];
     _featBadge = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 76, 76)]; _featBadge.backgroundColor = WA_RGB(52, 160, 70); _featBadge.layer.cornerRadius = 38; [_featCard addSubview:_featBadge];
-    { CAGradientLayer *bg = [CAGradientLayer layer]; bg.frame = CGRectMake(0, 0, 76, 76); bg.cornerRadius = 38;       // same glossy green + silver bezel as the "Mentre aspetti" card badge
+    { CAGradientLayer *bg = [CAGradientLayer layer]; bg.frame = CGRectMake(0, 0, 76, 76); bg.cornerRadius = 38; BOOL fl7 = [WAUI flatTheme];       // same glossy green + silver bezel as the "Mentre aspetti" card badge
       bg.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithRed:0.48 green:0.84 blue:0.42 alpha:1].CGColor, (id)[UIColor colorWithRed:0.12 green:0.55 blue:0.19 alpha:1].CGColor, nil];
+      if (fl7) bg.colors = [NSArray arrayWithObjects:(id)WA_RGB(52, 199, 89).CGColor, (id)WA_RGB(52, 199, 89).CGColor, nil];
       [_featBadge.layer addSublayer:bg];
       CAGradientLayer *gl = [CAGradientLayer layer]; gl.frame = CGRectMake(76 * 0.14f, 76 * 0.05f, 76 * 0.72f, 76 * 0.42f); gl.cornerRadius = 76 * 0.21f;
       gl.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithWhite:1 alpha:0.55].CGColor, (id)[UIColor colorWithWhite:1 alpha:0.05].CGColor, nil];
-      [_featBadge.layer addSublayer:gl]; }
+      if (!fl7) [_featBadge.layer addSublayer:gl]; }
     _featIcon = [[UIImageView alloc] initWithFrame:CGRectMake(23, 23, 30, 30)]; [_featBadge addSubview:_featIcon];
     { UIImageView *ring = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 76, 76)]; ring.userInteractionEnabled = NO;
       ring.image = [WAUI metalBezelImageSize:76 width:5 radius:38]; [_featBadge addSubview:ring]; }
-    _featTitle = Label(@"", 20, YES, WA_RGB(40, 46, 58), CGRectZero); _featTitle.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featTitle];
-    _featBody = Label(@"", 16, NO, WA_RGB(70, 78, 92), CGRectZero); _featBody.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featBody];
+    _featTitle = Label(@"", 20, YES, FC(WA_RGB(40, 46, 58), [WAUI flatText]), CGRectZero); _featTitle.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featTitle];
+    _featBody = Label(@"", 16, NO, FC(WA_RGB(70, 78, 92), [WAUI flatSub]), CGRectZero); _featBody.shadowColor = [UIColor clearColor]; [_featCard addSubview:_featBody];
     _dots = [[UIPageControl alloc] initWithFrame:CGRectMake(0, 0, 200, 20)]; _dots.numberOfPages = (NSInteger)[FeatureSlides() count]; _dots.userInteractionEnabled = NO;
     if ([_dots respondsToSelector:@selector(setPageIndicatorTintColor:)]) { _dots.pageIndicatorTintColor = WA_RGB(190, 196, 206); _dots.currentPageIndicatorTintColor = WA_RGB(52, 160, 70); }
     [_featCard addSubview:_dots];
-    _featSteps = Label(WAT(@"Come collegare questo iPad\n1  Apri WhatsApp sul telefono\n2  Impostazioni \u203A Dispositivi collegati\n3  Collega un dispositivo e inquadra il codice"), 14, NO, WA_RGB(70, 78, 92), CGRectZero);
+    _featSteps = Label(WAT(@"Come collegare questo iPad\n1  Apri WhatsApp sul telefono\n2  Impostazioni \u203A Dispositivi collegati\n3  Collega un dispositivo e inquadra il codice"), 14, NO, FC(WA_RGB(70, 78, 92), [WAUI flatSub]), CGRectZero);
     _featSteps.shadowColor = [UIColor clearColor]; _featSteps.textAlignment = NSTextAlignmentLeft; [_featCard addSubview:_featSteps];
     _featIdx = -1; [self featTick];
     _featTimer = [NSTimer scheduledTimerWithTimeInterval:5.0 target:self selector:@selector(featTick) userInfo:nil repeats:YES];
@@ -340,10 +351,10 @@ static UILabel *Label(NSString *t, CGFloat size, BOOL bold, UIColor *col, CGRect
   _sign = [[UIView alloc] initWithFrame:b]; _sign.autoresizingMask = full; _sign.hidden = YES;
   [self.view addSubview:_sign];
   UIView *sbox = [self centerBox:CGSizeMake(260, 100)];
-  _spin = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhiteLarge];
+  _spin = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:([WAUI flatTheme] && ![WAUI darkTheme]) ? UIActivityIndicatorViewStyleGray : UIActivityIndicatorViewStyleWhiteLarge];
   _spin.center = CGPointMake(130, 28);
   [sbox addSubview:_spin];
-  [sbox addSubview:Label(WAT(@"Signing In..."), 22, YES, [UIColor whiteColor], CGRectMake(0, 62, 260, 30))];
+  [sbox addSubview:Label(WAT(@"Signing In..."), 22, YES, FC([UIColor whiteColor], [WAUI flatText]), CGRectMake(0, 62, 260, 30))];
   [_sign addSubview:sbox];
 
   _sync = [[UIView alloc] initWithFrame:b]; _sync.autoresizingMask = full; _sync.hidden = YES;
@@ -385,12 +396,14 @@ static CGFloat TextH(UILabel *l, CGFloat w) {
   CGFloat sth = TextH(_wSteps, stw);
   CGFloat bw = floorf(MIN(cw, pad ? 360 : 300)), bh = pad ? 58 : 50;
   _wBtn.titleLabel.font = [UIFont boldSystemFontOfSize:pad ? 22 : 19];
-  CGFloat total = ls + 18 + th + 14 + xh + 22 + sth + 30 + bh + 12 + 44;
+  CGFloat thh = 0, sgh = 0;                              // the theme picker is gone from this page (asked once at first launch)
+  CGFloat total = ls + 18 + th + 14 + xh + 22 + sth + 22 + bh + 12 + 44;
   y = floorf(MAX(24, (h - total) / 2));
   _wLogo.frame = CGRectMake((w - ls) / 2, y, ls, ls); y += ls + 18;
   _wTitle.frame = CGRectMake(x + 4, y, tw, th); y += th + 14;
   _wText.frame = CGRectMake(x + 4, y, tw, xh); y += xh + 22;
-  _wSteps.frame = CGRectMake(floorf((w - stw) / 2), y, stw, sth); y += sth + 30;
+  _wSteps.frame = CGRectMake(floorf((w - stw) / 2), y, stw, sth); y += sth + 22;
+  _wThemeLbl.hidden = YES; _wTheme.hidden = YES;
   _wBtn.frame = CGRectMake(floorf((w - bw) / 2), y, bw, bh); y += bh + 12;
   y += 24;
   _wScroll.contentSize = CGSizeMake(w, MAX(y, h));
@@ -481,6 +494,7 @@ static CGFloat TextH(UILabel *l, CGFloat w) {
   [UIView animateWithDuration:0.2 animations:^{ ov.alpha = 0; } completion:^(BOOL f) { [ov removeFromSuperview]; }];
   [self proceedAfterTerms];
 }
+- (void)themePicked:(UISegmentedControl *)sg { [WAUI setFlatTheme:(sg.selectedSegmentIndex == 1)]; }
 - (void)agree {
   if (![[NSUserDefaults standardUserDefaults] boolForKey:@"termsAccepted"]) { [self showTerms]; return; }
   [self proceedAfterTerms];

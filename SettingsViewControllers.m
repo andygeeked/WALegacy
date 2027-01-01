@@ -4,6 +4,9 @@
 #import <QuartzCore/QuartzCore.h>
 #import "WAModels.h"
 #import "WAUI.h"
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 #import "ListViewControllers.h"
 #import "MediaViewControllers.h"
 #import "ExtraViewControllers.h"
@@ -116,15 +119,15 @@ static NSString *WAOwnName(void) {
   [b addSubview:l]; if (gl) *gl = g; return b;
 }
 - (void)loadView {
-  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 460)]; v.backgroundColor = WA_RGB(226, 229, 235);
+  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 460)]; v.backgroundColor = [WAUI flatTheme] ? [WAUI flatBackground] : WA_RGB(226, 229, 235);
   v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; self.view = v;
   _pv = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 170)]; _pv.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-  _pv.backgroundColor = [WAUI chatWallpaper]; _pv.clipsToBounds = YES; [v addSubview:_pv];
+  _pv.backgroundColor = [WAUI chatWallpaper]; _pv.clipsToBounds = YES; [v addSubview:_pv]; [WAUI addDefaultWallpaperTo:_pv];
   CAGradientLayer *gi = nil, *go = nil;
   _bIn = [self bubbleWithText:WAT(@"Ciao! Come va?") out:NO frame:CGRectMake(10, 14, 190, 44) gloss:&gi]; [_pv addSubview:_bIn];
   _bOut = [self bubbleWithText:WAT(@"Tutto bene, grazie! \u2713\u2713") out:YES frame:CGRectMake(320 - 210, 66, 200, 44) gloss:&go]; _bOut.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin; [_pv addSubview:_bOut];
   UILabel *cap = [[UILabel alloc] initWithFrame:CGRectMake(16, 178, 288, 20)]; cap.text = WAT(@"Scegli un colore: l'anteprima si aggiorna subito"); cap.font = [UIFont systemFontOfSize:13];
-  cap.textColor = WA_RGB(90, 96, 108); cap.backgroundColor = [UIColor clearColor]; cap.autoresizingMask = UIViewAutoresizingFlexibleWidth; [v addSubview:cap];
+  cap.textColor = [WAUI flatTheme] ? [WAUI flatSub] : WA_RGB(90, 96, 108); cap.backgroundColor = [UIColor clearColor]; cap.autoresizingMask = UIViewAutoresizingFlexibleWidth; [v addSubview:cap];
   _sw = [NSMutableArray array]; NSArray *names = [WAUI bubbleColorNames]; int i;
   for (i = 0; i < 10; i++) {
     CGFloat x = 12 + (i % 5) * 60, y = 206 + (i / 5) * 78;
@@ -133,7 +136,7 @@ static NSString *WAOwnName(void) {
     [b addTarget:self action:@selector(pick:) forControlEvents:UIControlEventTouchUpInside];
     [v addSubview:b]; [_sw addObject:b];
     UILabel *n = [[UILabel alloc] initWithFrame:CGRectMake(x - 2, y + 48, 60, 16)]; n.text = [names objectAtIndex:i]; n.textAlignment = NSTextAlignmentCenter; n.font = [UIFont systemFontOfSize:11];
-    n.textColor = WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [v addSubview:n];
+    n.textColor = [WAUI flatTheme] ? [WAUI flatText] : WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [v addSubview:n];
   }
   self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Applica") style:UIBarButtonItemStyleDone target:self action:@selector(apply)];
   [self refreshPreview];
@@ -152,21 +155,21 @@ static NSString *WAOwnName(void) {
 @implementation WABubbleStyleViewController {
   int _style; UIImageView *_bIn, *_bOut; UIButton *_tile[3];
 }
-- (id)init { self = [super init]; if (self) { self.title = WAT(@"Stile bolle"); _style = [WAUI bubbleStyle]; } return self; }
+- (id)init { self = [super init]; if (self) { self.title = WAT(@"Stile bolle"); _style = [WAUI flatTheme] ? [WAUI bubbleStyleSetting] : [WAUI bubbleStyle]; } return self; }
 - (UIImageView *)bubbleWithText:(NSString *)t out:(BOOL)out frame:(CGRect)f {
   UIImageView *b = [[UIImageView alloc] initWithFrame:f];
   UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(out ? 14 : 14 + [WAUI tailWidth], 6, f.size.width - 34, f.size.height - 14)];
   l.text = t; l.font = [UIFont systemFontOfSize:16]; l.backgroundColor = [UIColor clearColor]; [b addSubview:l]; return b;
 }
 - (void)loadView {
-  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 460)]; v.backgroundColor = WA_RGB(226, 229, 235);
+  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 460)]; v.backgroundColor = [WAUI flatTheme] ? [WAUI flatBackground] : WA_RGB(226, 229, 235);
   v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; self.view = v;
   UIView *pv = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 170)]; pv.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-  pv.backgroundColor = [WAUI chatWallpaper]; pv.clipsToBounds = YES; [v addSubview:pv];
+  pv.backgroundColor = [WAUI chatWallpaper]; pv.clipsToBounds = YES; [v addSubview:pv]; [WAUI addDefaultWallpaperTo:pv];
   _bIn = [self bubbleWithText:WAT(@"Ciao! Come va?") out:NO frame:CGRectMake(10, 14, 190, 44)]; [pv addSubview:_bIn];
   _bOut = [self bubbleWithText:WAT(@"Tutto bene, grazie! \u2713\u2713") out:YES frame:CGRectMake(110, 66, 200, 44)]; _bOut.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin; [pv addSubview:_bOut];
   UILabel *cap = [[UILabel alloc] initWithFrame:CGRectMake(16, 178, 288, 20)]; cap.text = WAT(@"Scegli uno stile: l'anteprima si aggiorna subito"); cap.font = [UIFont systemFontOfSize:13];
-  cap.textColor = WA_RGB(90, 96, 108); cap.backgroundColor = [UIColor clearColor]; cap.autoresizingMask = UIViewAutoresizingFlexibleWidth; [v addSubview:cap];
+  cap.textColor = [WAUI flatTheme] ? [WAUI flatSub] : WA_RGB(90, 96, 108); cap.backgroundColor = [UIColor clearColor]; cap.autoresizingMask = UIViewAutoresizingFlexibleWidth; [v addSubview:cap];
   NSArray *names = [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Rotonde"), @"iMessage", nil]; int i;
   int ntile = [WAUI imessageAvailable] ? 3 : 2;
   for (i = 0; i < ntile; i++) {
@@ -175,7 +178,7 @@ static NSString *WAOwnName(void) {
     [b setBackgroundImage:[WAUI bubbleStyle:i colorIndex:[WAUI bubbleColorIndexOutgoing:YES] outgoing:YES] forState:UIControlStateNormal];
     [b addTarget:self action:@selector(pick:) forControlEvents:UIControlEventTouchUpInside]; [v addSubview:b]; _tile[i] = b;
     UILabel *n = [[UILabel alloc] initWithFrame:CGRectMake(x, y + 64, 92, 18)]; n.text = [names objectAtIndex:i]; n.textAlignment = NSTextAlignmentCenter; n.font = [UIFont boldSystemFontOfSize:13];
-    n.textColor = WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [v addSubview:n];
+    n.textColor = [WAUI flatTheme] ? [WAUI flatText] : WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [v addSubview:n];
   }
   self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Applica") style:UIBarButtonItemStyleDone target:self action:@selector(apply)];
   [self refresh];
@@ -224,9 +227,9 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   UIScrollView *_sv; UIView *_pv, *_fakeBar; UILabel *_fakeTitle; UIImageView *_b1, *_b2, *_b3; UILabel *_t1, *_t2, *_t3;
   NSMutableArray *_nav, *_out, *_in; NSMutableArray *_heads; UIButton *_tile[3]; UILabel *_tileLbl[3]; int _style; BOOL _navDirty;
 }
-- (id)init { self = [super init]; if (self) { self.title = WAT(@"Personalizza"); _style = [WAUI bubbleStyle]; } return self; }
+- (id)init { self = [super init]; if (self) { self.title = WAT(@"Personalizza"); _style = [WAUI flatTheme] ? [WAUI bubbleStyleSetting] : [WAUI bubbleStyle]; } return self; }
 - (UILabel *)head:(NSString *)t {
-  UILabel *l = [[UILabel alloc] init]; l.text = t; l.font = [UIFont boldSystemFontOfSize:15]; l.textColor = WA_RGB(70, 76, 88);
+  UILabel *l = [[UILabel alloc] init]; l.text = t; l.font = [UIFont boldSystemFontOfSize:15]; l.textColor = [WAUI flatTheme] ? [WAUI flatText] : WA_RGB(70, 76, 88);
   l.backgroundColor = [UIColor clearColor]; l.shadowColor = [UIColor colorWithWhite:1 alpha:0.8]; l.shadowOffset = CGSizeMake(0, 1); [_sv addSubview:l]; [_heads addObject:l]; return l;
 }
 - (UIButton *)dot:(int)i color:(UIColor *)col action:(SEL)sel {
@@ -240,10 +243,10 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   UIImageView *b = [[UIImageView alloc] init]; UILabel *l = [[UILabel alloc] init]; l.text = t; l.font = [UIFont systemFontOfSize:16]; l.backgroundColor = [UIColor clearColor]; [b addSubview:l]; *lab = l; [_pv addSubview:b]; return b;
 }
 - (void)loadView {
-  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 460)]; v.backgroundColor = WA_RGB(226, 229, 235); v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; self.view = v;
+  UIView *v = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 460)]; v.backgroundColor = [WAUI flatTheme] ? [WAUI flatBackground] : WA_RGB(226, 229, 235); v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; self.view = v;
   _sv = [[UIScrollView alloc] initWithFrame:v.bounds]; _sv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; _sv.alwaysBounceVertical = YES; [v addSubview:_sv];
   _heads = [NSMutableArray array]; _nav = [NSMutableArray array]; _out = [NSMutableArray array]; _in = [NSMutableArray array];
-  _pv = [[UIView alloc] init]; _pv.backgroundColor = [WAUI chatWallpaper]; _pv.clipsToBounds = YES; [_sv addSubview:_pv];
+  _pv = [[UIView alloc] init]; _pv.backgroundColor = [WAUI chatWallpaper]; _pv.clipsToBounds = YES; [_sv addSubview:_pv]; [WAUI addDefaultWallpaperTo:_pv];
   _fakeBar = [[UIView alloc] init]; [_pv addSubview:_fakeBar];
   _fakeTitle = [[UILabel alloc] init]; _fakeTitle.text = @"WALegacy"; _fakeTitle.textAlignment = NSTextAlignmentCenter; _fakeTitle.font = [UIFont boldSystemFontOfSize:17]; _fakeTitle.textColor = [UIColor whiteColor]; _fakeTitle.backgroundColor = [UIColor clearColor]; [_fakeBar addSubview:_fakeTitle];
   _b1 = [self bubble:WAT(@"Ciao! Hai visto WALegacy?") label:&_t1];
@@ -259,7 +262,7 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
   NSArray *names = [NSArray arrayWithObjects:WAT(@"Classico"), WAT(@"Rotonde"), @"iMessage", nil];
   for (i = 0; i < ([WAUI imessageAvailable] ? 3 : 2); i++) {
     UIButton *b = [UIButton buttonWithType:UIButtonTypeCustom]; b.tag = i; [b addTarget:self action:@selector(pickStyle:) forControlEvents:UIControlEventTouchUpInside]; [_sv addSubview:b]; _tile[i] = b;
-    UILabel *n = [[UILabel alloc] init]; n.text = [names objectAtIndex:i]; n.textAlignment = NSTextAlignmentCenter; n.font = [UIFont boldSystemFontOfSize:13]; n.textColor = WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [_sv addSubview:n]; _tileLbl[i] = n;
+    UILabel *n = [[UILabel alloc] init]; n.text = [names objectAtIndex:i]; n.textAlignment = NSTextAlignmentCenter; n.font = [UIFont boldSystemFontOfSize:13]; n.textColor = [WAUI flatTheme] ? [WAUI flatText] : WA_RGB(70, 76, 88); n.backgroundColor = [UIColor clearColor]; [_sv addSubview:n]; _tileLbl[i] = n;
   }
   self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WAT(@"Fatto") style:UIBarButtonItemStyleDone target:self action:@selector(done)];
   [self refresh];
@@ -335,7 +338,7 @@ static const int kCustNav[6][3] = {{22, 22, 24}, {109, 132, 162}, {44, 120, 70},
 - (id)init { self = [super initWithStyle:UITableViewStyleGrouped]; if (self) self.title = WAT(@"Chats"); return self; }
 static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPreview", @"inAppSounds", @"autoWifi", @"autoCell", @"optimized", @"keepAlive", @"readReceipts", nil]; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return _look ? 1 : 3; }
-- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {5, 3, 2, 5}; return n[[self realSec:s]]; }
+- (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { static const int n[4] = {5, 3, 2, 6}; return n[[self realSec:s]]; }
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s { s = [self realSec:s]; return s == 0 ? WAT(@"Notifiche") : (s == 1 ? WAT(@"Cloud e media") : (s == 3 ? WAT(@"Aspetto") : nil)); }
 - (NSString *)tableView:(UITableView *)t titleForFooterInSection:(NSInteger)s { s = [self realSec:s]; return s == 1 ? WAT(@"I download ottimizzati riducono la qualità dei media su reti lente.") : (s == 0 ? WAT(@"Mantiene l\u2019app collegata per ricevere messaggi e chiamate anche con lo schermo spento o dopo aver premuto Home. Usa un po\u2019 pi\u00f9 di batteria. Conferme di lettura: se le disattivi, gli altri non vedono quando leggi i loro messaggi (e tu non vedi quando leggono i tuoi).") : nil); }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)ip {
@@ -363,7 +366,8 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
     UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
     c.accessoryType = UITableViewCellAccessoryDisclosureIndicator; c.textLabel.font = [UIFont boldSystemFontOfSize:15];
     if (ip.row == 0) { c.textLabel.text = WAT(@"Sfondo chat"); c.detailTextLabel.text = [UIImage imageWithContentsOfFile:[[WASettings documentsPath] stringByAppendingPathComponent:@"wp_globaldefault.jpg"]] ? WAT(@"Scelto") : WAT(@"Predefinito"); }
-    else if (ip.row == 4) { c.textLabel.text = WAT(@"Stile bolle"); c.detailTextLabel.text = ([WAUI bubbleStyle] == 2) ? @"iMessage" : ([WAUI bubbleStyle] == 1 ? WAT(@"Rotonde") : WAT(@"Classico")); }
+    else if (ip.row == 5) { c.textLabel.text = WAT(@"Tema"); c.detailTextLabel.text = [WAUI themeMode] == 2 ? WAT(@"iOS 7 scuro") : ([WAUI themeMode] == 1 ? WAT(@"iOS 7 chiaro") : @"iOS 6"); }
+    else if (ip.row == 4) { c.textLabel.text = WAT(@"Stile bolle"); { int bs = [WAUI flatTheme] ? [WAUI bubbleStyleSetting] : [WAUI bubbleStyle]; c.detailTextLabel.text = (bs == 2) ? (@"iMessage") : (bs == 1 ? WAT(@"Rotonde") : WAT(@"Classico")); } }
     else if (ip.row >= 2) { BOOL o = ip.row == 2; c.textLabel.text = o ? WAT(@"Colore mie bolle") : WAT(@"Colore bolle ricevute"); c.detailTextLabel.text = [[WAUI bubbleColorNames] objectAtIndex:[WAUI bubbleColorIndexOutgoing:o]]; }
     else { NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:@"wa_navcolor"]; c.textLabel.text = WAT(@"Colore barra"); c.detailTextLabel.text = [[WAUI navColorNames] objectAtIndex:n ? MIN(5, MAX(0, [n intValue])) : 0]; }
     return c;
@@ -371,11 +375,20 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
   UITableViewCell *c = [t dequeueReusableCellWithIdentifier:@"n"];
   if (!c) c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"n"];
   c.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-  c.imageView.image = [WAIcons rowIcon:ip.row == 0 ? 6 : 15];
+  c.imageView.image = [WAIcons settingsIcon:ip.row == 0 ? 6 : 15];
   c.textLabel.text = ip.row == 0 ? WAT(@"All Media") : WAT(@"Contatti bloccati");
   return c;
 }
 - (void)actionSheet:(UIActionSheet *)a clickedButtonAtIndex:(NSInteger)i {
+  if (a.tag == 4405 && i != a.cancelButtonIndex && i >= 0 && i <= 2) {
+    int was = [WAUI themeMode];
+    [WAUI setThemeMode:i];
+    if (was != i) {
+      UIAlertView *al = [[UIAlertView alloc] initWithTitle:WAT(@"Tema dell'app") message:WAT(@"Per applicare il tema WALegacy deve riavviarsi. Chiuderla ora? Poi riaprila.") delegate:[UIApplication sharedApplication].delegate cancelButtonTitle:WAT(@"Pi\u00f9 tardi") otherButtonTitles:WAT(@"Chiudi ora"), nil];
+      al.tag = 4406; [al show];
+    }
+    [self.tableView reloadData]; return;
+  }
   if (a.tag == 4404 && i != a.cancelButtonIndex && i >= 0 && i <= 6) {
     [WASettings setString:[NSString stringWithFormat:@"%d", (int)i] key:@"notifTone"];
     NSString *path = (i >= 1 && i <= 5) ? [[NSBundle mainBundle] pathForResource:[NSString stringWithFormat:@"walegacy_tone_%d", (int)i] ofType:@"wav"] : nil;
@@ -394,7 +407,13 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
   if ([vc isKindOfClass:[UITabBarController class]]) for (UIViewController *c in ((UITabBarController *)vc).viewControllers) [self recolor:c tint:tint];
   if (vc.presentedViewController) [self recolor:vc.presentedViewController tint:tint];
 }
-- (void)flip:(UISwitch *)sw { [WASettings setFlag:sw.on key:[SwitchKeys() objectAtIndex:sw.tag]]; }
+- (void)flip:(UISwitch *)sw {
+  [WASettings setFlag:sw.on key:[SwitchKeys() objectAtIndex:sw.tag]];
+  if (sw.tag == 5) {                                                   // "Resta attiva in background": also pauses/resumes the background service
+    if (sw.on) { FILE *f = fopen("/var/mobile/walegacy.off", "r"); if (f) { char b[8] = {0}; size_t n = fread(b, 1, 3, f); fclose(f); if (n == 3 && strncmp(b, "app", 3) == 0) unlink("/var/mobile/walegacy.off"); } }
+    else { FILE *f = fopen("/var/mobile/walegacy.off", "w"); if (f) { fputs("app", f); fclose(f); } }
+  }
+}
 - (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)ip {
   [t deselectRowAtIndexPath:ip animated:YES];
   NSInteger sec = [self realSec:ip.section];
@@ -405,6 +424,11 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
     return;
   }
   if (sec == 3) {
+    if (ip.row == 5) {
+      UIActionSheet *a = [[UIActionSheet alloc] initWithTitle:WAT(@"Tema dell'app (il tema iOS 7 \u00e8 ancora in beta)") delegate:self cancelButtonTitle:nil destructiveButtonTitle:nil otherButtonTitles:@"iOS 6", WAT(@"iOS 7 chiaro"), WAT(@"iOS 7 scuro"), nil];
+      a.cancelButtonIndex = [a addButtonWithTitle:WAT(@"Annulla")]; a.tag = 4405; [a showInView:self.view];
+      return;
+    }
     if (ip.row == 0) [self.navigationController pushViewController:[[WAWallpaperViewController alloc] initWithChatId:nil] animated:YES];
     else if (ip.row == 4) [self.navigationController pushViewController:[[WABubbleStyleViewController alloc] init] animated:YES];
     else if (ip.row >= 2) [self.navigationController pushViewController:[[WABubbleColorViewController alloc] initOutgoing:ip.row == 2] animated:YES];
@@ -432,6 +456,7 @@ static NSArray *SwitchKeys(void) { return [NSArray arrayWithObjects:@"showPrevie
 - (void)loadView {
   _tv = [[UITextView alloc] initWithFrame:CGRectMake(0, 0, 320, 480)];
   _tv.editable = NO; _tv.font = [UIFont fontWithName:@"Courier" size:11]; _tv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  if ([WAUI flatTheme]) { _tv.backgroundColor = [WAUI flatBackground]; _tv.textColor = [WAUI flatText]; }
   self.view = _tv;
 }
 - (void)refresh {
@@ -462,6 +487,22 @@ NSArray *WALatestNewsSlide(void);
 
 static NSArray *ChangelogData(void) {
   return [NSArray arrayWithObjects:
+    [NSArray arrayWithObjects:WAT(@"Versione 1.1.0"),
+      WAT(@"Icona dell'app con gli angoli arrotondati anche quando WALegacy \u00e8 installata da Cydia (prima poteva comparire quadrata nella schermata Home)"),
+      WAT(@"Notifiche: il servizio in background ora \u00e8 incluso nel pacchetto (non serve installarlo a parte) e risveglia l'app anche quando iOS l'ha sospesa; si ferma con l'interruttore \"Resta attiva in background\""),
+      WAT(@"Nuovo tema iOS 7, moderno e minimale: barre bianche, icone piatte, avatar tondi, bolle verdi e bianche e barra di scrittura piatta. All'avvio l'app ti chiede se usarlo o restare su iOS 6; puoi cambiarlo quando vuoi da Impostazioni > Aspetto > Tema (l'app si chiude e al riavvio applica il tema)"),
+            WAT(@"Tema iOS 7 scuro: oltre a quello chiaro c'\u00e8 la versione scura, da scegliere all'avvio o in Impostazioni > Aspetto > Tema; barra laterale, pannelli, pagina QR e sincronizzazione sono ora piatti e il testo delle barre \u00e8 nitido"),
+      WAT(@"Stati online: i nuovi stati compaiono subito, ma foto e video si scaricano solo quando li apri e non restano sul dispositivo; il video parte da solo, poi passa al successivo e alla fine torni al menu Stati"),
+      WAT(@"Chat e gruppi archiviati sul telefono: ora compaiono anche nell'app dopo la prima sincronizzazione"),
+      WAT(@"Tema iOS 7: testo nitido nelle barre e nei pulsanti (Tutte, Non lette, Gruppi, Modifica e titoli dei pannelli), icone moderne nelle Impostazioni, righe scure corrette nel tema scuro e ombre morbide sulle schede del tema chiaro"),
+      WAT(@"Note vocali: nuovo design piatto della barra di registrazione nel tema iOS 7, animazioni pi\u00f9 fluide e il testo \"Rilascia per eliminare\" non si sovrappone pi\u00f9 al timer"),
+      WAT(@"Note vocali: suoni all'inizio della registrazione, all'invio e all'annullamento (si spengono con l'interruttore \"Suoni in-app\")"),
+      WAT(@"Sfondo chat: 14 nuovi sfondi doodle, 7 per iPhone e 7 per iPad, nella sezione Doodle"),
+      WAT(@"Icona dell'app con gli angoli pi\u00f9 tondi, come le icone di iOS 7"),
+      WAT(@"Tema iOS 7 (beta): nuove icone minimal nella barra in basso e nella barra laterale dell'iPad, a linea sottile da spente e piene e blu da selezionate"),
+      WAT(@"Video: il riquadro del video inviato ora ha le stesse proporzioni del filmato, senza bordi o riquadri sbagliati con i video in verticale"),
+      WAT(@"Sfondi chat: gli sfondi predefiniti creati nell'app sono stati sostituiti con i nuovi doodle, scelti in automatico per iPhone e iPad e per tema chiaro o scuro"),
+      nil],
     [NSArray arrayWithObjects:WAT(@"Versione 1.0.12"),
       WAT(@"Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server"),
       nil],
@@ -678,10 +719,11 @@ NSArray *WALatestNewsSlide(void) {
   [super viewDidLoad];
   UIView *h = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 86)]; h.autoresizingMask = UIViewAutoresizingFlexibleWidth;
   UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(0, 18, 320, 30)]; l.autoresizingMask = UIViewAutoresizingFlexibleWidth; l.textAlignment = NSTextAlignmentCenter;
-  l.backgroundColor = [UIColor clearColor]; l.font = [UIFont boldSystemFontOfSize:24]; l.textColor = [UIColor colorWithWhite:0.25 alpha:1]; l.shadowColor = [UIColor whiteColor]; l.shadowOffset = CGSizeMake(0, 1);
+  l.backgroundColor = [UIColor clearColor]; l.font = [UIFont boldSystemFontOfSize:24];
+  if ([WAUI flatTheme]) l.textColor = [WAUI flatText]; else { l.textColor = [UIColor colorWithWhite:0.25 alpha:1]; l.shadowColor = [UIColor whiteColor]; l.shadowOffset = CGSizeMake(0, 1); }
   l.text = WAT(@"Benvenuto in WALegacy"); [h addSubview:l];
   UILabel *v = [[UILabel alloc] initWithFrame:CGRectMake(0, 50, 320, 18)]; v.autoresizingMask = UIViewAutoresizingFlexibleWidth; v.textAlignment = NSTextAlignmentCenter;
-  v.backgroundColor = [UIColor clearColor]; v.font = [UIFont systemFontOfSize:13]; v.textColor = [UIColor colorWithWhite:0.4 alpha:1]; v.text = WAT(@"Ecco cosa puoi fare"); [h addSubview:v];
+  v.backgroundColor = [UIColor clearColor]; v.font = [UIFont systemFontOfSize:13]; v.textColor = [WAUI flatTheme] ? [WAUI flatSub] : [UIColor colorWithWhite:0.4 alpha:1]; v.text = WAT(@"Ecco cosa puoi fare"); [h addSubview:v];
   self.tableView.tableHeaderView = h;
 }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)t { return (NSInteger)[ChangelogData() count]; }
@@ -756,7 +798,8 @@ NSArray *WALatestNewsSlide(void) {
 - (id)init { self = [super init]; if (self) self.title = WAT(@"About and licenses"); return self; }
 - (void)loadView {
   UITextView *tv = [[UITextView alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
-  tv.editable = NO; tv.font = [UIFont systemFontOfSize:14]; tv.backgroundColor = [UIColor whiteColor];
+  tv.editable = NO; tv.font = [UIFont systemFontOfSize:14]; tv.backgroundColor = [WAUI flatTheme] ? [WAUI flatBackground] : [UIColor whiteColor];
+  if ([WAUI flatTheme]) tv.textColor = [WAUI flatText];
   tv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
   NSString *lic = @"WALegacy\nCopyright (c) 2026 AndyOldTech (andygeeked). All Rights Reserved. The source code is public only for transparency; it may not be copied, modified or redistributed without the author\u2019s permission (see LICENSE on GitHub). This program comes with ABSOLUTELY NO WARRANTY.\n\nOPUS CODEC (voice notes)\nCopyright 2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo. BSD-style license (Opus is also covered by royalty-free patent licenses from Xiph.Org, Microsoft and Broadcom). Redistribution and use in source and binary forms, with or without modification, are permitted provided that the copyright notice, this list of conditions and the disclaimer are retained; the names of the copyright holders may not be used to endorse derived products. THIS SOFTWARE IS PROVIDED \"AS IS\" WITHOUT WARRANTY OF ANY KIND.\n\nQR CODE ENCODER\nBased on the QR Code generator library by Project Nayuki (MIT License). Copyright (c) Project Nayuki. Permission is hereby granted, free of charge, to any person obtaining a copy of the software to deal in it without restriction, subject to keeping this notice. THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND.\n\nCURVE25519 / ED25519\nDerived from the public-domain TweetNaCl reference implementation.\n\nWEBP DECODER AND SHA / NOISE PROTOCOL CODE\nWritten for WALegacy from the public specifications (RFC 6386, WebP lossless, FIPS 180, Noise Protocol Framework).\n\nWhatsApp is a trademark of its respective owner. WALegacy is not affiliated with it.";
   tv.text = [NSString stringWithFormat:@"WALegacy %@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@\n\n%@",
@@ -786,7 +829,7 @@ NSArray *WALatestNewsSlide(void) {
 - (void)viewDidLoad {
   [super viewDidLoad];
   self.title = WAT(@"Dispositivi collegati");
-  self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemRefresh target:self action:@selector(load)];
+  self.navigationItem.rightBarButtonItem = [WAUI flatIconItem:1 target:self action:@selector(load)];
   [self load];
 }
 - (void)load {
@@ -923,7 +966,7 @@ UIViewController *WAMakeStarredViewController(void) { return [[WAStarredViewCont
   NSInteger s = ip.section, r = ip.row;
   if (s == 0) {
     static NSString *const T[6] = {@"About", @"Chats", @"Aspetto", @"Sync", @"Dispositivi collegati", @"Cloud"};
-    c.textLabel.text = WAT(T[r]); c.imageView.image = [WAIcons rowIcon:r == 4 ? 11 : (r == 5 ? 3 : (r == 3 ? 2 : (r == 2 ? 16 : (int)r)))];
+    c.textLabel.text = WAT(T[r]); c.imageView.image = [WAIcons settingsIcon:r == 4 ? 11 : (r == 5 ? 3 : (r == 3 ? 2 : (r == 2 ? 16 : (int)r)))];
     if (r == 0) c.detailTextLabel.text = [WASettings string:@"status" def:WAT(@"Disponibile")];
     if (r == 5) {
       BOOL on = [WAReachability shared].online;
@@ -933,18 +976,18 @@ UIViewController *WAMakeStarredViewController(void) { return [[WAStarredViewCont
       c.accessoryType = UITableViewCellAccessoryNone; c.selectionStyle = UITableViewCellSelectionStyleNone;
     }
   } else if (s == 1 && r == 2) {
-    c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons rowIcon:14];
+    c.textLabel.text = WAT(@"Messaggi con stella"); c.imageView.image = [WAIcons settingsIcon:14];
   } else if (s == 1 && r == 0) {
-    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons rowIcon:12]; c.detailTextLabel.text = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
+    c.textLabel.text = WAT(@"Novit\u00e0 e correzioni"); c.imageView.image = [WAIcons settingsIcon:12]; c.detailTextLabel.text = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleShortVersionString"];
   } else if (s == 1) {
     c.textLabel.text = WAT(@"About and licenses");
     { static UIImage *ai = nil; if (!ai) { UIImage *src = [UIImage imageNamed:@"Icon.png"]; UIGraphicsBeginImageContextWithOptions(CGSizeMake(29, 29), NO, 0);
         [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, 29, 29) cornerRadius:6] addClip]; [src drawInRect:CGRectMake(0, 0, 29, 29)]; ai = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext(); }
-      c.imageView.image = [WAIcons rowIcon:13]; (void)ai; }
+      c.imageView.image = [WAIcons settingsIcon:13]; (void)ai; }
   } else {
     if (![WASettings flag:@"devMode" def:NO]) r = (r == 0) ? 1 : 3;               // normal build: "Registro connessione" (for bug reports) and "Disconnetti"
     c.textLabel.text = r == 0 ? WAT(@"Diagnostica rete") : (r == 1 ? WAT(@"Registro connessione") : (r == 2 ? WAT(@"Prova audio chiamata") : WAT(@"Disconnetti (elimina sessione)")));
-    c.imageView.image = [WAIcons rowIcon:r == 0 ? 9 : (r == 1 ? 9 : (r == 2 ? 9 : 17))];
+    c.imageView.image = [WAIcons settingsIcon:r == 0 ? 9 : (r == 1 ? 9 : (r == 2 ? 9 : 17))];
     if (r >= 2) c.accessoryType = UITableViewCellAccessoryNone;
   }
   return c;

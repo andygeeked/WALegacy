@@ -2080,5 +2080,71 @@ WALegacy — неофициальное, независимое, бесплат�
 	<string>Версия 1.0.12</string>
 	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
 	<string>Ошибка TLS (-9807): на устройствах, где в системе нет корневых сертификатов DigiCert, WALegacy теперь повторяет попытку с копией публичных сертификатов из приложения; если всё равно не получается, показывает, какие сертификаты прислал сервер</string>
+	<key>Versione 1.1.0</key>
+	<string>Версия 1.1.0</string>
+	<key>Tema</key>
+	<string>Тема</string>
+	<key>Tema dell'app</key>
+	<string>Тема приложения</string>
+	<key>Chiudi e riapri WALegacy per applicare il tema a tutte le schermate.</key>
+	<string>Закройте и снова откройте WALegacy, чтобы тема применилась на всех экранах.</string>
+	<key>Scegli l'aspetto dell'app (puoi cambiarlo dopo nelle impostazioni)</key>
+	<string>Выберите внешний вид приложения (можно изменить позже в настройках)</string>
+	<key>Notifiche: il servizio in background ora è incluso nel pacchetto (non serve installarlo a parte) e risveglia l'app anche quando iOS l'ha sospesa; si ferma con l'interruttore "Resta attiva in background"</key>
+	<string>Уведомления: фоновая служба теперь входит в пакет (отдельная установка не нужна) и будит приложение, если iOS его приостановила; останавливается переключателем "Работать в фоне"</string>
+	<key>Icona dell'app con gli angoli arrotondati anche quando WALegacy è installata da Cydia (prima poteva comparire quadrata nella schermata Home)</key>
+	<string>Иконка приложения со скруглёнными углами и при установке из Cydia (раньше она могла быть квадратной на домашнем экране)</string>
+	<key>Buon 2027!</key>
+	<string>С Новым 2027 годом!</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale. Vuoi usare il nuovo tema iOS 7 o restare su iOS 6? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>В WALegacy появилась новая тема в стиле iOS 7: современная и минималистичная. Хотите использовать новую тему iOS 7 или остаться на iOS 6? Изменить её можно в любой момент: Настройки &gt; Внешний вид &gt; Тема.</string>
+	<key>Resta su iOS 6</key>
+	<string>Остаться на iOS 6</string>
+	<key>Prova il tema iOS 7</key>
+	<string>Попробовать тему iOS 7</string>
+	<key>Per applicare il tema WALegacy deve riavviarsi. Chiuderla ora? Poi riaprila.</key>
+	<string>Чтобы применить тему, WALegacy нужно перезапустить. Закрыть сейчас? Затем откройте её снова.</string>
+	<key>Chiudi ora</key>
+	<string>Закрыть сейчас</string>
+	<key>Nuovo tema iOS 7, moderno e minimale: barre bianche, icone piatte, avatar tondi, bolle verdi e bianche e barra di scrittura piatta. All'avvio l'app ti chiede se usarlo o restare su iOS 6; puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema (l'app si chiude e al riavvio applica il tema)</key>
+	<string>Новая тема в стиле iOS 7: современная и минималистичная, с белыми панелями, плоскими значками, круглыми аватарами, зелёными и белыми пузырями и плоской строкой сообщения. При запуске приложение спросит, использовать ли её или остаться на iOS 6; изменить можно в любой момент: Настройки &gt; Внешний вид &gt; Тема (приложение закроется и применит тему при повторном открытии)</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>В WALegacy появилась новая тема в стиле iOS 7: современная и минималистичная, светлая или тёмная. Какую выбрать? Изменить выбор можно в любой момент: Настройки &gt; Оформление &gt; Тема.</string>
+	<key>iOS 7 chiaro</key>
+	<string>iOS 7 светлая</string>
+	<key>iOS 7 scuro</key>
+	<string>iOS 7 тёмная</string>
+	<key>Quadrate</key>
+	<string>Квадратные</string>
+	<key>Stato non disponibile</key>
+	<string>Статус недоступен</string>
+	<key>Tema iOS 7 scuro: oltre a quello chiaro c'è la versione scura, da scegliere all'avvio o in Impostazioni &gt; Aspetto &gt; Tema; barra laterale, pannelli, pagina QR e sincronizzazione sono ora piatti e il testo delle barre è nitido</key>
+	<string>Тёмная тема iOS 7: кроме светлой теперь есть тёмная версия, её можно выбрать при запуске или в Настройки &gt; Оформление &gt; Тема; боковая панель, окна, страница QR и синхронизация теперь плоские, а текст в панелях чёткий</string>
+	<key>Tema iOS 7: nella scelta delle bolle ora si vedono Classico, Rotonde e Quadrate e quella attiva è selezionata</key>
+	<string>Тема iOS 7: в выборе стиля пузырей теперь есть Классика, Круглые и Квадратные, а активный выделен</string>
+	<key>Stati online: i nuovi stati compaiono subito, ma foto e video si scaricano solo quando li apri e non restano sul dispositivo; il video parte da solo, poi passa al successivo e alla fine torni al menu Stati</key>
+	<string>Онлайн-статусы: новые статусы появляются сразу, но фото и видео загружаются только при открытии и не остаются на устройстве; видео запускается само, затем идёт следующий, а в конце вы возвращаетесь в меню Статусы</string>
+	<key>Chat e gruppi archiviati sul telefono: ora compaiono anche nell'app dopo la prima sincronizzazione</key>
+	<string>Чаты и группы, заархивированные на телефоне, теперь появляются и в приложении после первой синхронизации</string>
+	<key>Tema iOS 7: testo nitido nelle barre e nei pulsanti (Tutte, Non lette, Gruppi, Modifica e titoli dei pannelli), icone moderne nelle Impostazioni, righe scure corrette nel tema scuro e ombre morbide sulle schede del tema chiaro</key>
+	<string>Тема iOS 7: чёткий текст в панелях и кнопках (Все, Непрочитанные, Группы, Изменить и заголовки панелей), современные значки в настройках, исправленные тёмные строки в тёмной теме и мягкие тени на карточках светлой темы</string>
+	<key>Note vocali: nuovo design piatto della barra di registrazione nel tema iOS 7, animazioni più fluide e il testo "Rilascia per eliminare" non si sovrappone più al timer</key>
+	<string>Голосовые сообщения: новый плоский дизайн панели записи в теме iOS 7, более плавные анимации, а надпись "Отпустите, чтобы удалить" больше не накладывается на таймер</string>
+	<key>Note vocali: suoni all'inizio della registrazione, all'invio e all'annullamento (si spengono con l'interruttore "Suoni in-app")</key>
+	<string>Голосовые сообщения: звуки в начале записи, при отправке и при отмене (отключаются переключателем "Звуки в приложении")</string>
+	<key>Sfondo chat: 14 nuovi sfondi doodle, 7 per iPhone e 7 per iPad, nella sezione Doodle</key>
+	<string>Обои чата: 14 новых обоев в стиле дудл, 7 для iPhone и 7 для iPad, в разделе Doodle</string>
+	<key>Icona dell'app con gli angoli più tondi, come le icone di iOS 7</key>
+	<string>Значок приложения с более округлыми углами, как у значков iOS 7</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. È ancora in beta: non tutte le schermate sono complete. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>У WALegacy появилась новая тема в стиле iOS 7, современная и минималистичная, светлая или тёмная. Она ещё в бета-версии: не все экраны готовы. Какую выбрать? Менять можно в любое время в Настройках &gt; Внешний вид &gt; Тема.</string>
+	<key>Tema dell'app (il tema iOS 7 è ancora in beta)</key>
+	<string>Тема приложения (тема iOS 7 ещё в бета-версии)</string>
+	<key>Tema iOS 7 (beta): nuove icone minimal nella barra in basso e nella barra laterale dell'iPad, a linea sottile da spente e piene e blu da selezionate</key>
+	<string>Тема iOS 7 (бета): новые минималистичные значки в нижней панели и в боковой панели iPad: тонкий контур, когда не выбраны, и залитые синие, когда выбраны</string>
+	<key>Video: il riquadro del video inviato ora ha le stesse proporzioni del filmato, senza bordi o riquadri sbagliati con i video in verticale</key>
+	<string>Видео: рамка отправленного видео теперь имеет те же пропорции, что и ролик, без лишних полей и неверных размеров у вертикальных видео</string>
+	<key>Sfondi chat: gli sfondi predefiniti creati nell'app sono stati sostituiti con i nuovi doodle, scelti in automatico per iPhone e iPad e per tema chiaro o scuro</key>
+	<string>Обои чата: стандартные обои, созданные в приложении, заменены новыми doodle, которые выбираются автоматически для iPhone и iPad и для светлой или тёмной темы</string>
 </dict>
 </plist>

@@ -15,3 +15,7 @@ WALegacy_LDFLAGS = -Wl,-U,_objc_msgSend_stret -Wl,-sdk_version,6.1
 WALegacy_CODESIGN_FLAGS = -Sentitlements.plist
 
 include $(THEOS_MAKE_PATH)/application.mk
+
+# The background service (walegacyd) is part of the same package: it relaunches the app when iOS closed or suspended it.
+SUBPROJECTS += _daemon
+include $(THEOS_MAKE_PATH)/aggregate.mk

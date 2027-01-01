@@ -12,10 +12,13 @@
 #include <sys/types.h>
 #include <sys/sysctl.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 
 #define APP_ID   "com.andylabs.walegacy"
 #define PROC     "WALegacy"
 #define LOGFILE  "/var/mobile/walegacyd.log"
+#define BEATFILE "/var/mobile/walegacy.beat"      // the app touches it every 30 s while it runs (a suspended app cannot)
+#define BEAT_MAX 150                              // seconds without a heartbeat before the app is woken up
 
 static void logf_(const char *msg) {
   struct stat st; if (stat(LOGFILE, &st) == 0 && st.st_size > 20000) unlink(LOGFILE);     // keep the log tiny
@@ -44,11 +47,22 @@ static int seconds_since_boot(void) {
   return (int)(time(NULL) - bt.tv_sec);
 }
 
+static int beat_age(void) {                  // -1 when there is no heartbeat file (older app version): then only a missing process is handled
+  struct stat st; if (stat(BEATFILE, &st) != 0) return -1;
+  return (int)(time(NULL) - st.st_mtime);
+}
+
 int main(int argc, char **argv) {
   if (access("/var/mobile/walegacy.off", F_OK) == 0) return 0;           // paused by the user
   if (seconds_since_boot() < 90) return 0;                                // SpringBoard is not ready yet: retry next minute
   int r = app_running();
-  if (r != 0) return 0;                                                   // running (or unknown): nothing to do
+  if (r < 0) return 0;                                                    // unknown: nothing to do
+  const char *why = "was not running";
+  if (r == 1) {                                                           // running: only act when it has gone quiet (suspended by iOS)
+    int age = beat_age();
+    if (age < 0 || age < BEAT_MAX) return 0;
+    why = "was suspended (no heartbeat)";
+  }
   void *h = dlopen("/System/Library/PrivateFrameworks/SpringBoardServices.framework/SpringBoardServices", RTLD_NOW);
   if (!h) { logf_("cannot load SpringBoardServices"); return 0; }
   int (*launch)(CFStringRef, Boolean) = (int (*)(CFStringRef, Boolean))dlsym(h, "SBSLaunchApplicationWithIdentifier");
@@ -56,6 +70,6 @@ int main(int argc, char **argv) {
   CFStringRef ident = CFStringCreateWithCString(NULL, APP_ID, kCFStringEncodingUTF8);
   int rc = launch(ident, 1);                                              // suspended = launch in the background, no UI
   CFRelease(ident);
-  char m[80]; snprintf(m, sizeof m, "WALegacy was not running: launched in background (rc=%d)", rc); logf_(m);
+  char m[120]; snprintf(m, sizeof m, "WALegacy %s: woken in background (rc=%d)", why, rc); logf_(m);
   return 0;
 }

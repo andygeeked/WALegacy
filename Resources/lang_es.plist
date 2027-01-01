@@ -2052,5 +2052,71 @@ Al tocar “Acepto” declaras haber leído y aceptado estos términos.</string>
 	<string>Versión 1.0.12</string>
 	<key>Errore TLS (-9807): sui dispositivi senza i certificati radice DigiCert nel sistema, WALegacy ora riprova con una copia dei certificati pubblici inclusa nell'app; se fallisce ancora mostra quali certificati ha inviato il server</key>
 	<string>Error TLS (-9807): en dispositivos cuyo sistema no tiene los certificados raíz de DigiCert, WALegacy ahora reintenta con una copia de los certificados públicos incluida en la app; si sigue fallando, muestra qué certificados envió el servidor</string>
+	<key>Versione 1.1.0</key>
+	<string>Versión 1.1.0</string>
+	<key>Tema</key>
+	<string>Tema</string>
+	<key>Tema dell'app</key>
+	<string>Tema de la app</string>
+	<key>Chiudi e riapri WALegacy per applicare il tema a tutte le schermate.</key>
+	<string>Cierra y vuelve a abrir WALegacy para aplicar el tema a todas las pantallas.</string>
+	<key>Scegli l'aspetto dell'app (puoi cambiarlo dopo nelle impostazioni)</key>
+	<string>Elige el aspecto de la app (puedes cambiarlo después en Ajustes)</string>
+	<key>Notifiche: il servizio in background ora è incluso nel pacchetto (non serve installarlo a parte) e risveglia l'app anche quando iOS l'ha sospesa; si ferma con l'interruttore "Resta attiva in background"</key>
+	<string>Notificaciones: el servicio en segundo plano ahora viene incluido en el paquete (sin instalarlo aparte) y también despierta la app cuando iOS la ha suspendido; se detiene con el interruptor "Mantener activa en segundo plano"</string>
+	<key>Icona dell'app con gli angoli arrotondati anche quando WALegacy è installata da Cydia (prima poteva comparire quadrata nella schermata Home)</key>
+	<string>Icono de la app con las esquinas redondeadas también cuando WALegacy se instala desde Cydia (antes podía verse cuadrado en la pantalla de inicio)</string>
+	<key>Buon 2027!</key>
+	<string>¡Feliz 2027!</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale. Vuoi usare il nuovo tema iOS 7 o restare su iOS 6? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy tiene un nuevo tema al estilo iOS 7, moderno y minimalista. ¿Quieres usar el nuevo tema iOS 7 o seguir con iOS 6? Puedes cambiarlo cuando quieras en Ajustes &gt; Aspecto &gt; Tema.</string>
+	<key>Resta su iOS 6</key>
+	<string>Seguir con iOS 6</string>
+	<key>Prova il tema iOS 7</key>
+	<string>Probar el tema iOS 7</string>
+	<key>Per applicare il tema WALegacy deve riavviarsi. Chiuderla ora? Poi riaprila.</key>
+	<string>WALegacy debe reiniciarse para aplicar el tema. ¿Cerrarla ahora? Después vuelve a abrirla.</string>
+	<key>Chiudi ora</key>
+	<string>Cerrar ahora</string>
+	<key>Nuovo tema iOS 7, moderno e minimale: barre bianche, icone piatte, avatar tondi, bolle verdi e bianche e barra di scrittura piatta. All'avvio l'app ti chiede se usarlo o restare su iOS 6; puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema (l'app si chiude e al riavvio applica il tema)</key>
+	<string>Nuevo tema iOS 7, moderno y minimalista: barras blancas, iconos planos, avatares redondos, burbujas verdes y blancas y barra de mensaje plana. Al iniciar, la app pregunta si quieres usarlo o seguir con iOS 6; puedes cambiarlo cuando quieras en Ajustes &gt; Aspecto &gt; Tema (la app se cierra y aplica el tema al reabrirla)</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy tiene un nuevo tema al estilo iOS 7, moderno y minimalista, claro u oscuro. ¿Cuál quieres usar? Puedes cambiarlo cuando quieras en Ajustes &gt; Apariencia &gt; Tema.</string>
+	<key>iOS 7 chiaro</key>
+	<string>iOS 7 claro</string>
+	<key>iOS 7 scuro</key>
+	<string>iOS 7 oscuro</string>
+	<key>Quadrate</key>
+	<string>Cuadradas</string>
+	<key>Stato non disponibile</key>
+	<string>Estado no disponible</string>
+	<key>Tema iOS 7 scuro: oltre a quello chiaro c'è la versione scura, da scegliere all'avvio o in Impostazioni &gt; Aspetto &gt; Tema; barra laterale, pannelli, pagina QR e sincronizzazione sono ora piatti e il testo delle barre è nitido</key>
+	<string>Tema iOS 7 oscuro: además del claro hay una versión oscura, que eliges al iniciar o en Ajustes &gt; Apariencia &gt; Tema; la barra lateral, los paneles, la página del QR y la sincronización son ahora planos y el texto de las barras se ve nítido</string>
+	<key>Tema iOS 7: nella scelta delle bolle ora si vedono Classico, Rotonde e Quadrate e quella attiva è selezionata</key>
+	<string>Tema iOS 7: al elegir el estilo de burbujas ahora aparecen Clásico, Redondas y Cuadradas y la activa queda seleccionada</string>
+	<key>Stati online: i nuovi stati compaiono subito, ma foto e video si scaricano solo quando li apri e non restano sul dispositivo; il video parte da solo, poi passa al successivo e alla fine torni al menu Stati</key>
+	<string>Estados en línea: los estados nuevos aparecen enseguida, pero las fotos y los vídeos solo se descargan al abrirlos y no se quedan en el dispositivo; un vídeo empieza solo, pasa al siguiente y al final vuelves al menú de Estados</string>
+	<key>Chat e gruppi archiviati sul telefono: ora compaiono anche nell'app dopo la prima sincronizzazione</key>
+	<string>Los chats y grupos archivados en el teléfono ahora también aparecen en la app tras la primera sincronización</string>
+	<key>Tema iOS 7: testo nitido nelle barre e nei pulsanti (Tutte, Non lette, Gruppi, Modifica e titoli dei pannelli), icone moderne nelle Impostazioni, righe scure corrette nel tema scuro e ombre morbide sulle schede del tema chiaro</key>
+	<string>Tema iOS 7: texto nítido en las barras y los botones (Todos, No leídos, Grupos, Editar y los títulos de los paneles), iconos modernos en Ajustes, filas oscuras corregidas en el tema oscuro y sombras suaves en las tarjetas del tema claro</string>
+	<key>Note vocali: nuovo design piatto della barra di registrazione nel tema iOS 7, animazioni più fluide e il testo "Rilascia per eliminare" non si sovrappone più al timer</key>
+	<string>Notas de voz: nuevo diseño plano de la barra de grabación en el tema iOS 7, animaciones más fluidas y el texto "Suelta para eliminar" ya no se superpone al temporizador</string>
+	<key>Note vocali: suoni all'inizio della registrazione, all'invio e all'annullamento (si spengono con l'interruttore "Suoni in-app")</key>
+	<string>Notas de voz: sonidos al empezar la grabación, al enviarla y al cancelarla (se desactivan con el interruptor "Sonidos en la app")</string>
+	<key>Sfondo chat: 14 nuovi sfondi doodle, 7 per iPhone e 7 per iPad, nella sezione Doodle</key>
+	<string>Fondo del chat: 14 fondos doodle nuevos, 7 para iPhone y 7 para iPad, en la sección Doodle</string>
+	<key>Icona dell'app con gli angoli più tondi, come le icone di iOS 7</key>
+	<string>Icono de la app con las esquinas más redondeadas, como los iconos de iOS 7</string>
+	<key>WALegacy ha un nuovo tema in stile iOS 7, moderno e minimale, chiaro o scuro. È ancora in beta: non tutte le schermate sono complete. Quale vuoi usare? Puoi cambiarlo quando vuoi da Impostazioni &gt; Aspetto &gt; Tema.</key>
+	<string>WALegacy tiene un nuevo tema al estilo iOS 7, moderno y minimalista, claro u oscuro. Todavía está en beta: no todas las pantallas están completas. ¿Cuál quieres usar? Puedes cambiarlo cuando quieras en Ajustes &gt; Apariencia &gt; Tema.</string>
+	<key>Tema dell'app (il tema iOS 7 è ancora in beta)</key>
+	<string>Tema de la app (el tema iOS 7 todavía está en beta)</string>
+	<key>Tema iOS 7 (beta): nuove icone minimal nella barra in basso e nella barra laterale dell'iPad, a linea sottile da spente e piene e blu da selezionate</key>
+	<string>Tema iOS 7 (beta): nuevos iconos minimalistas en la barra inferior y en la barra lateral del iPad, de línea fina cuando no están seleccionados, rellenos y azules al seleccionarlos</string>
+	<key>Video: il riquadro del video inviato ora ha le stesse proporzioni del filmato, senza bordi o riquadri sbagliati con i video in verticale</key>
+	<string>Vídeo: el recuadro de un vídeo enviado ahora tiene las mismas proporciones que el clip, sin bordes ni recuadros erróneos en los vídeos verticales</string>
+	<key>Sfondi chat: gli sfondi predefiniti creati nell'app sono stati sostituiti con i nuovi doodle, scelti in automatico per iPhone e iPad e per tema chiaro o scuro</key>
+	<string>Fondos del chat: los fondos predeterminados creados en la app se han sustituido por los nuevos doodles, elegidos automáticamente para iPhone y iPad y para el tema claro u oscuro</string>
 </dict>
 </plist>

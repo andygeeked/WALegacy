@@ -38,6 +38,11 @@ static NSArray *CloudShapes(CGFloat ox, CGFloat oy) {
   CGContextRef c = UIGraphicsGetCurrentContext();
   NSArray *sh = CloudShapes(8, 5);
   UIBezierPath *pth;
+  if ([WAUI flatTheme]) {                                   // iOS 7: a flat single-colour cloud
+    [WA_RGB(52, 199, 89) setFill]; for (pth in sh) [pth fill];
+    _cloudImg = UIGraphicsGetImageFromCurrentImageContext(); UIGraphicsEndImageContext();
+    return _cloudImg;
+  }
   CGContextSaveGState(c);                                   // pass 1: soft shadow under the whole cloud
   CGContextSetShadowWithColor(c, CGSizeMake(0, 2), 4.5, [[UIColor colorWithRed:0.03 green:0.05 blue:0.08 alpha:0.55] CGColor]);
   [[UIColor whiteColor] setFill];
@@ -60,7 +65,7 @@ static NSArray *CloudShapes(CGFloat ox, CGFloat oy) {
   CGFloat k = self.bounds.size.width / 300.0;
   CGContextScaleCTM(c, k, k);
   // device: clean white outline as in the reference (iPhone 4 style on iPhone, plain iPad outline on iPad)
-  UIColor *line = [UIColor colorWithRed:0.97 green:0.98 blue:0.99 alpha:1];
+  UIColor *line = [WAUI flatTheme] ? WA_RGB(52, 199, 89) : [UIColor colorWithRed:0.97 green:0.98 blue:0.99 alpha:1];
   [line setStroke]; [line setFill];
   CGFloat wx, cloudX;
   if (pad) {
@@ -90,7 +95,7 @@ static NSArray *CloudShapes(CGFloat ox, CGFloat oy) {
     CGFloat a = 0.32 + 0.68 * MAX(0, 1 - fabs(ph0 * 4 - (i + 1)) * 0.9);
     UIBezierPath *arc = [UIBezierPath bezierPathWithArcCenter:o radius:11 + i * 10.25 startAngle:-th endAngle:th clockwise:YES];
     arc.lineWidth = 3.3; arc.lineCapStyle = kCGLineCapRound;
-    [[UIColor colorWithRed:0.93 green:0.96 blue:0.98 alpha:a] setStroke]; [arc stroke];
+    [([WAUI flatTheme] ? [WA_RGB(52, 199, 89) colorWithAlphaComponent:a] : [UIColor colorWithRed:0.93 green:0.96 blue:0.98 alpha:a]) setStroke]; [arc stroke];
   }
   // cloud (cached image, gentle breathing)
   CGFloat br = 1.0 + 0.02 * sin(now * 2.6);
@@ -137,36 +142,36 @@ static NSArray *WAFeatureSlidesBase(void) {
 static UILabel *L(CGFloat sz, BOOL bold, UIColor *col) {
   UILabel *l = [[UILabel alloc] init]; l.backgroundColor = [UIColor clearColor]; l.textAlignment = NSTextAlignmentCenter; l.numberOfLines = 0;
   l.font = bold ? [UIFont boldSystemFontOfSize:sz] : [UIFont systemFontOfSize:sz]; l.textColor = col;
-  l.shadowColor = [UIColor colorWithWhite:0 alpha:0.6]; l.shadowOffset = CGSizeMake(0, -1); return l;
+  if (![WAUI flatTheme]) { l.shadowColor = [UIColor colorWithWhite:0 alpha:0.6]; l.shadowOffset = CGSizeMake(0, -1); } return l;
 }
 - (id)initWithFrame:(CGRect)f {
   self = [super initWithFrame:f];
   if (self) {
     self.opaque = YES; self.contentMode = UIViewContentModeRedraw;
     _icons = [[WASyncIcons alloc] init]; _icons.backgroundColor = [UIColor clearColor]; [self addSubview:_icons];
-    _body = L(15, NO, [UIColor colorWithRed:0.82 green:0.87 blue:0.91 alpha:1]);
+    _body = L(15, NO, [WAUI flatTheme] ? [WAUI flatSub] : [UIColor colorWithRed:0.82 green:0.87 blue:0.91 alpha:1]);
     _body.text = WAT(@"Stiamo sincronizzando i tuoi dati WhatsApp con il server. Potrebbe richiedere qualche minuto e va fatto una sola volta.");
-    _bold = L(15, YES, [UIColor whiteColor]); _bold.text = WAT(@"Al termine vedrai le tue chat.");
-    _detail = L(15, YES, [UIColor colorWithRed:0.62 green:0.80 blue:1 alpha:1]);
-    _title = L(19, YES, [UIColor whiteColor]); _title.text = WAT(@"Sincronizzazione server…"); _title.numberOfLines = 1; _title.hidden = YES;
-    _spin = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhite];
+    _bold = L(15, YES, [WAUI flatTheme] ? [WAUI flatText] : [UIColor whiteColor]); _bold.text = WAT(@"Al termine vedrai le tue chat.");
+    _detail = L(15, YES, [WAUI flatTheme] ? [WAUI flatBlue] : [UIColor colorWithRed:0.62 green:0.80 blue:1 alpha:1]);
+    _title = L(19, YES, [WAUI flatTheme] ? [WAUI flatText] : [UIColor whiteColor]); _title.text = WAT(@"Sincronizzazione server…"); _title.numberOfLines = 1; _title.hidden = YES;
+    _spin = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:([WAUI flatTheme] && ![WAUI darkTheme]) ? UIActivityIndicatorViewStyleGray : UIActivityIndicatorViewStyleWhite];
     for (UIView *v in [NSArray arrayWithObjects:_body, _bold, _detail, _title, _spin, nil]) [self addSubview:v];
     [_spin startAnimating];
     [self buildSetup];
     {
-      _fCard = [[UIImageView alloc] initWithImage:[WAUI panelImage]]; _fCard.hidden = YES; [self addSubview:_fCard];
-      _fHead = L(24, YES, [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); _fHead.text = WAT(@"Mentre aspetti\u2026"); _fHead.shadowColor = [UIColor clearColor]; [_fCard addSubview:_fHead];
+      _fCard = [[UIImageView alloc] initWithImage:[WAUI panelImage]]; _fCard.hidden = YES; [self addSubview:_fCard]; [WAUI cardShadow:_fCard];
+      _fHead = L(24, YES, [WAUI flatTheme] ? [WAUI flatText] : [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); _fHead.text = WAT(@"Mentre aspetti\u2026"); _fHead.shadowColor = [UIColor clearColor]; [_fCard addSubview:_fHead];
       _fBadge = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 76, 76)]; _fBadge.backgroundColor = [UIColor clearColor]; _fBadge.layer.cornerRadius = 38;
-      _fBadge.layer.shadowColor = [UIColor blackColor].CGColor; _fBadge.layer.shadowOpacity = 0.35; _fBadge.layer.shadowOffset = CGSizeMake(0, 2); _fBadge.layer.shadowRadius = 3;
+      if (![WAUI flatTheme]) { _fBadge.layer.shadowColor = [UIColor blackColor].CGColor; _fBadge.layer.shadowOpacity = 0.35; _fBadge.layer.shadowOffset = CGSizeMake(0, 2); _fBadge.layer.shadowRadius = 3; }
       [_fCard addSubview:_fBadge];
       _badgeGrad = [CAGradientLayer layer]; _badgeGrad.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithRed:0.48 green:0.84 blue:0.42 alpha:1].CGColor, (id)[UIColor colorWithRed:0.12 green:0.55 blue:0.19 alpha:1].CGColor, nil];
       [_fBadge.layer addSublayer:_badgeGrad];
       _badgeGloss = [CAGradientLayer layer]; _badgeGloss.colors = [NSArray arrayWithObjects:(id)[UIColor colorWithWhite:1 alpha:0.55].CGColor, (id)[UIColor colorWithWhite:1 alpha:0.05].CGColor, nil];
-      [_fBadge.layer addSublayer:_badgeGloss];
+      if ([WAUI flatTheme]) { _badgeGrad.colors = [NSArray arrayWithObjects:(id)WA_RGB(52, 199, 89).CGColor, (id)WA_RGB(52, 199, 89).CGColor, nil]; } else [_fBadge.layer addSublayer:_badgeGloss];
       _fIcon = [[UIImageView alloc] initWithFrame:CGRectMake(23, 23, 30, 30)]; [_fBadge addSubview:_fIcon];
       _fRing = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 76, 76)]; _fRing.userInteractionEnabled = NO; [_fBadge addSubview:_fRing];   // metallic bezel around the icon
-      _fTitle = L(20, YES, [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); _fTitle.shadowColor = [UIColor clearColor]; [_fCard addSubview:_fTitle];
-      _fBody = L(16, NO, [UIColor colorWithRed:0.27 green:0.31 blue:0.36 alpha:1]); _fBody.shadowColor = [UIColor clearColor]; [_fCard addSubview:_fBody];
+      _fTitle = L(20, YES, [WAUI flatTheme] ? [WAUI flatText] : [UIColor colorWithRed:0.16 green:0.18 blue:0.23 alpha:1]); _fTitle.shadowColor = [UIColor clearColor]; [_fCard addSubview:_fTitle];
+      _fBody = L(16, NO, [WAUI flatTheme] ? [WAUI flatSub] : [UIColor colorWithRed:0.27 green:0.31 blue:0.36 alpha:1]); _fBody.shadowColor = [UIColor clearColor]; [_fCard addSubview:_fBody];
       _fDots = [[UIPageControl alloc] initWithFrame:CGRectMake(0, 0, 200, 20)]; _fDots.numberOfPages = (NSInteger)[WAFeatureSlides() count]; _fDots.userInteractionEnabled = NO;
       if ([_fDots respondsToSelector:@selector(setPageIndicatorTintColor:)]) { _fDots.pageIndicatorTintColor = [UIColor colorWithWhite:0.78 alpha:1]; _fDots.currentPageIndicatorTintColor = [UIColor colorWithRed:0.20 green:0.63 blue:0.27 alpha:1]; }
       [_fCard addSubview:_fDots];
@@ -182,11 +187,12 @@ static UILabel *L(CGFloat sz, BOOL bold, UIColor *col) {
 void WACustomizeWarmUp(void);
 - (void)buildSetup {
   WACustomizeWarmUp();
-  _setup = [UIButton buttonWithType:UIButtonTypeCustom]; _setup.backgroundColor = [UIColor colorWithWhite:1 alpha:0.14];
+  _setup = [UIButton buttonWithType:UIButtonTypeCustom]; _setup.backgroundColor = [WAUI flatTheme] ? [WAUI flatField] : [UIColor colorWithWhite:1 alpha:0.14];
   _setup.layer.cornerRadius = 10; _setup.layer.borderWidth = 1; _setup.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.55].CGColor;
   _setup.titleLabel.font = [UIFont boldSystemFontOfSize:16]; _setup.titleLabel.adjustsFontSizeToFitWidth = YES; _setup.titleLabel.minimumFontSize = 11; _setup.titleLabel.lineBreakMode = NSLineBreakByTruncatingTail;
   _setup.contentEdgeInsets = UIEdgeInsetsMake(0, 14, 0, 14); _setup.layer.shadowColor = [UIColor blackColor].CGColor; _setup.layer.shadowOpacity = 0.35; _setup.layer.shadowOffset = CGSizeMake(0, 2); _setup.layer.shadowRadius = 4; [_setup setTitle:WAT(@"Personalizza intanto i colori \u203a") forState:UIControlStateNormal];
-  [_setup setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal]; [_setup setTitleColor:[UIColor colorWithWhite:1 alpha:0.6] forState:UIControlStateHighlighted];
+  [_setup setTitleColor:[WAUI flatTheme] ? [WAUI flatBlue] : [UIColor whiteColor] forState:UIControlStateNormal]; [_setup setTitleColor:[WAUI flatTheme] ? [[WAUI flatBlue] colorWithAlphaComponent:0.5f] : [UIColor colorWithWhite:1 alpha:0.6] forState:UIControlStateHighlighted];
+  if ([WAUI flatTheme]) { _setup.layer.borderWidth = 0; _setup.layer.shadowOpacity = 0; }
   [_setup addTarget:self action:@selector(openCustomize) forControlEvents:UIControlEventTouchUpInside]; [self addSubview:_setup];
 }
 - (void)customizeClosed { _icons.paused = NO; [[NSNotificationCenter defaultCenter] removeObserver:self name:@"WACustomizeClosed" object:nil]; }
@@ -224,6 +230,7 @@ void WACustomizeWarmUp(void);
   if (s && !_nb) {
     _nb = [[UINavigationBar alloc] initWithFrame:CGRectMake(0, 0, self.bounds.size.width, 44)];
     _nb.autoresizingMask = UIViewAutoresizingFlexibleWidth; _nb.tintColor = WA_RGB(51, 54, 60);          // same colour as the "Scan QR" bar
+    if ([WAUI flatTheme]) [WAUI styleNavBar:_nb];
     [_nb pushNavigationItem:[[UINavigationItem alloc] initWithTitle:WAT(@"Sincronizzazione server\u2026")] animated:NO];
     [self addSubview:_nb];
   }
@@ -354,6 +361,6 @@ static CGFloat WAH(NSString *t, UIFont *f, CGFloat w) {
   CGContextRef c = UIGraphicsGetCurrentContext();
   CGRect b = self.bounds;
   [WAUI drawLinenInRect:b];                               // the supplied dark linen, tiled, with a soft vignette
-  if (showsTitleBar && [self statusStrip] > 0) { [[UIColor blackColor] setFill]; CGContextFillRect(c, CGRectMake(0, 0, b.size.width, 20)); }   // status bar area, like above the Scan QR bar
+  if (showsTitleBar && [self statusStrip] > 0) { [([WAUI flatTheme] ? [WAUI flatBar] : [UIColor blackColor]) setFill]; CGContextFillRect(c, CGRectMake(0, 0, b.size.width, 20)); }   // status bar area, like above the Scan QR bar
 }
 @end

@@ -12,39 +12,64 @@
 <link rel="stylesheet" href="style.css?v=1011">
 
 <style>
-/* Happy holidays (until 6 Jan 2027): bar with lights, snow, Santa hats on the phones. Inline on purpose: it works even if a cached style.css is served. */
-#hny,#snow{display:none}
-.xmas #hny{display:block}
+/* Happy New Year (until 15 Jan 2027): bar with sparkles, confetti, party hats on the phones. Inline on purpose: it works even if a cached style.css is served. */
+#hny,#conf{display:none}
+.ny #hny{display:block}
 #hny{position:relative;margin:0 0 14px;padding:7px 12px 6px;text-align:center;font:600 12.5px/18px "Lucida Grande","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.3px;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.5);
-  background:linear-gradient(#cf3a2e,#9a1b1f 55%,#86151a);border-bottom:1px solid #4d0c10;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.25)}
+  background:linear-gradient(#27407a,#14224d 55%,#0e1a3f);border-bottom:1px solid #070d24;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.25)}
 #hny:after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:11px;pointer-events:none;
-  background:radial-gradient(circle at 12px 4px,#ffd54f 0 3px,transparent 4px),radial-gradient(circle at 34px 6px,#6ee07f 0 3px,transparent 4px),radial-gradient(circle at 56px 4px,#ff6b6b 0 3px,transparent 4px),radial-gradient(circle at 78px 6px,#6bb8ff 0 3px,transparent 4px);
+  background:radial-gradient(circle at 12px 4px,#ffd54f 0 3px,transparent 4px),radial-gradient(circle at 34px 6px,#ff7ba3 0 3px,transparent 4px),radial-gradient(circle at 56px 4px,#9be7ff 0 3px,transparent 4px),radial-gradient(circle at 78px 6px,#ffe9a6 0 3px,transparent 4px);
   background-size:88px 11px;background-repeat:repeat-x;animation:hnytw 1.6s ease-in-out infinite alternate}
 @keyframes hnytw{from{opacity:1}to{opacity:.45}}
-#hny .t:before,#hny .t:after{content:"\2744";opacity:.9;margin:0 7px}
+#hny .t:before,#hny .t:after{content:"\2726";color:#ffd54f;margin:0 8px}
 #hny button{margin-left:14px;font:600 11px/16px "Lucida Grande","Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;cursor:pointer;padding:1px 11px;border-radius:11px;border:1px solid rgba(0,0,0,.5);
   background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.08) 50%,rgba(0,0,0,.12) 51%,rgba(0,0,0,.05));text-shadow:0 -1px 0 rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 #hny button:active{background:rgba(0,0,0,.3)}
-#snow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+#conf{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999}
 .hp{position:relative;display:block;flex:none;line-height:0}
-.hat{display:none;position:absolute;pointer-events:none;aspect-ratio:200/176;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 176%22%3E%3Cdefs%3E%3ClinearGradient id=%22r%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e8412f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a5161d%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22w%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d7dde6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M16 132 C 20 74 62 30 118 26 C 146 24 168 36 178 60 C 160 50 140 52 130 68 C 118 88 128 116 188 134 Z%22 fill=%22url%28%23r%29%22 stroke=%22%237d1017%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M30 118 C 36 80 62 50 100 40%22 fill=%22none%22 stroke=%22%23ff8a78%22 stroke-width=%225%22 stroke-linecap=%22round%22 opacity=%22.55%22/%3E%3Crect x=%224%22 y=%22118%22 width=%22192%22 height=%2240%22 rx=%2220%22 fill=%22url%28%23w%29%22 stroke=%22%23b9c2cf%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%22178%22 cy=%2262%22 r=%2217%22 fill=%22url%28%23w%29%22 stroke=%22%23b9c2cf%22 stroke-width=%222.5%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));z-index:3}
-.xmas .hp:after{content:"";display:block;position:absolute;left:-7%;top:-9%;width:47%;aspect-ratio:200/176;transform:rotate(-13deg);transform-origin:50% 100%;
-  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 176%22%3E%3Cdefs%3E%3ClinearGradient id=%22r%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e8412f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a5161d%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22w%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d7dde6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M16 132 C 20 74 62 30 118 26 C 146 24 168 36 178 60 C 160 50 140 52 130 68 C 118 88 128 116 188 134 Z%22 fill=%22url%28%23r%29%22 stroke=%22%237d1017%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M30 118 C 36 80 62 50 100 40%22 fill=%22none%22 stroke=%22%23ff8a78%22 stroke-width=%225%22 stroke-linecap=%22round%22 opacity=%22.55%22/%3E%3Crect x=%224%22 y=%22118%22 width=%22192%22 height=%2240%22 rx=%2220%22 fill=%22url%28%23w%29%22 stroke=%22%23b9c2cf%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%22178%22 cy=%2262%22 r=%2217%22 fill=%22url%28%23w%29%22 stroke=%22%23b9c2cf%22 stroke-width=%222.5%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));pointer-events:none;z-index:3}
-.xmas .hp+.hp:after{left:-5%;transform:rotate(9deg) scaleX(-1)}
-.xmas .band.r .bph,.xmas .band.l .bph{display:block;width:150px;bottom:calc(480px - 38px);transform:rotate(-13deg);transform-origin:50% 100%}
-.xmas .band.r .bph{left:calc(50% + 28px)}.xmas .band.l .bph{right:calc(50% + 262px)}
-@media(max-width:900px){.xmas .bph{display:none!important}}
-@media(prefers-reduced-motion:reduce){#snow{display:none!important}#hny:after{animation:none}}
+.hat{display:none;position:absolute;pointer-events:none;aspect-ratio:200/176;background:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20200%20176%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22c%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%220%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231f5fc9%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%233b88e0%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%231a4ea6%22/%3E%3C/linearGradient%3E%3CclipPath%20id=%22k%22%3E%3Cpath%20d=%22M34%20160%20L100%2014%20L166%20160%20Z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath%20d=%22M34%20160%20L100%2014%20L166%20160%20Z%22%20fill=%22url(%23c)%22/%3E%3Cg%20clip-path=%22url(%23k)%22%3E%3Cpath%20d=%22M10%20130%20L190%2092%20L190%20108%20L10%20146%20Z%22%20fill=%22%23ffd54f%22/%3E%3Cpath%20d=%22M10%2096%20L190%2058%20L190%2072%20L10%20110%20Z%22%20fill=%22%23ff5c8a%22/%3E%3Cpath%20d=%22M10%20164%20L190%20126%20L190%20140%20L10%20178%20Z%22%20fill=%22%23ff5c8a%22/%3E%3Cpath%20d=%22M10%2062%20L190%2024%20L190%2036%20L10%2074%20Z%22%20fill=%22%23ffd54f%22/%3E%3C/g%3E%3Cpath%20d=%22M34%20160%20L100%2014%20L166%20160%20Z%22%20fill=%22none%22%20stroke=%22%2312356f%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cellipse%20cx=%22100%22%20cy=%22161%22%20rx=%2268%22%20ry=%229%22%20fill=%22%23ffd54f%22%20stroke=%22%23a87b00%22%20stroke-width=%222.5%22/%3E%3Cg%20transform=%22translate(100%2014)%22%20fill=%22%23ffe27a%22%20stroke=%22%23a87b00%22%20stroke-width=%222.5%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M0%20-17%20L5%20-5%20L18%20-5%20L8%203%20L12%2016%20L0%208%20L-12%2016%20L-8%203%20L-18%20-5%20L-5%20-5%20Z%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));z-index:3}
+.ny .hp:after{content:"";display:block;position:absolute;left:-7%;top:-9%;width:47%;aspect-ratio:200/176;transform:rotate(-13deg);transform-origin:50% 100%;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20200%20176%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22c%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%220%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231f5fc9%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%233b88e0%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%231a4ea6%22/%3E%3C/linearGradient%3E%3CclipPath%20id=%22k%22%3E%3Cpath%20d=%22M34%20160%20L100%2014%20L166%20160%20Z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath%20d=%22M34%20160%20L100%2014%20L166%20160%20Z%22%20fill=%22url(%23c)%22/%3E%3Cg%20clip-path=%22url(%23k)%22%3E%3Cpath%20d=%22M10%20130%20L190%2092%20L190%20108%20L10%20146%20Z%22%20fill=%22%23ffd54f%22/%3E%3Cpath%20d=%22M10%2096%20L190%2058%20L190%2072%20L10%20110%20Z%22%20fill=%22%23ff5c8a%22/%3E%3Cpath%20d=%22M10%20164%20L190%20126%20L190%20140%20L10%20178%20Z%22%20fill=%22%23ff5c8a%22/%3E%3Cpath%20d=%22M10%2062%20L190%2024%20L190%2036%20L10%2074%20Z%22%20fill=%22%23ffd54f%22/%3E%3C/g%3E%3Cpath%20d=%22M34%20160%20L100%2014%20L166%20160%20Z%22%20fill=%22none%22%20stroke=%22%2312356f%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Cellipse%20cx=%22100%22%20cy=%22161%22%20rx=%2268%22%20ry=%229%22%20fill=%22%23ffd54f%22%20stroke=%22%23a87b00%22%20stroke-width=%222.5%22/%3E%3Cg%20transform=%22translate(100%2014)%22%20fill=%22%23ffe27a%22%20stroke=%22%23a87b00%22%20stroke-width=%222.5%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M0%20-17%20L5%20-5%20L18%20-5%20L8%203%20L12%2016%20L0%208%20L-12%2016%20L-8%203%20L-18%20-5%20L-5%20-5%20Z%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));pointer-events:none;z-index:3}
+.ny .hp+.hp:after{left:-5%;transform:rotate(9deg) scaleX(-1)}
+.nyl{display:none}
+.ny .nyl{display:block;font-weight:600;font-size:44px;line-height:1.08;letter-spacing:-1.2px;color:#c9871b;text-shadow:0 1px 0 #fff,0 2px 8px rgba(201,135,27,.28);margin-bottom:8px}
+@media(max-width:900px){.ny .nyl{font-size:34px}}
+.ny .band.r .bph,.ny .band.l .bph{display:block;width:150px;bottom:calc(480px - 38px);transform:rotate(-13deg);transform-origin:50% 100%}
+.ny .band.r .bph{left:calc(50% + 28px)}.ny .band.l .bph{right:calc(50% + 262px)}
+@media(max-width:900px){.ny .bph{display:none!important}}
+@media(prefers-reduced-motion:reduce){#conf{display:none!important}#hny:after{animation:none}}
+
+#ios7{padding:56px 0 46px;border-bottom:1px solid #e4e4e4;text-align:center;background:linear-gradient(#f4f5f7,#fff)}
+#ios7 h3{font:300 44px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-1px;margin-bottom:10px}
+#ios7 h3 em{font-style:normal;color:#007aff}
+#ios7 .sub{color:#666670;max-width:660px;margin:0 auto 22px}
+#ios7 .tg{display:inline-flex;margin:0 auto 22px;border:1px solid #007aff;border-radius:7px;overflow:hidden}
+#ios7 .tg button{font:500 14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:9px 22px;border:0;background:#fff;color:#007aff;cursor:pointer}
+#ios7 .tg button.on{background:#007aff;color:#fff}
+#ios7 .tg button+button{border-left:1px solid #007aff}
+.i7{display:flex;gap:34px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+.i7 .ip{flex:1 1 520px;max-width:660px;min-width:0;margin:0}
+.i7 .ip div{position:relative;aspect-ratio:1374/1036}
+.i7 .ip img{position:absolute;inset:0;width:100%;height:auto;opacity:0;transition:opacity .5s ease;filter:drop-shadow(0 16px 20px rgba(0,0,0,.2));border-radius:3px}
+.i7 .ip img.on{opacity:1}
+.i7 .ph7{flex:0 1 200px;min-width:170px;margin:0}
+.i7 .ph7 div{aspect-ratio:9/16;border-radius:30px;border:8px solid #1c1c1e;background:#fff;box-shadow:0 16px 20px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#8e8e93;font:500 14px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;transition:background .5s,color .5s}
+.i7 .ph7 div b{display:block;width:44px;height:44px;border-radius:50%;background:#4cd964;margin-bottom:12px;box-shadow:0 0 0 3px #fff,0 0 0 4px #4cd964}
+.i7.dk .ph7 div{background:#111;color:#8e8e93}.i7.dk .ph7 div b{box-shadow:0 0 0 3px #111,0 0 0 4px #4cd964}
+.i7 figcaption{margin-top:9px;color:#555;font-size:15px}
+#ios7 .note{margin:22px auto 0;max-width:620px;color:#888;font-size:14px}
+@media(max-width:600px){#ios7 h3{font-size:32px}.i7 .ph7{flex-basis:170px}}
+@media(prefers-reduced-motion:reduce){.i7 .ip img,.i7 .ph7 div{transition:none}}
 </style>
-<script>if(new Date()<new Date(2027,0,7))document.documentElement.className+=" xmas"</script>
+<script>if(new Date()<new Date(2027,0,16))document.documentElement.className+=" ny"</script>
 </head><body>
-<div id="hny" role="note"><span class="t">Happy holidays from WALegacy</span><button type="button" id="snowbtn" aria-pressed="true" title="Turn the snow on or off">&#10052; Snow on</button></div>
-<div id="gnav"><a href="#" title="WALegacy">&#128172;</a><a class="on" href="index.html">Home</a><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#how">How it works</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#download">Download</a><a href="#fixes">Fixes</a><a href="#beta">Feedback</a><a href="#specs">Tech Specs</a><a href="https://github.com/andygeeked/WALegacy">GitHub</a></div>
+<div id="hny" role="note"><span class="t">Happy New Year 2027 from WALegacy</span><button type="button" id="confbtn" aria-pressed="true" title="Turn the confetti on or off">&#10022; Confetti on</button></div>
+<div id="gnav"><a href="#" title="WALegacy">&#128172;</a><a class="on" href="index.html">Home</a><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#ios7">iOS 7</a><a href="#devices">Devices</a><a href="#how">How it works</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#download">Download</a><a href="#fixes">Fixes</a><a href="#beta">Feedback</a><a href="#specs">Tech Specs</a><a href="https://github.com/andygeeked/WALegacy">GitHub</a></div>
 <div class="wrap" id="lnav"><h2><img src="img/icon.png" alt="WALegacy app icon">WALegacy</h2>
-<nav><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#specs">Tech Specs</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a class="pill" href="#download">Download</a></nav></div>
+<nav><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#ios7">iOS 7</a><a href="#devices">Devices</a><a href="#all">All features</a><a href="works.html">What works</a><a href="#specs">Tech Specs</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a class="pill" href="#download">Download</a></nav></div>
 
 <div id="hero">
-<div class="slide on"><div class="wrap"><h1>Your chats.<span>Pure iOS 6.</span></h1><div class="ph r cut2"><span class="hp"><img class="p5" src="img/iphone4s-black-chat-list.png" alt="WALegacy on iPhone 4S: chat-list" width="624" height="1204"></span><span class="hp"><img class="p5" src="img/iphone4s-white-chat-mom.png" alt="WALegacy on iPhone 4S: chat-mom" width="624" height="1204"></span></div></div></div>
+<div class="slide on"><div class="wrap"><h1><b class="nyl">Happy New Year!</b>Your chats.<span>Pure iOS 6.</span></h1><div class="ph r cut2"><span class="hp"><img class="p5" src="img/iphone4s-black-chat-list.png" alt="WALegacy on iPhone 4S: chat-list" width="624" height="1204"></span><span class="hp"><img class="p5" src="img/iphone4s-white-chat-mom.png" alt="WALegacy on iPhone 4S: chat-mom" width="624" height="1204"></span></div></div></div>
 <div class="slide"><div class="wrap"><h1>Groups &amp; polls.<span>Vote, react, reply.</span></h1><div class="ph r big"><span class="hp"><img class="p5" src="img/iphone4s-black-group-poll.png" alt="WALegacy on iPhone 4S: group-poll" width="624" height="1204"></span></div></div></div>
 <div class="slide"><div class="wrap"><h1>Status.<span>Photos and videos, 24 hours.</span></h1><div class="ph r side"><span class="hp"><img class="p5" src="img/iphone4s-black-status.png" alt="WALegacy on iPhone 4S: status" width="624" height="1204"></span></div></div></div>
 <div class="slide"><div class="wrap"><h1>New design.<span>A brand-new writing bar.</span></h1><div class="ph r cut2"><span class="hp"><img class="p5" src="img/iphone4s-black-voice-bar.png" alt="WALegacy on iPhone 4S: recording a voice note" width="624" height="1204"></span><span class="hp"><img class="p5" src="img/iphone4s-white-keyboard.png" alt="WALegacy on iPhone 4S: the new message bar" width="624" height="1172"></span></div></div></div>
@@ -69,6 +94,16 @@ function go(n){f[i].className='';d[i].className='';i=n%f.length;f[i].className='
 function run(){clearInterval(t);t=setInterval(function(){go(i+1)},4500)}
 for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0');e.setAttribute('role','button');e.setAttribute('aria-label','Slide '+(k+1));e.onclick=function(){go(k);run()};e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go(k);run()}}})(k);run()})();
 </script>
+<div id="ios7"><div class="wrap"><h3>A new look: <em>iOS 7</em>.</h3><p class="sub">Prefer something modern and minimal? WALegacy 1.1 adds an optional iOS 7 theme, light or dark. WALegacy asks the first time you open it, and you can switch back to iOS 6 any time in Settings &rsaquo; Appearance.</p>
+<div class="tg" role="group" aria-label="Theme"><button type="button" class="on" id="i7l">Light</button><button type="button" id="i7d">Dark</button></div>
+<div class="i7" id="i7box"><figure class="ip"><div><img class="on" src="img/ipad-ios7-light-qr.png" alt="WALegacy on iPad with the light iOS 7 theme: the Scan QR page" width="1374" height="1036"><img src="img/ipad-ios7-dark-qr.png" alt="WALegacy on iPad with the dark iOS 7 theme: the Scan QR page" width="1428" height="1068"></div><figcaption>iPad &middot; flat bars, round avatars and a calm, minimal layout.</figcaption></figure>
+<figure class="ph7"><div><b></b>iPhone screenshots<br>coming with 1.1</div><figcaption>iPhone</figcaption></figure></div>
+<p class="note">iOS 7 theme: optional, off by default. The classic iOS 6 look stays the main design of WALegacy.</p></div></div>
+<script>
+(function(){var b=document.getElementById('i7box'),l=document.getElementById('i7l'),d=document.getElementById('i7d');if(!b||!l||!d)return;var im=b.getElementsByTagName('img');
+function set(k){l.className=k?'':'on';d.className=k?'on':'';im[0].className=k?'':'on';im[1].className=k?'on':'';b.className=k?'i7 dk':'i7'}
+l.onclick=function(){set(0)};d.onclick=function(){set(1)}})();
+</script>
 <div id="devices"><div class="wrap"><h3>Made for every iOS 6 device.</h3>
 <p class="sub">WALegacy adapts to the 3.5-inch and the 4-inch iPhone, to the iPod touch and to the iPad, in portrait and landscape. It speaks English, Italian, Spanish, French, German, Portuguese, Russian and Turkish and follows your device language.</p>
 <div class="dev"><div><img class="dv" src="img/dev-iphone4s.png" alt="iPhone 3GS, 4, 4S"><b>iPhone 3GS, 4, 4S</b><small>3.5-inch screen</small></div><div><img class="dv" src="img/dev-iphone5.png" alt="iPhone 5"><b>iPhone 5 and 5s</b><small>4-inch screen, full height</small></div><div><img class="dv" src="img/dev-ipod.png" alt="iPod touch (4th gen)"><b>iPod touch (4th gen)</b><small>3.5-inch Retina</small></div><div><img class="dv" src="img/dev-ipad.png" alt="iPad 2, 3, 4 and mini"><b>iPad 2, 3, 4 and mini</b><small>Two-column layout</small></div></div><p class="note">Main testing on iPhone 4S and iPad. The 4-inch iPhone 5 and 5s layout is ready too. Other iOS 6 devices are supported by design; please report anything odd on GitHub.</p></div></div>
@@ -91,7 +126,22 @@ for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0'
 <div class="btns"><a class="pill big" href="https://github.com/andygeeked/WALegacy/releases">Download from GitHub</a><a class="pill big gray" href="cydia://url/https://cydia.saurik.com/api/share#?source=https://andygeeked.github.io/WALegacy/repo/">Add to Cydia</a><a class="pill big gray" href="https://github.com/andygeeked/WALegacy">View the source</a></div>
 <p class="note"><b>Unofficial.</b> WALegacy is an independent project. It is not made, endorsed or supported by WhatsApp LLC, Meta Platforms, Inc. or Apple Inc. Using an unofficial client may violate WhatsApp&rsquo;s terms and your account could be limited or banned. Use it at your own risk.</p></div></div>
 
-<div id="fixes"><div class="wrap"><h3>Bug fixes</h3><p>What changed after the first public beta. The same list is inside the app, in Settings &rsaquo; News and fixes.</p><div class="fixbox"><h4>Version 1.0.12</h4><ul>
+<div id="fixes"><div class="wrap"><h3>Bug fixes</h3><p>What changed after the first public beta. The same list is inside the app, in Settings &rsaquo; News and fixes.</p><div class="fixbox"><h4>Version 1.1.0</h4><ul>
+<li>App icon with rounded corners also when WALegacy is installed from Cydia (it could show up square on the Home screen before)</li>
+<li>Notifications: the background service is now part of the package (no separate install) and also wakes the app when iOS has suspended it; it stops with the "Stay active in background" switch</li>
+<li>New iOS 7 theme, modern and minimal: white bars, flat icons, round avatars, green and white bubbles and a flat message bar. When the app starts it asks whether to use it or stay on iOS 6; you can change it any time in Settings &gt; Appearance &gt; Theme (the app closes and applies the theme when you reopen it)</li>
+<li>Dark iOS 7 theme: besides the light one there is a dark version, chosen when the app starts or in Settings &gt; Appearance &gt; Theme; the side bar, panels, QR page and sync screen are now flat and the text in the bars is crisp</li>
+<li>Online statuses: new statuses show up at once, but photos and videos are downloaded only when you open them and are not kept on the device; the video starts by itself, then moves on to the next one and at the end you are back at the Status menu</li>
+<li>Chats and groups archived on the phone now also show up in the app after the first sync</li>
+<li>iOS 7 theme: crisp text in the bars and buttons (All, Unread, Groups, Edit and the pane titles), modern icons in Settings, dark rows fixed in the dark theme and soft shadows on the cards of the light theme</li>
+<li>Voice notes: new flat design of the recording bar in the iOS 7 theme, smoother animations, and the &quot;Release to delete&quot; text no longer overlaps the timer</li>
+<li>Voice notes: sounds when the recording starts, when it is sent and when it is cancelled (turn them off with the &quot;In-app sounds&quot; switch)</li>
+<li>Chat wallpaper: 14 new doodle wallpapers, 7 for iPhone and 7 for iPad, in the Doodle section</li>
+<li>App icon with rounder corners, like iOS 7 icons</li>
+<li>iOS 7 theme (beta): new minimal icons in the bottom bar and in the iPad side bar, thin outline when not selected, solid and blue when selected</li>
+<li>Video: the box of a sent video now has the same proportions as the clip, with no wrong borders or boxes for portrait videos</li>
+<li>Chat wallpapers: the default wallpapers made in the app were replaced by the new doodles, chosen automatically for iPhone and iPad and for the light or dark theme</li>
+</ul></div><div class="fixbox"><h4>Version 1.0.12</h4><ul>
 <li>TLS error (-9807): on devices whose system lacks the DigiCert root certificates, WALegacy now retries with a copy of the public roots included in the app; if it still fails, it shows which certificates the server sent</li>
 </ul></div><div class="fixbox"><h4>Version 1.0.11</h4><ul>
 <li>iPad: new side bar with Chats, Status, Calls, Archived, Starred, Settings and Profile instead of the bottom bar, in iOS 6 style, with the unread count</li>
@@ -194,7 +244,7 @@ for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0'
 <p>Bug reports are welcome on <a href="https://github.com/andygeeked/WALegacy/issues">GitHub</a>. Third-party components are listed in THIRD_PARTY_LICENSES. Contact: <a href="mailto:WALEGACY@proton.me">WALEGACY@proton.me</a></p></div></div>
 <footer><div class="wrap">
 <p class="legal">WALegacy is an unofficial, independent project and is not affiliated with, endorsed by or connected to WhatsApp LLC, Meta Platforms, Inc. or Apple Inc. WhatsApp is a trademark of WhatsApp LLC; iPhone, iPad, iPod touch and iOS are trademarks of Apple Inc. They are named here only to say which devices and service WALegacy works with. All screenshots show made-up people and conversations. Some features may not be available in all regions or on all devices.</p>
-<div class="map"><div><b>WALegacy</b><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#devices">Devices</a><a href="#all">All features</a></div>
+<div class="map"><div><b>WALegacy</b><a href="#f1">Features</a><a href="#ipad">iPad</a><a href="#ios7">iOS 7</a><a href="#devices">Devices</a><a href="#all">All features</a></div>
 <div><b>Get it</b><a href="https://github.com/andygeeked/WALegacy/releases">GitHub releases</a><a href="#download">Cydia</a><a href="#specs">Tech Specs</a><a href="works.html">What works</a></div>
 <div><b>Project</b><a href="https://github.com/andygeeked/WALegacy">Source code</a><a href="https://github.com/andygeeked/WALegacy/issues">Report a bug</a><a href="https://github.com/andygeeked/WALegacy/blob/main/LICENSE">Licence</a></div>
 <div><b>Contact</b><a href="mailto:WALEGACY@proton.me">WALEGACY@proton.me</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></div>
@@ -209,30 +259,64 @@ function go(n){n=n%s.length;if(n===i||busy)return;busy=1;var c=s[i],x=s[n];d[i].
 function run(){clearInterval(t);t=setInterval(function(){go(i+1)},6000)}
 for(var k=0;k<d.length;k++)(function(k){var e=d[k];e.setAttribute('tabindex','0');e.setAttribute('role','button');e.setAttribute('aria-label','Slide '+(k+1));e.onclick=function(){go(k);run()};e.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go(k);run()}}})(k);run()})();
 </script>
-<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="conf" aria-hidden="true"></canvas>
 <script>
 (function(){
-  // Seasonal snow: only until 6 January 2027, off for "reduce motion", with a button to switch it off (remembered).
-  var end=new Date(2027,0,7), now=new Date(), bar=document.getElementById('hny'), cv=document.getElementById('snow'), btn=document.getElementById('snowbtn');
+  // Seasonal confetti: only until 15 January 2027, off for "reduce motion", with a button to switch it off (remembered).
+  var end=new Date(2027,0,16), now=new Date(), bar=document.getElementById('hny'), cv=document.getElementById('conf'), btn=document.getElementById('confbtn');
   if(now>=end){ if(bar)bar.parentNode.removeChild(bar); if(cv)cv.parentNode.removeChild(cv); return; }
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var on=!reduce; try{ if(localStorage.getItem('wl_snow')==='off') on=false; }catch(e){}
-  var ctx=cv.getContext&&cv.getContext('2d'), W=0,H=0,flakes=[],raf=0,t0=0;
+  var on=!reduce; try{ if(localStorage.getItem('wl_conf')==='off') on=false; }catch(e){}
+  var ctx=cv.getContext&&cv.getContext('2d'), W=0,H=0,bits=[],raf=0, cols=['#ffd54f','#ff5c8a','#3b88e0','#4cd964','#ff9f43','#b074ff'];
   function size(){ var d=Math.min(window.devicePixelRatio||1,2); W=window.innerWidth; H=window.innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+'px'; cv.style.height=H+'px'; ctx.setTransform(d,0,0,d,0,0); }
-  function make(){ var n=W<700?34:70; flakes=[]; for(var i=0;i<n;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1.6+Math.random()*3,v:.5+Math.random()*1.1,s:Math.random()*6.28,w:.4+Math.random()*.9}); }
-  function frame(t){
+  function make(){ var n=W<700?38:78; bits=[]; for(var i=0;i<n;i++) bits.push({x:Math.random()*W,y:Math.random()*H,w:5+Math.random()*5,h:8+Math.random()*7,v:.7+Math.random()*1.3,s:Math.random()*6.28,r:Math.random()*6.28,vr:(Math.random()-.5)*.14,c:cols[i%cols.length],sw:.4+Math.random()*.9}); }
+  function frame(){
     ctx.clearRect(0,0,W,H);
-    for(var i=0;i<flakes.length;i++){ var f=flakes[i]; f.y+=f.v; f.s+=.012*f.w; f.x+=Math.sin(f.s)*.5*f.w;
-      if(f.y>H+6){ f.y=-6; f.x=Math.random()*W; } if(f.x>W+6)f.x=-6; if(f.x<-6)f.x=W+6;
-      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.2832); ctx.fillStyle='rgba(255,255,255,.95)'; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle='rgba(95,125,175,.75)'; ctx.stroke(); }
+    for(var i=0;i<bits.length;i++){ var f=bits[i]; f.y+=f.v; f.s+=.02*f.sw; f.x+=Math.sin(f.s)*.7*f.sw; f.r+=f.vr;
+      if(f.y>H+14){ f.y=-14; f.x=Math.random()*W; } if(f.x>W+14)f.x=-14; if(f.x<-14)f.x=W+14;
+      ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.r); ctx.scale(1,Math.abs(Math.cos(f.s*1.7))*.8+.2);
+      ctx.fillStyle=f.c; ctx.globalAlpha=.92; ctx.fillRect(-f.w/2,-f.h/2,f.w,f.h); ctx.globalAlpha=1; ctx.lineWidth=.8; ctx.strokeStyle='rgba(0,0,0,.18)'; ctx.strokeRect(-f.w/2,-f.h/2,f.w,f.h); ctx.restore(); }
     raf=window.requestAnimationFrame(frame);
   }
   function start(){ if(!ctx||raf)return; size(); make(); cv.style.display='block'; raf=window.requestAnimationFrame(frame); }
   function stop(){ if(raf){ window.cancelAnimationFrame(raf); raf=0; } if(ctx)ctx.clearRect(0,0,W,H); cv.style.display='none'; }
-  function show(){ if(btn){ btn.textContent='\u2744 Snow '+(on?'on':'off'); btn.setAttribute('aria-pressed',on?'true':'false'); } }
-  if(btn) btn.onclick=function(){ on=!on; try{ localStorage.setItem('wl_snow',on?'on':'off'); }catch(e){} show(); on?start():stop(); };
+  function show(){ if(btn){ btn.textContent='\u2726 Confetti '+(on?'on':'off'); btn.setAttribute('aria-pressed',on?'true':'false'); } }
+  if(btn) btn.onclick=function(){ on=!on; try{ localStorage.setItem('wl_conf',on?'on':'off'); }catch(e){} show(); on?start():stop(); };
   window.addEventListener('resize',function(){ if(raf){ size(); make(); } });
   show(); if(on) start(); else cv.style.display='none';
+})();
+</script>
+<style>
+#gmenu{position:absolute;z-index:9999;display:none;border-radius:6px;overflow:hidden;border:1px solid #4a4a4a;background:#5c5c5c;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+#gmenu.open{display:block}
+#gmenu a{display:block;padding:0 16px;line-height:46px;color:#fff;font:15px/46px -apple-system,Helvetica,Arial,sans-serif;text-decoration:none;text-shadow:0 -1px 0 rgba(0,0,0,.45);
+ background:linear-gradient(#7d7d7d,#666 50%,#5b5b5b 52%,#626262);border-top:1px solid rgba(255,255,255,.2);border-bottom:1px solid rgba(0,0,0,.28)}
+#gmenu a:first-child{border-top:0}
+#gmenu a:active{background:linear-gradient(#4b4b4b,#686868)}
+#gmenu a.on{background:linear-gradient(#4b4b4b,#686868);box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}
+#gnav a:first-child[aria-expanded="true"]{background:linear-gradient(#4b4b4b,#686868);box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}
+</style>
+<script>
+(function(){
+ var bar=document.getElementById('gnav'); if(!bar) return;
+ var links=bar.getElementsByTagName('a'); if(links.length<2) return;
+ var btn=links[0], menu=document.createElement('div'); menu.id='gmenu'; menu.setAttribute('role','menu');
+ for(var i=1;i<links.length;i++){var c=links[i].cloneNode(true); c.removeAttribute('style'); menu.appendChild(c);}
+ bar.parentNode.insertBefore(menu,bar.nextSibling);
+ btn.setAttribute('aria-haspopup','true'); btn.setAttribute('aria-expanded','false');
+ function hiddenLinks(){for(var i=1;i<links.length;i++){if(window.getComputedStyle(links[i]).display==='none') return true;} return false;}
+ function place(){var r=bar.getBoundingClientRect(), sx=window.pageXOffset||0, sy=window.pageYOffset||0;
+  menu.style.left=(r.left+sx)+'px'; menu.style.top=(r.bottom+sy+4)+'px'; menu.style.width=r.width+'px';}
+ function close(){menu.className=''; btn.setAttribute('aria-expanded','false');}
+ function open(){place(); menu.className='open'; btn.setAttribute('aria-expanded','true');}
+ btn.addEventListener('click',function(e){
+  if(!hiddenLinks()) return;                         // wide screens: the bar shows everything, the button keeps its normal link
+  e.preventDefault(); e.stopPropagation(); if(menu.className==='open') close(); else open();
+ });
+ menu.addEventListener('click',function(e){ if(e.target.tagName==='A') close(); });
+ document.addEventListener('click',function(e){ if(menu.className==='open' && !menu.contains(e.target) && e.target!==btn) close(); });
+ document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+ window.addEventListener('resize',function(){ if(menu.className==='open'){ if(hiddenLinks()) place(); else close(); } });
 })();
 </script>
 </body></html>
