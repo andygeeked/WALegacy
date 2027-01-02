@@ -118,3 +118,19 @@ Description: Makes the old Gmail app work again on iOS 6 (login + new-mail notif
 Author: AndyOldTech
 Name: GmailLegacyLogin
 
+Package: com.cc6.controlcenter
+Name: Control Center 6
+Description: Control Center moderno in stile iOS 6 scheumorfico: swipe dall'angolo in alto a destra, sfocatura, Wi-Fi, Bluetooth, Aereo, Dati, musica, luminosità, volume, torcia e altro.
+Maintainer: AndyOldTech
+Author: AndyOldTech
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 5.0), firmware (<< 7.0)
+Architecture: iphoneos-arm
+Version: 1.4.0
+Installed-Size: 184
+Filename: debs/com.cc6.controlcenter_1.4.0_iphoneos-arm.deb
+Size: 79652
+MD5sum: eb9fe605a3ff05be8c8a707fde514c26
+SHA1: f881f4b245fa0429a4b1f52de963a603df17c776
+SHA256: de8bead527b2971e235ab60eec0eda01ce22f8e305beb702af3e36aabca3e541
+
